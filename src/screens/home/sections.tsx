@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { student } from "../../data";
+import { UpNext } from "./UpNext";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -11,7 +12,10 @@ export interface HomeSection {
   Component: ComponentType;
 }
 
-export const homeSections: HomeSection[] = [{ id: "mood", Component: GreetingPlaceholder }];
+export const homeSections: HomeSection[] = [
+  { id: "mood", Component: GreetingPlaceholder },
+  { id: "up-next", Component: UpNext },
+];
 
 /** Stand-in for the mood card (ticket 03), which takes over this slot. */
 function GreetingPlaceholder() {

@@ -5,3 +5,4 @@
  */
 export * from "./student";
 export * from "./levels";
+export * from "./timetable";
