@@ -1,0 +1,18 @@
+import { discoverSections } from "./sections";
+
+/** Discover: Feature / Search / Browse, built from independent section slots (see `sections.tsx`). */
+export function DiscoverScreen() {
+  return (
+    <div className="screen screen--discover">
+      <header className="screen-header">
+        <p className="eyebrow">Questions, teachers and rooms</p>
+        <h1 className="screen-header__title">Discover</h1>
+      </header>
+      {discoverSections.map(({ id, Component }) => (
+        <section key={id} className="discover-section" data-section={id}>
+          <Component />
+        </section>
+      ))}
+    </div>
+  );
+}

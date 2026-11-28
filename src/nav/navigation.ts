@@ -1,0 +1,85 @@
+import type { LevelId } from "../data";
+
+/** The five bottom-nav tabs. Ask opens a sheet; the other four are screens. */
+export type TabId = "home" | "ask" | "discover" | "journey" | "profile";
+export type ScreenTabId = Exclude<TabId, "ask">;
+
+/** A screen pushed on top of the current tab, closed with Back. */
+export type Overlay = { screen: "question"; questionId: string } | { screen: "map" };
+
+/** What the Campus Map should show selected. All optional: an empty map is north-up, nothing chosen. */
+export interface MapSelection {
+  blockId: string | null;
+  floor: number | null;
+  roomId: string | null;
+}
+
+export interface NavState {
+  tab: ScreenTabId;
+  askOpen: boolean;
+  /** Discover's level filter chip; null means "All". */
+  discoverLevel: LevelId | null;
+  map: MapSelection;
+  /** Overlays on top of the tab, last is visible. Changing tab clears it. */
+  stack: Overlay[];
+}
+
+export type NavAction =
+  | { type: "selectTab"; tab: ScreenTabId }
+  | { type: "openAsk" }
+  | { type: "closeAsk" }
+  /** Deep link: open Discover, optionally filtered to a level (null clears the filter). */
+  | { type: "openDiscover"; level?: LevelId | null }
+  | { type: "setDiscoverLevel"; level: LevelId | null }
+  /** Deep link: open the Campus Map with a place selected (or nothing, for a plain open). */
+  | { type: "openMap"; select?: Partial<MapSelection> }
+  | { type: "selectOnMap"; select: Partial<MapSelection> }
+  | { type: "openQuestion"; questionId: string }
+  | { type: "back" };
+
+const emptyMap: MapSelection = { blockId: null, floor: null, roomId: null };
+
+export const initialNavState: NavState = {
+  tab: "home",
+  askOpen: false,
+  discoverLevel: null,
+  map: emptyMap,
+  stack: [],
+};
+
+export function navReducer(state: NavState, action: NavAction): NavState {
+  switch (action.type) {
+    case "selectTab":
+      return { ...state, tab: action.tab, askOpen: false, stack: [] };
+    case "openAsk":
+      return { ...state, askOpen: true };
+    case "closeAsk":
+      return { ...state, askOpen: false };
+    case "openDiscover":
+      return {
+        ...state,
+        tab: "discover",
+        askOpen: false,
+        stack: [],
+        discoverLevel: action.level === undefined ? state.discoverLevel : action.level,
+      };
+    case "setDiscoverLevel":
+      return { ...state, discoverLevel: action.level };
+    case "openMap":
+      return {
+        ...state,
+        askOpen: false,
+        map: { ...emptyMap, ...action.select },
+        stack: [...state.stack.filter((o) => o.screen !== "map"), { screen: "map" }],
+      };
+    case "selectOnMap":
+      return { ...state, map: { ...state.map, ...action.select } };
+    case "openQuestion":
+      return { ...state, askOpen: false, stack: [...state.stack, { screen: "question", questionId: action.questionId }] };
+    case "back":
+      return { ...state, stack: state.stack.slice(0, -1) };
+  }
+}
+
+/** The overlay currently on screen, if any. */
+export const topOverlay = (state: NavState): Overlay | undefined => state.stack[state.stack.length - 1];

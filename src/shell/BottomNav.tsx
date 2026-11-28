@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import { useNav } from "../nav/NavProvider";
+import type { TabId } from "../nav/navigation";
+
+interface TabDef {
+  id: TabId;
+  label: string;
+  icon: ReactNode;
+}
+
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+const tabs: TabDef[] = [
+  {
+    id: "home",
+    label: "Home",
+    icon: <path {...stroke} d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" />,
+  },
+  {
+    id: "ask",
+    label: "Ask",
+    icon: (
+      <>
+        <path {...stroke} d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5Z" />
+        <path {...stroke} d="M12 8.5v5M9.5 11h5" />
+      </>
+    ),
+  },
+  {
+    id: "discover",
+    label: "Discover",
+    icon: (
+      <>
+        <circle {...stroke} cx="12" cy="12" r="8.5" />
+        <path {...stroke} d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z" />
+      </>
+    ),
+  },
+  {
+    id: "journey",
+    label: "Journey",
+    icon: (
+      <>
+        <circle {...stroke} cx="6" cy="18" r="2" />
+        <circle {...stroke} cx="18" cy="6" r="2" />
+        <path {...stroke} d="M8 18h6.5a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16" />
+      </>
+    ),
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    icon: (
+      <>
+        <circle {...stroke} cx="12" cy="8.5" r="3.5" />
+        <path {...stroke} d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" />
+      </>
+    ),
+  },
+];
+
+/** Five equal, flat tabs. The current screen is marked in lime and announced as the current page. */
+export function BottomNav() {
+  const { state, dispatch } = useNav();
+
+  return (
+    <nav className="bottom-nav" aria-label="Main">
+      {tabs.map((tab) => {
+        const isAsk = tab.id === "ask";
+        const current = !isAsk && state.tab === tab.id && state.stack.length === 0;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            className="bottom-nav__tab"
+            aria-current={current ? "page" : undefined}
+            aria-haspopup={isAsk ? "dialog" : undefined}
+            aria-expanded={isAsk ? state.askOpen : undefined}
+            onClick={() =>
+              tab.id === "ask" ? dispatch({ type: "openAsk" }) : dispatch({ type: "selectTab", tab: tab.id })
+            }
+          >
+            <span className="bottom-nav__pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24">
+                {tab.icon}
+              </svg>
+            </span>
+            <span className="bottom-nav__label">{tab.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
