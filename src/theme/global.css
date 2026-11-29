@@ -187,8 +187,9 @@ img {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Deliberate fade: !important so the global safety net below leaves it alone. */
   .app__main > .screen {
-    animation: fade-in var(--dur-fast) linear;
+    animation: fade-in var(--dur-fast) linear !important;
   }
 }
 
@@ -279,12 +280,26 @@ img {
 
 /* ---------- Global reduced-motion safety net ---------- */
 
+/*
+ * Every motion rule should already sit behind `prefers-reduced-motion:
+ * no-preference`. This catches anything that slips through: any keyframe
+ * animation jumps straight to its end and stops, and transitions are instant.
+ *
+ * The one exception is a deliberate short fade (user story 8 allows "a simple
+ * fade"). Those are declared with `!important` inside their own
+ * `prefers-reduced-motion: reduce` block, and their class selector outranks `*`:
+ * the app screen (.app__main > .screen), sheets (.sheet-layer) and the map's
+ * floor sheet (.block-sheet).
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

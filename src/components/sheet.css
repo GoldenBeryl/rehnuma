@@ -80,8 +80,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Deliberate fade: !important so the global safety net leaves it alone. */
   .sheet-layer {
-    animation: fade-in var(--dur-fast) linear;
+    animation: fade-in var(--dur-fast) linear !important;
   }
 }
 
