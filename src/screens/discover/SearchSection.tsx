@@ -38,7 +38,7 @@ export function SearchSection() {
           id={inputId}
           className="discover-search__input"
           type="search"
-          placeholder="Questions, teachers, rooms…"
+          placeholder="Try “lab kahan hai” or “CS-12”"
           autoComplete="off"
           enterKeyHint="search"
           value={query}

@@ -49,7 +49,7 @@ describe("Ask sheet", () => {
 
     await expectPostedMessage("Posted to Class");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Discover" }));
     const first = within(screen.getByRole("list", { name: /questions/i })).getAllByRole("listitem")[0];
@@ -138,6 +138,6 @@ describe("Ask sheet", () => {
     fireEvent.pointerMove(handle, { pointerId: 1, clientY: 420 });
     fireEvent.pointerUp(handle, { pointerId: 1, clientY: 420 });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
   });
 });

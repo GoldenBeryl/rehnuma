@@ -92,4 +92,25 @@ describe("Up next on Home", () => {
     renderApp({ now: new Date(2026, 2, 2, 22, 0) }); // late: rest comes first
     expect(within(upNext().region).getByText("Sleep well!")).toBeInTheDocument();
   });
+
+  it("on Friday, Jumu'ah slots in after the last class, at the Masjid", () => {
+    renderApp({ now: new Date(2026, 2, 6, 9, 0) }); // Friday 09:00
+
+    const { rows } = upNext();
+    const names = rows.map((r) => r.textContent);
+    const jumuah = names.findIndex((t) => t?.includes("Jumu'ah break"));
+    expect(jumuah).toBeGreaterThan(names.findIndex((t) => t?.includes("Software Engineering")));
+    expect(rows[jumuah]).toHaveTextContent("1:10 PM");
+    expect(rows[jumuah]).toHaveTextContent(/until 2:00 pm · masjid/i);
+  });
+
+  it("on Thursday evening, Friday's Jumu'ah is already in the list", () => {
+    renderApp({ now: new Date(2026, 2, 5, 18, 0) });
+    expect(upNext().rows.some((r) => r.textContent?.includes("Jumu'ah break"))).toBe(true);
+  });
+
+  it("there's no Jumu'ah row on other days", () => {
+    renderApp();
+    expect(upNext().rows.some((r) => r.textContent?.includes("Jumu'ah"))).toBe(false);
+  });
 });

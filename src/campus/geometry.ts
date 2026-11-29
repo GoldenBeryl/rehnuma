@@ -1,4 +1,5 @@
 import { normaliseQuery } from "../search/normalise";
+import { understandQuery } from "../search/romanUrdu";
 /**
  * Campus geometry for FAST Lahore: the layout (blocks, floors, rooms, landmarks)
  * and room/block search. Pure data and functions, no React.
@@ -220,7 +221,7 @@ for (const block of blocks) {
  * "library" find blocks). Returns null when nothing matches.
  */
 export function searchCampus(query: string): CampusMatch | null {
-  const key = normaliseQuery(query);
+  const key = normaliseQuery(understandQuery(query));
   if (!key) return null;
   const room = roomIndex.get(key);
   if (room) return room;

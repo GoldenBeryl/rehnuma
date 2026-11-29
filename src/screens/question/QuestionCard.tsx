@@ -5,6 +5,7 @@ import { useNow } from "../../clock/clock";
 import { useNav } from "../../nav/NavProvider";
 import { formatAgo } from "../../feed/time";
 import { VerifiedBadge } from "./VerifiedBadge";
+import { TypingDots } from "./TypingDots";
 import "./question.css";
 
 /**
@@ -47,7 +48,14 @@ export function QuestionCard({ question }: { question: Question }) {
             <VerifiedBadge compact />
           </>
         ) : (
-          <span className="question-card__waiting label label--pink">Waiting for an answer</span>
+          <>
+            <span className="question-card__waiting label label--pink">Waiting for an answer</span>
+            {question.activity?.writing && (
+              <span className="question-card__writing">
+                <TypingDots /> {teacherById(question.activity.seenBy).shortName} is writing…
+              </span>
+            )}
+          </>
         )}
         {question.replies.length > 0 && (
           <span className="question-card__replies">

@@ -9,6 +9,7 @@ import { useFeed } from "../../feed/FeedProvider";
 import { formatAgo } from "../../feed/time";
 import { useToast } from "../../toast/ToastProvider";
 import { VerifiedBadge } from "./VerifiedBadge";
+import { TypingDots } from "./TypingDots";
 import { OfficeHours, TeacherAvatar } from "./TeacherBits";
 import "./question.css";
 import "./teacher-bits.css";
@@ -73,12 +74,7 @@ function QuestionBody({ question }: { question: Question }) {
           ago={formatAgo(question.answer.answeredAt, now)}
         />
       ) : (
-        <section className="card waiting" aria-label="Answer">
-          <span className="label label--pink">Waiting for an answer</span>
-          <p className="waiting__body">
-            {level.name} teachers usually reply within a day. We'll show their answer here, marked with a verified badge.
-          </p>
-        </section>
+<Waiting question={question} />
       )}
 
       <section className="replies" aria-labelledby="replies-title">
@@ -314,6 +310,81 @@ function ReportDialog({ onClose }: { onClose: () => void }) {
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Hours before the asker may send one gentle nudge. */
+const NUDGE_AFTER_HOURS = 24;
+
+/**
+ * An unanswered question: who has seen it, whether they're writing, and, for
+ * your own question after a day, one gentle nudge.
+ */
+function Waiting({ question }: { question: Question }) {
+  const now = useNow();
+  const { nudged, nudge } = useFeed();
+  const toast = useToast();
+  const level = levelById(question.level);
+  const activity = question.activity;
+  const seer = activity ? teacherById(activity.seenBy) : null;
+  const hoursWaiting = (now.getTime() - new Date(question.askedAt).getTime()) / 3_600_000;
+  const canNudge = question.mine && hoursWaiting >= NUDGE_AFTER_HOURS;
+  const sent = nudged(question.id);
+
+  return (
+    <section className="card waiting" aria-label="Answer">
+      <span className="label label--pink">Waiting for an answer</span>
+      {seer && activity ? (
+        <div className="waiting__presence">
+          <p className="waiting__seen">
+            <EyeIcon />
+            Seen by {seer.name} · {formatAgo(activity.seenAt, now)}
+          </p>
+          {activity.writing && (
+            <p className="waiting__writing">
+              <TypingDots />
+              {`${seer.shortName} is writing an answer`}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="waiting__seen">
+          <EyeIcon />
+          Not seen yet
+        </p>
+      )}
+      <p className="waiting__body">
+        {level.name} teachers usually reply within a day. We'll show their answer here, marked with a verified badge.
+      </p>
+      {canNudge && (
+        <div className="waiting__nudge">
+          <p className="waiting__nudge-text">
+            <strong>Still stuck?</strong> Send {level.name} teachers one quiet reminder. Nobody sees who nudged.
+          </p>
+          <button
+            type="button"
+            className="pill-button"
+            aria-disabled={sent}
+            onClick={() => {
+              if (sent) return;
+              nudge(question.id);
+              toast.show({ title: `We'll send ${level.name} teachers one quiet reminder.` });
+            }}
+          >
+            {sent ? "Nudged · we'll let you know" : "Nudge gently"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" fill="currentColor" />
+    </svg>
   );
 }
 

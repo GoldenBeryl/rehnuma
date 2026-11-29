@@ -16,7 +16,7 @@ describe("Home: Your question got an answer", () => {
 
     // Seen once: back on Home it has gone for the rest of the session.
     await user.click(screen.getByRole("button", { name: /back/i }));
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
     expect(banner()).not.toBeInTheDocument();
   });
 

@@ -18,6 +18,17 @@ export const moods: readonly Mood[] = [
   { id: "overwhelmed", name: "Overwhelmed" },
 ];
 
+/**
+ * The demo student's last few check-ins, counted back from today. Two heavy
+ * days, so picking Overwhelmed today shows the gentle safety net. A real pick
+ * for a day (kept in storage) replaces the seed for that day.
+ */
+export const seedMoodHistory: readonly { daysAgo: number; mood: MoodId }[] = [
+  { daysAgo: 1, mood: "overwhelmed" },
+  { daysAgo: 2, mood: "overwhelmed" },
+  { daysAgo: 3, mood: "calm" },
+];
+
 export interface Quote {
   /** English text: the quote itself, or a translation when `urdu` is set. */
   text: string;

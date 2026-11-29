@@ -49,3 +49,6 @@ export const timetable: readonly TimetableClass[] = [
   { id: "fri-2", ...TOA, day: 5, start: "10:00", end: "11:20", room: "CS-7", block: "C" },
   { id: "fri-3", ...SE, day: 5, start: "11:30", end: "12:50", room: "E-301", block: "E" },
 ];
+
+/** Friday's congregational prayer. Classes end early on Fridays to make room for it. */
+export const jumuah = { day: 5 as Weekday, start: "13:10", end: "14:00", place: "Masjid" } as const;

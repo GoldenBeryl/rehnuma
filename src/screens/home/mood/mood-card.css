@@ -74,42 +74,117 @@
   line-height: 1.15;
 }
 
-/* Four moods in one row; the picked one turns lime. */
+/*
+ * Four moods as words in the display serif, like a line someone wrote. No boxes:
+ * hovering draws a soft wavy underline; the picked word gets a lime highlighter
+ * stroke behind it (lime = selected). Each word is still a radio with a full
+ * 44px tap height.
+ */
 .mood-card__moods {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0 calc(-1 * var(--space-1));
 }
-.mood-chip {
-  flex: 1 1 auto;
-  min-width: 0;
+.mood-word {
+  position: relative;
+  isolation: isolate;
   min-height: var(--tap);
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--white-a50);
-  box-shadow: inset 0 0 0 1px var(--ink-a08);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-style: italic;
+  font-weight: 500;
   letter-spacing: -0.005em;
   white-space: nowrap;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition:
-    background-color var(--dur-med) var(--ease-out),
-    box-shadow var(--dur-med) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+  color: var(--ink);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
-.mood-chip:hover {
+.mood-word__text {
+  text-decoration: underline wavy transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+.mood-word:hover .mood-word__text {
+  text-decoration-color: var(--ink-a40);
+}
+.mood-word:active {
+  transform: translateY(1px);
+}
+.mood-word__mark {
+  position: absolute;
+  z-index: -1;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  width: calc(100% + 4px);
+  height: 26px;
+  transform: translateY(-46%) rotate(-1.5deg);
+  fill: var(--lime);
+  opacity: 0;
+  pointer-events: none;
+}
+.mood-word[aria-checked="true"] {
+  font-weight: 650;
+}
+.mood-word[aria-checked="true"] .mood-word__text {
+  text-decoration-color: transparent;
+}
+.mood-word[aria-checked="true"] .mood-word__mark {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mood-word[aria-checked="true"] .mood-word__mark {
+    animation: mood-highlight 380ms var(--ease-out) both;
+  }
+}
+@keyframes mood-highlight {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Safety net: a calm note after several heavy days ---------- */
+
+.safety-net {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
   background: var(--white-a72);
 }
-.mood-chip:active {
-  transform: scale(0.96);
+.safety-net__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
 }
-.mood-chip[aria-checked="true"] {
-  background: var(--lime);
-  box-shadow: inset 0 0 0 1.5px var(--lime-deep), 0 4px 12px -6px var(--ink-a40);
+.safety-net__lead {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
 }
-.mood-chip:focus-visible {
-  border-radius: var(--radius-pill);
+.safety-net__body {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.safety-net__dismiss {
+  min-height: 36px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 
 /* ---------- Foot: invite, or the day's quote and suggestion ---------- */

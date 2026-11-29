@@ -6,7 +6,7 @@ describe("app shell", () => {
   it("opens on Home with a greeting for Abdullah and the clock time in the status bar", () => {
     renderApp({ now: new Date(2026, 2, 2, 9, 41) });
 
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Subah bakhair, Abdullah" })).toBeInTheDocument();
     expect(screen.getByText("9:41")).toBeInTheDocument();
   });
 
@@ -31,7 +31,7 @@ describe("app shell", () => {
     expect(screen.getByRole("heading", { name: new RegExp(`${tab}.*coming soon`, "i") })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: mascot })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: tab })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByRole("heading", { name: /salam/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /, abdullah$/i })).not.toBeInTheDocument();
   });
 
   it("Ask opens a sheet over the current screen, and closing it returns to that screen", async () => {
@@ -56,7 +56,7 @@ describe("app shell", () => {
     await user.keyboard("{Escape}");
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
   });
 
   it("Discover opens its own screen and Home brings the greeting back", async () => {
@@ -66,6 +66,6 @@ describe("app shell", () => {
     expect(screen.getByRole("heading", { name: "Discover", level: 1 })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Home" }));
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
   });
 });

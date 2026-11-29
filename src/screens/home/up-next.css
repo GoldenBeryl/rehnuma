@@ -167,3 +167,15 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Jumu'ah: a pause, not a class. */
+.up-next__row--break .up-next__name {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.up-next__break-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  color: var(--ink-muted);
+}
