@@ -20,11 +20,17 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `npm run dev` / `npm test` / `npm run build`.
 
-- `src/theme/tokens.css`: every colour, font, space, radius, shadow and easing. Use the variables; text on violet is `--ink`, lime only for active/selected.
+- `src/theme/tokens.css`: every colour (including ink/white alpha steps and the phone-frame colours), font, space, radius, shadow and easing. Use the variables; text on violet is `--ink`, lime only for active/selected. `src/theme/global.css` ends with the reduced-motion safety net: a deliberate reduce fade needs `!important` to survive it.
 - `src/clock/clock.tsx`: read time only via `useNow()` / `useClock()`, never `new Date()`.
 - `src/data/`: demo data, one file per concern, re-exported from `src/data/index.ts`.
 - `src/nav/navigation.ts`: typed navigation reducer (tab, Ask sheet, Discover level, map selection, overlay stack). Deep links are actions such as `{ type: "openMap", select: { roomId } }`; read and dispatch with `useNav()`.
 - `src/screens/home/sections.tsx` and `src/screens/discover/sections.tsx`: ordered section slots. Add a section by adding its own component file and one entry here.
 - `src/shell/Screens.tsx`: tab screens and overlay screens (question detail, map) registries.
-- `src/components/`: shared `Mascot` (bob, shadow, tap squash; still under reduced motion) and `Sheet`.
+- `src/components/`: shared `Mascot` (bob, shadow, tap squash; still under reduced motion), `Sheet` (tap outside is a pointer-only Dismiss button) and `Tilt`. `src/hooks/usePrefersReducedMotion.ts` for JS-driven motion.
+- `src/campus/geometry.ts`: the campus as data (blocks, floors, rooms, landmarks, map units = metres), `searchCampus`, `findRoomById`, `directionToBlock`. `src/campus/mapLink.ts` turns a match or room id into a map selection.
+- `src/screens/map/`: `MapScreen` (search, floor sheet, compass, you-are-here), `CampusMap` (tilted plane, pan/zoom via `usePanZoom`; passes its scale to children), `BlockSheet`, `Compass` + `useDeviceHeading`, `YouAreHere`.
+- `src/screens/home/campus-peek/`: Home's still mini-map and Find-a-room box.
+- `src/feed/`: `FeedProvider` / `useFeed()` (session feed; `post` puts a question on top) and pure helpers in `feed.ts` (filter, For you, newest first).
+- `src/screens/ask/AskSheet.tsx`: the Ask tab's sheet; posting adds to the feed and shows a "Posted to" toast.
+- `src/screens/discover/search.ts` + `SearchSection.tsx`: Discover's search over questions, teachers and places. All search boxes normalise with `normaliseQuery` from `src/search/normalise.ts`.
 - Tests: app-level, via `renderApp({ now })` in `src/test/renderApp.tsx`; query by role and accessible name.
