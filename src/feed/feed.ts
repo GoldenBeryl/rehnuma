@@ -13,7 +13,10 @@ export interface FeedFilter {
 /** What a student supplies when posting (the Ask sheet). */
 export interface NewQuestion {
   level: LevelId;
+  /** The question itself (the title). */
   text: string;
+  /** Optional extra detail under the title. */
+  body?: string;
   anonymous: boolean;
 }
 

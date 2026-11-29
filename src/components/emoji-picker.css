@@ -1,0 +1,89 @@
+/* Emoji button and its small curated picker (Ask sheet). */
+.emoji-button {
+  position: relative;
+  display: inline-flex;
+}
+.emoji-button__trigger {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.emoji-button__trigger:hover,
+.emoji-button__trigger[aria-expanded="true"] {
+  background: var(--violet-wash);
+  color: var(--ink);
+}
+
+.emoji-picker {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  width: min(312px, calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .emoji-picker {
+    animation: emoji-pop var(--dur-fast) var(--ease-out);
+    transform-origin: top right;
+  }
+}
+@keyframes emoji-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.emoji-picker__tabs {
+  display: flex;
+  gap: 2px;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.emoji-picker__tab {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.emoji-picker__tab:hover {
+  background: var(--violet-wash);
+}
+.emoji-picker__tab[aria-selected="true"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.emoji-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding-top: var(--space-2);
+}
+.emoji-picker__emoji {
+  display: grid;
+  place-items: center;
+  height: var(--tap);
+  border-radius: var(--radius-sm);
+  font-size: 22px;
+  line-height: 1;
+}
+.emoji-picker__emoji:hover {
+  background: var(--violet-wash);
+}

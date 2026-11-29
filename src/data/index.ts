@@ -9,3 +9,5 @@ export * from "./moods";
 export * from "./timetable";
 export * from "./teachers";
 export * from "./questions";
+export * from "./emoji";
+export * from "./reactions";

@@ -1,4 +1,4 @@
-/* The Ask sheet and its "Posted to <Level>" message. */
+/* The Ask sheet. Its "Posted to" toast lives in src/toast/. */
 
 .ask {
   display: flex;
@@ -202,44 +202,75 @@
   cursor: not-allowed;
 }
 
-/* ---------- "Posted to <Level>" message ---------- */
+/* ---------- Posting state ---------- */
 
-.ask-toast {
-  position: absolute;
-  z-index: 60;
-  left: 50%;
-  bottom: calc(var(--space-10) + 64px);
+.ask__post {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
+}
+.ask__post[aria-busy] {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1px var(--lime-deep);
+  color: var(--ink);
+  cursor: progress;
+}
+.ask__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-a25);
+  border-top-color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask__spinner {
+    animation: ask-spin 700ms linear infinite;
+  }
+}
+@keyframes ask-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---------- Details and emoji ---------- */
+
+.ask__field {
+  position: relative;
+}
+.ask__field .ask__text {
+  padding-right: calc(var(--tap) + var(--space-2));
+  display: block;
+}
+.ask__text--details {
+  min-height: 84px;
+}
+.ask__emoji {
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
+}
+.ask__optional {
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.ask__add-details {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: var(--tap);
+  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: 0 var(--space-3) 0 var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  box-shadow: var(--shadow-card);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--surface);
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
+  color: var(--ink-muted);
 }
-.ask-toast__tick {
-  color: var(--violet);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ask-toast {
-    animation:
-      toast-in var(--dur-med) var(--ease-spring),
-      fade-in var(--dur-slow) linear 2.8s reverse forwards;
-  }
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 12px);
-  }
+.ask__add-details:hover {
+  background: var(--violet-wash);
+  color: var(--ink);
 }
 
 /* The question label sits closer to its field than the flex gap. */
