@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Mascot } from "../../components/Mascot";
 import { Dialog } from "../../components/Dialog";
 import { levelById, mascotDisplayName, seedWonderedSame, teacherById, type Question, type Teacher } from "../../data";
@@ -10,6 +10,8 @@ import { formatAgo } from "../../feed/time";
 import { useToast } from "../../toast/ToastProvider";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { TypingDots } from "./TypingDots";
+import { backToCard } from "../../motion/viewTransition";
+import { useHasScrolled, useScrolledPast } from "../../hooks/useScrolledPast";
 import { OfficeHours, TeacherAvatar } from "./TeacherBits";
 import "./question.css";
 import "./teacher-bits.css";
@@ -20,31 +22,40 @@ export function QuestionDetailScreen() {
   const { getQuestion } = useFeed();
   const overlay = topOverlay(state);
   const question = overlay?.screen === "question" ? getQuestion(overlay.questionId) : undefined;
-  const back = () => dispatch({ type: "back" });
+  const back = () => backToCard(question?.id ?? null, () => dispatch({ type: "back" }));
+  const heroRef = useRef<HTMLElement>(null);
+  const titlePassed = useScrolledPast(heroRef);
+  const barRef = useRef<HTMLDivElement>(null);
+  const scrolled = useHasScrolled(barRef);
 
   return (
     <div className="screen question-detail">
-      <div className="top-bar">
+      <div ref={barRef} className="top-bar top-bar--sticky" data-scrolled={scrolled || undefined} data-titled={titlePassed || undefined}>
         <button type="button" className="back-button" onClick={back}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Back
         </button>
+        {question && (
+          <span className="top-bar__title" aria-hidden="true">
+            {question.title}
+          </span>
+        )}
         {question && <MoreMenu question={question} />}
       </div>
-      {question ? <QuestionBody question={question} /> : <Missing />}
+      {question ? <QuestionBody question={question} heroRef={heroRef} /> : <Missing />}
     </div>
   );
 }
 
-function QuestionBody({ question }: { question: Question }) {
+/** `heroRef` is the question title: it takes focus on open, and the top bar shows a compact title once it scrolls away. */
+function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefObject<HTMLElement | null> }) {
   const now = useNow();
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const level = levelById(question.level);
+    const level = levelById(question.level);
 
   // Move focus to the title so screen readers start at the question.
-  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => heroRef.current?.focus({ preventScroll: true }), [heroRef]);
 
   return (
     <>
@@ -56,7 +67,7 @@ function QuestionBody({ question }: { question: Question }) {
           <span className="label">{level.name}</span>
           {question.topic && <span className="question-hero__topic">{question.topic}</span>}
         </div>
-        <h1 ref={titleRef} tabIndex={-1} className="question-hero__title">
+        <h1 ref={heroRef as RefObject<HTMLHeadingElement>} tabIndex={-1} className="question-hero__title">
           {question.title}
         </h1>
         {question.body && <p className="question-hero__body">{question.body}</p>}
