@@ -1,5 +1,6 @@
 import { Mascot } from "../components/Mascot";
 import type { MascotName } from "../data";
+import { useIntro } from "../intro/IntroProvider";
 
 /** Friendly placeholder for areas outside the prototype (Journey, Profile). */
 export function ComingSoonScreen({
@@ -14,6 +15,7 @@ export function ComingSoonScreen({
   mascotAlt: string;
   blurb: string;
 }) {
+  const intro = useIntro();
   return (
     <div className="screen coming-soon">
       <div className="coming-soon__stage bg-pattern">
@@ -24,6 +26,9 @@ export function ComingSoonScreen({
         {title} is <span className="nowrap">coming soon</span>
       </h1>
       <p className="coming-soon__blurb">{blurb}</p>
+      <button type="button" className="pill-button" onClick={intro.show}>
+        How Rehnuma works
+      </button>
     </div>
   );
 }

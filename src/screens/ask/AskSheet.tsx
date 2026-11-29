@@ -10,6 +10,7 @@ import { useFeed } from "../../feed/FeedProvider";
 import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
 import { useOncePerSession } from "../../session/SessionProvider";
 import { useToast } from "../../toast/ToastProvider";
+import { WhoToAsk } from "./WhoToAsk";
 import "./ask.css";
 
 /** How long "Posting…" shows before the question lands. Long enough to read, short enough not to wait. */
@@ -101,6 +102,7 @@ export function AskSheet({
   const [showDetails, setShowDetails] = useState(Boolean(initialDraft?.body));
   const [anonymous, setAnonymous] = useState(initialDraft?.anonymous ?? false);
   const [coachOpen, finishCoach] = useOncePerSession("ask-coach");
+  const [helping, setHelping] = useState(false);
   const similar = text.trim().length >= SIMILAR_FROM ? similarQuestions(text, questions) : [];
   const showCoach = coachOpen && !showDetails && text.trim().length >= COACH_FROM;
   const openDetails = () => {
@@ -185,6 +187,32 @@ export function AskSheet({
                 </label>
               ))}
             </div>
+            {helping ? (
+              <WhoToAsk
+                onPick={(picked) => {
+                  setLevel(picked);
+                  setHelping(false);
+                  // Back to the form at the level the helper chose.
+                  requestAnimationFrame(() =>
+                    document.querySelector<HTMLInputElement>(`.ask__level-input[value="${picked}"]`)?.focus(),
+                  );
+                }}
+                onCancel={() => setHelping(false)}
+              />
+            ) : (
+              <p className="ask__level-hint" aria-live="polite">
+                {level ? (
+                  <>
+                    <strong>{levelById(level).name}:</strong> {levelById(level).blurb}
+                  </>
+                ) : (
+                  "Not sure who should answer?"
+                )}{" "}
+                <button type="button" className="ask__coach-link" onClick={() => setHelping(true)}>
+                  {level ? "Not sure?" : "Help me choose"}
+                </button>
+              </p>
+            )}
           </fieldset>
 
           <label htmlFor={textId} className="ask__legend">

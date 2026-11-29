@@ -8,6 +8,8 @@ import { Screens } from "./shell/Screens";
 import { BottomNav } from "./shell/BottomNav";
 import { Sheets } from "./shell/Sheets";
 import { ToastProvider } from "./toast/ToastProvider";
+import { IntroProvider } from "./intro/IntroProvider";
+import { Intro } from "./intro/Intro";
 
 export interface AppProps {
   /** Where the app reads "now" from. Tests pass a fixed clock. */
@@ -16,27 +18,33 @@ export interface AppProps {
   nav?: NavState;
   /** Simulated first-load latency for lists, in ms (skeletons show meanwhile). Tests pass 0. */
   latencyMs?: number;
+  /** Whether the first-run intro starts open. Omitted: open unless this device has seen it. */
+  intro?: boolean;
 }
 
 export function App({
   now = systemClock,
   nav = initialNavState,
   latencyMs = 500,
+  intro,
 }: AppProps) {
   return (
     <ClockProvider clock={now}>
       <NavProvider initial={nav}>
         <FeedProvider>
           <SessionProvider latencyMs={latencyMs}>
-            <PhoneFrame>
-              <ToastProvider>
-                <div className="app">
-                  <Screens />
-                  <BottomNav />
-                  <Sheets />
-                </div>
-              </ToastProvider>
-            </PhoneFrame>
+            <IntroProvider initial={intro}>
+              <PhoneFrame>
+                <ToastProvider>
+                  <div className="app">
+                    <Screens />
+                    <BottomNav />
+                    <Sheets />
+                    <Intro />
+                  </div>
+                </ToastProvider>
+              </PhoneFrame>
+            </IntroProvider>
           </SessionProvider>
         </FeedProvider>
       </NavProvider>
