@@ -10,8 +10,12 @@ export interface SlideTable {
   rows: string[][];
 }
 
+/** The talk has two parts: a short live demo, then the design and its evaluation. */
+export type SlidePart = "demo" | "design";
+
 export interface Slide {
   id: string;
+  part: SlidePart;
   /** Small label above the title, e.g. "Visual design". */
   section: string;
   title: string;
@@ -24,29 +28,136 @@ export interface Slide {
 }
 
 /**
- * The walkthrough, in the order the rubric marks it: the app and its
- * navigation, the three parts of visual design, screen design principles,
- * every screen, the interface elements, content and consistency, the four sets
- * of design rules, the heuristic evaluation, then accessibility.
+ * The walkthrough in two parts. Part 1 is the introduction and a quick demo of
+ * every screen. Part 2 follows the rubric: navigation, the three parts of visual
+ * design, screen principles, interface elements, content, the four sets of
+ * design rules, the heuristic evaluation, then accessibility.
  */
 export const slides: readonly Slide[] = [
-  // ---------- Overview ----------
+  // ---------- Part 1: introduction and demo (about 2 minutes) ----------
   {
     id: "intro",
+    part: "demo",
     section: "Rehnuma · HCI project · Phase 4",
     title: "Calm student guidance for FAST Lahore",
     bullets: [
       "Rehnuma (رہنما) means guide: students ask, verified teachers answer",
       "For FAST Lahore students who hesitate to ask, and the teachers and TAs who answer them",
       "High-fidelity and working: every screen on the right is the real prototype",
-      "This deck follows the rubric: navigation, visual design, elements, principles, evaluation",
+      "Part 1: a two-minute demo of every screen · Part 2: design, principles and the heuristic evaluation",
     ],
     scene: { tab: "home" },
   },
+  {
+    id: "home",
+    part: "demo",
+    section: "Screens · Home",
+    title: "Today first: mood, then your next class",
+    bullets: [
+      "Greeting by time of day: Subah, Salam, Shaam, Shab bakhair",
+      "Four mascots act out the moods; each pick brings a quote and a next step",
+      "Up next as tiles: day, time, course, room; a tile opens the room on the map",
+      "Bell with a lime count; three Overwhelmed days bring a quiet advisor note",
+    ],
+    scene: { tab: "home" },
+  },
+  {
+    id: "ask",
+    part: "demo",
+    section: "Screens · Ask",
+    title: "Asking, made safe and easy",
+    bullets: [
+      "Pick who answers by mascot; the level's description shows underneath",
+      "Not sure? 'Help me choose': Sage asks two questions and picks",
+      "'Already asked?' as you type; peeking keeps your draft",
+      "Anonymous, with a warning if the text could still identify you",
+      "Post never greys out: pressed early, it says what's missing and goes there",
+    ],
+    scene: { tab: "home", ask: true },
+  },
+  {
+    id: "answers",
+    part: "demo",
+    section: "Screens · Question and answer",
+    title: "Teachers as people, waiting with company",
+    bullets: [
+      "Your question's tracker: Sent → Seen → Writing → Answered",
+      "Answers show the teacher, a verified badge, office hours and their room",
+      "Reactions 🙏 💡 😅 ❤️, Send thanks, '11 students in 4B wondered the same'",
+      "One gentle nudge after a day; ⋯ to edit, take back or report",
+    ],
+    scene: { tab: "discover", question: "q-lab-seat-swap" },
+  },
+  {
+    id: "discover",
+    part: "demo",
+    section: "Screens · Discover",
+    title: "Find an answer before you ask",
+    bullets: [
+      "One search over questions, teachers and places",
+      "Understands Roman Urdu: 'lab kahan hai', 'canteen kahan'",
+      "Featured questions, Browse by level, Answered / Unanswered filters",
+      "Recent searches; teacher cards with office hours",
+    ],
+    scene: { tab: "discover" },
+  },
+  {
+    id: "campus",
+    part: "demo",
+    section: "Screens · Campus map",
+    title: "Finding your way",
+    bullets: [
+      "A tilted 3D map of Blocks A–F, with floors and every room",
+      "Search forgives case and spacing: 'cs12' finds CS-12",
+      "Compass and 'you are here'",
+      "Every room anywhere in the app is a button that opens it here",
+    ],
+    scene: { tab: "home", map: selectionForRoom("CS-12") },
+  },
+  {
+    id: "notifications",
+    part: "demo",
+    section: "Screens · Notifications",
+    title: "Everything that happened, in one place",
+    bullets: [
+      "Opened from the bell on Home; the count shows what's new",
+      "New first, then Earlier: answers, Seen and Writing, replies, your next class",
+      "Tapping one goes there and marks it read; Mark all as read",
+      "Nothing new: 'You're all caught up'",
+    ],
+    scene: { tab: "home", notifications: true },
+  },
+  {
+    id: "journey",
+    part: "demo",
+    section: "Screens · Journey and Profile",
+    title: "A record, not a scoreboard",
+    bullets: [
+      "Journey: this week's moods, what you've shared, your questions",
+      "No streaks or points: missing a day shouldn't feel like failing",
+      "Profile: circles, Text size, Reduce motion, notification settings, help",
+      "Delete all my questions, behind a confirm that defaults to keeping them",
+    ],
+    scene: { tab: "journey" },
+  },
+  {
+    id: "teacher",
+    part: "demo",
+    section: "Screens · Teacher side",
+    title: "The other half: teachers answering",
+    bullets: [
+      "Profile → Teacher side → 'Answer this question' as Ms. Mahnoor, Lab TA",
+      "Opening marks the question Seen; typing marks it Writing",
+      "Starter chips; a preview of the sign-off and office hours students will see",
+      "Post → Posting… → the student's tracker completes and the bell lights up",
+    ],
+    scene: { tab: "profile", answer: { questionId: "q-lab-seat-swap", teacherId: "mahnoor-ali" } },
+  },
 
-  // ---------- Navigation ----------
+  // ---------- Part 2: design and evaluation ----------
   {
     id: "navigation",
+    part: "design",
     section: "Navigation",
     title: "Five tabs, four circles, every path one tap from Home",
     bullets: [
@@ -67,10 +178,9 @@ export const slides: readonly Slide[] = [
     },
     scene: { tab: "home" },
   },
-
-  // ---------- Visual design ----------
   {
     id: "type",
+    part: "design",
     section: "Visual design · Typography",
     title: "Four typefaces, each with one job",
     bullets: [
@@ -85,6 +195,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "colour",
+    part: "design",
     section: "Visual design · Colour",
     title: "A small palette with strict jobs",
     bullets: [
@@ -99,6 +210,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "layout",
+    part: "design",
     section: "Visual design · Layout",
     title: "One column, one grid, soft shapes",
     bullets: [
@@ -112,6 +224,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "principles",
+    part: "design",
     section: "Screen design",
     title: "The five principles of screen layout",
     bullets: ["Applied on every screen; Home shows all five at once"],
@@ -129,6 +242,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "interaction",
+    part: "design",
     section: "Interaction and motion",
     title: "Motion that explains, never decorates",
     bullets: [
@@ -140,109 +254,9 @@ export const slides: readonly Slide[] = [
     scene: { tab: "discover" },
     visual: "motion",
   },
-
-  // ---------- Screens ----------
-  {
-    id: "home",
-    section: "Screens · Home",
-    title: "Today first: mood, then your next class",
-    bullets: [
-      "Greeting by time of day: Subah, Salam, Shaam, Shab bakhair",
-      "Four mascots act out the moods; each pick brings a quote and a next step",
-      "Up next as tiles: day, time, course, room; a tile opens the room on the map",
-      "Bell with a lime count; three Overwhelmed days bring a quiet advisor note",
-    ],
-    scene: { tab: "home" },
-  },
-  {
-    id: "ask",
-    section: "Screens · Ask",
-    title: "Asking, made safe and easy",
-    bullets: [
-      "Pick who answers by mascot; the level's description shows underneath",
-      "Not sure? 'Help me choose': Sage asks two questions and picks",
-      "'Already asked?' as you type; peeking keeps your draft",
-      "Anonymous, with a warning if the text could still identify you",
-      "Post never greys out: pressed early, it says what's missing and goes there",
-    ],
-    scene: { tab: "home", ask: true },
-  },
-  {
-    id: "answers",
-    section: "Screens · Question and answer",
-    title: "Teachers as people, waiting with company",
-    bullets: [
-      "Your question's tracker: Sent → Seen → Writing → Answered",
-      "Answers show the teacher, a verified badge, office hours and their room",
-      "Reactions 🙏 💡 😅 ❤️, Send thanks, '11 students in 4B wondered the same'",
-      "One gentle nudge after a day; ⋯ to edit, take back or report",
-    ],
-    scene: { tab: "discover", question: "q-lab-seat-swap" },
-  },
-  {
-    id: "discover",
-    section: "Screens · Discover",
-    title: "Find an answer before you ask",
-    bullets: [
-      "One search over questions, teachers and places",
-      "Understands Roman Urdu: 'lab kahan hai', 'canteen kahan'",
-      "Featured questions, Browse by level, Answered / Unanswered filters",
-      "Recent searches; teacher cards with office hours",
-    ],
-    scene: { tab: "discover" },
-  },
-  {
-    id: "campus",
-    section: "Screens · Campus map",
-    title: "Finding your way",
-    bullets: [
-      "A tilted 3D map of Blocks A–F, with floors and every room",
-      "Search forgives case and spacing: 'cs12' finds CS-12",
-      "Compass and 'you are here'",
-      "Every room anywhere in the app is a button that opens it here",
-    ],
-    scene: { tab: "home", map: selectionForRoom("CS-12") },
-  },
-  {
-    id: "notifications",
-    section: "Screens · Notifications",
-    title: "Everything that happened, in one place",
-    bullets: [
-      "Opened from the bell on Home; the count shows what's new",
-      "New first, then Earlier: answers, Seen and Writing, replies, your next class",
-      "Tapping one goes there and marks it read; Mark all as read",
-      "Nothing new: 'You're all caught up'",
-    ],
-    scene: { tab: "home", notifications: true },
-  },
-  {
-    id: "journey",
-    section: "Screens · Journey and Profile",
-    title: "A record, not a scoreboard",
-    bullets: [
-      "Journey: this week's moods, what you've shared, your questions",
-      "No streaks or points: missing a day shouldn't feel like failing",
-      "Profile: circles, Text size, Reduce motion, notification settings, help",
-      "Delete all my questions, behind a confirm that defaults to keeping them",
-    ],
-    scene: { tab: "journey" },
-  },
-  {
-    id: "teacher",
-    section: "Screens · Teacher side",
-    title: "The other half: teachers answering",
-    bullets: [
-      "Profile → Teacher side → 'Answer this question' as Ms. Mahnoor, Lab TA",
-      "Opening marks the question Seen; typing marks it Writing",
-      "Starter chips; a preview of the sign-off and office hours students will see",
-      "Post → Posting… → the student's tracker completes and the bell lights up",
-    ],
-    scene: { tab: "profile", answer: { questionId: "q-lab-seat-swap", teacherId: "mahnoor-ali" } },
-  },
-
-  // ---------- Interface elements ----------
   {
     id: "dialogs",
+    part: "design",
     section: "Interface elements",
     title: "Dialogs, message boxes and sheets",
     bullets: ["Every one has a safe default focused first and closes with Escape"],
@@ -261,6 +275,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "progress",
+    part: "design",
     section: "Interface elements",
     title: "Progress indicators and states",
     bullets: ["Waiting always has a shape, and every list has an empty state"],
@@ -277,10 +292,9 @@ export const slides: readonly Slide[] = [
     },
     scene: { tab: "discover", question: "q-db-project-groups" },
   },
-
-  // ---------- Content and consistency ----------
   {
     id: "content",
+    part: "design",
     section: "Content and consistency",
     title: "Real content, one way of doing things",
     bullets: [
@@ -292,10 +306,9 @@ export const slides: readonly Slide[] = [
     ],
     scene: { tab: "discover" },
   },
-
-  // ---------- Design rules ----------
   {
     id: "shneiderman",
+    part: "design",
     section: "Design rules",
     title: "Shneiderman's eight golden rules",
     bullets: [],
@@ -316,6 +329,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "norman",
+    part: "design",
     section: "Design rules",
     title: "Norman's design principles",
     bullets: [],
@@ -335,6 +349,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "mandel",
+    part: "design",
     section: "Design rules",
     title: "Theo Mandel's golden rules",
     bullets: [],
@@ -350,6 +365,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "nielsen",
+    part: "design",
     section: "Design rules",
     title: "Nielsen's ten heuristics",
     bullets: ["Every heuristic has a concrete feature behind it. Try the Wi-Fi icon in the status bar."],
@@ -370,10 +386,9 @@ export const slides: readonly Slide[] = [
     },
     scene: { tab: "home", offline: true },
   },
-
-  // ---------- Evaluation ----------
   {
     id: "evaluation",
+    part: "design",
     section: "Heuristic evaluation",
     title: "What we found, and what we changed",
     bullets: ["Severity on Nielsen's 0–4 scale; the full list is in the workbook"],
@@ -396,6 +411,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "a11y",
+    part: "design",
     section: "Accessibility",
     title: "Accessible by default, and tested",
     bullets: [
@@ -409,6 +425,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: "process",
+    part: "design",
     section: "Process",
     title: "Thank you",
     bullets: [

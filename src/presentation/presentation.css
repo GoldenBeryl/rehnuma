@@ -109,6 +109,7 @@
 .deck__dots {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px;
 }
 .deck__dot {
@@ -276,4 +277,13 @@
   width: 1%;
   white-space: nowrap;
   text-align: center;
+}
+
+/* The bar between Part 1 (demo) and Part 2 (design and evaluation). */
+.deck__split {
+  margin: 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
 }

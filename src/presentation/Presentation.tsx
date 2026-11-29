@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { App } from "../App";
 import { slides } from "./slides";
 import { SlideTableView, SlideVisual } from "./Visuals";
@@ -75,14 +75,21 @@ export function Presentation() {
           </p>
           <div className="deck__dots" role="group" aria-label="Go to slide">
             {slides.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className="deck__dot"
-                aria-label={`${i + 1}. ${s.title}`}
-                aria-current={i === index ? "step" : undefined}
-                onClick={() => go(i)}
-              />
+              <Fragment key={s.id}>
+                {/* A bar where the demo ends and the design part begins. */}
+                {i > 0 && slides[i - 1].part !== s.part && (
+                  <span className="deck__split" aria-hidden="true">
+                    |
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="deck__dot"
+                  aria-label={`${i + 1}. ${s.title}`}
+                  aria-current={i === index ? "step" : undefined}
+                  onClick={() => go(i)}
+                />
+              </Fragment>
             ))}
           </div>
           <button type="button" className="deck__nav deck__nav--next" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">
