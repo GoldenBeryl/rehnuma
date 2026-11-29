@@ -1,0 +1,145 @@
+/* Home · Campus peek */
+
+.campus-peek__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+
+/* The mini-map is one big button that opens the full map. */
+.campus-peek__map {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--violet-wash);
+  background-image: var(--jaali);
+  background-size: 30px 30px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  perspective: 700px;
+}
+.campus-peek__map:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.campus-peek__open,
+.campus-peek__next {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px 10px 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.campus-peek__open {
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+.campus-peek__next {
+  left: var(--space-3);
+  top: var(--space-3);
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.campus-peek__next-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime-deep);
+  box-shadow: 0 0 0 2px var(--lime);
+}
+
+.campus-peek__search {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.campus-peek__status {
+  margin: calc(var(--space-2) * -1) var(--space-2) 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Mini-map: the Campus Map's tilted plane, small and still ---------- */
+
+.mini-map {
+  position: absolute;
+  inset: 14% 12% 6%;
+  transform-style: preserve-3d;
+}
+.mini-map__plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 6px 0 color-mix(in srgb, var(--violet-wash) 70%, var(--ink) 12%),
+    0 18px 26px -8px rgb(28 20 80 / 0.28);
+  transform: rotateX(var(--tilt)) scale(1.2);
+  transform-origin: 50% 60%;
+  transform-style: preserve-3d;
+}
+
+.mini-map__landmark,
+.mini-map__block {
+  position: absolute;
+  border-radius: 2px;
+}
+.mini-map__landmark--ground,
+.mini-map__landmark--court {
+  background: color-mix(in srgb, var(--tint-blue) 70%, var(--surface));
+}
+.mini-map__landmark--lawn {
+  background: color-mix(in srgb, var(--lime) 30%, var(--surface));
+}
+.mini-map__landmark--walkway,
+.mini-map__landmark--parking {
+  background: var(--violet-wash);
+}
+.mini-map__landmark--building {
+  background: var(--violet-soft);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--violet-soft) 70%, var(--ink));
+}
+
+/* Raised blocks: the south face is a hard shadow, height scales with storeys. */
+.mini-map__block {
+  display: grid;
+  place-items: center;
+  background: var(--violet);
+  box-shadow: 0 var(--h) 0 color-mix(in srgb, var(--violet) 66%, var(--ink));
+  transform: translateY(calc(var(--h) * -1));
+}
+.mini-map__block[data-highlight] {
+  background: var(--lime);
+  box-shadow: 0 var(--h) 0 color-mix(in srgb, var(--lime-deep) 70%, var(--ink));
+}
+.mini-map__letter {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  transform: rotateX(calc(var(--tilt) * -0.5));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mini-map__plane {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .campus-peek__map:hover .mini-map__plane {
+    transform: rotateX(calc(var(--tilt) - 6deg)) scale(1.24);
+  }
+}

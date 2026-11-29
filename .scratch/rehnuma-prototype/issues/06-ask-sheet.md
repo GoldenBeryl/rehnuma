@@ -4,11 +4,11 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Post disabled until level and text are both present (test)
-- [ ] Posting shows the message and the question appears first in the feed as Unanswered (test)
-- [ ] Anonymous posts show the placeholder name (test)
-- [ ] Closing the sheet returns to the same screen (test)
-- [ ] Focus moves into the sheet on open and returns on close
-- [ ] Looks right inside the iPhone frame
+- [x] Post disabled until level and text are both present (test)
+- [x] Posting shows the message and the question appears first in the feed as Unanswered (test)
+- [x] Anonymous posts show the placeholder name (test)
+- [x] Closing the sheet returns to the same screen (test)
+- [x] Focus moves into the sheet on open and returns on close
+- [x] Looks right inside the iPhone frame

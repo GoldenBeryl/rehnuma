@@ -5,6 +5,8 @@ import { renderApp } from "./renderApp";
 const moods = () => screen.getByRole("radiogroup", { name: /how's today feeling/i });
 const mood = (name: string) => within(moods()).getByRole("radio", { name });
 const quoteText = () => screen.getByRole("blockquote").textContent;
+/** The mood card's own section, so Home's other level links (e.g. Your circles) don't match. */
+const moodCard = () => moods().closest("section") as HTMLElement;
 
 describe("mood card", () => {
   it("picking a mood shows a quote and a suggestion that fit it", async () => {
@@ -12,7 +14,7 @@ describe("mood card", () => {
 
     await user.click(mood("Calm"));
     const calmQuote = quoteText();
-    const calmSuggestion = screen.getByRole("button", { name: /circle|team|panel/i }).textContent;
+    const calmSuggestion = within(moodCard()).getByRole("button", { name: /circle|team|panel/i }).textContent;
 
     await user.click(mood("Overwhelmed"));
     expect(quoteText()).not.toEqual(calmQuote);

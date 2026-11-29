@@ -25,8 +25,10 @@ export function FeedSection() {
     if (state.discoverAnchor !== "feed") return;
     headingRef.current?.scrollIntoView?.({ block: "start" });
     headingRef.current?.focus({ preventScroll: true });
-    // Only on arrival; later filter changes shouldn't jump the page.
-  }, []);
+    // Only on arrival; later filter changes shouldn't jump the page. Clearing the
+    // anchor lets a later link (e.g. a Browse by level card) jump here again.
+    dispatch({ type: "discoverAnchorReached" });
+  }, [state.discoverAnchor, dispatch]);
 
   const setLevel = (id: LevelId | null) => dispatch({ type: "setDiscoverLevel", level: id });
   const setStatus = (s: AnswerStatus | null) => dispatch({ type: "setDiscoverStatus", status: s });

@@ -277,15 +277,6 @@ img {
   background: var(--violet-wash);
 }
 
-/* ---------- Ask placeholder ---------- */
-
-.ask-placeholder {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  color: var(--ink-muted);
-}
-
 /* ---------- Global reduced-motion safety net ---------- */
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,6 +26,24 @@
   outline: none;
 }
 
+/* Grabber + header: the swipe-down area. */
+.sheet__handle {
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  cursor: grab;
+}
+.sheet[data-dragging] .sheet__handle {
+  cursor: grabbing;
+}
+
+.sheet {
+  transition: transform var(--dur-med) var(--ease-out);
+}
+.sheet[data-dragging] {
+  transition: none;
+}
+
 .sheet__grabber {
   align-self: center;
   width: 40px;
