@@ -21,6 +21,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 `npm run dev` / `npm test` / `npm run build`.
 
 - `src/theme/tokens.css`: every colour (including ink/white alpha steps and the phone-frame colours), font, space, radius, shadow, easing and the background pattern (`--pattern` / `--pattern-size`, small + and × marks; `.bg-pattern` in `global.css` overlays it). Use the variables; text on violet is `--ink`, lime only for active/selected. `src/theme/global.css` ends with the reduced-motion safety net: a deliberate reduce fade needs `!important` to survive it.
+- `src/look/`: the prototype's layout switcher (Paper sheet / Tinted groups / Cards), shown beside the phone; `data-look` on `.stage`, overrides in `src/theme/looks.css`, Home's arrangement in `HomeScreen.tsx`. Keys 1–3 switch.
 - `src/clock/clock.tsx`: read time only via `useNow()` / `useClock()`, never `new Date()`.
 - `src/data/`: demo data, one file per concern, re-exported from `src/data/index.ts`.
 - `src/nav/navigation.ts`: typed navigation reducer (tab, Ask sheet, Discover level, map selection, overlay stack). Deep links are actions such as `{ type: "openMap", select: { roomId } }`; read and dispatch with `useNav()`.

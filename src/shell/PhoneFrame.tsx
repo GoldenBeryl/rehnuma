@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
 import { formatStatusTime, useNow } from "../clock/clock";
+import { useLook } from "../look/look";
+import { LookSwitcher } from "../look/LookSwitcher";
 import "./phone-frame.css";
+import "../theme/looks.css";
 
 /**
  * The iPhone cut-out shown on desktop widths. At phone width the CSS drops the
- * bezel, island and fake status bar so the app fills the real screen.
+ * bezel, island and fake status bar so the app fills the real screen. The
+ * layout switcher sits beside the phone, and `data-look` styles everything inside.
  */
 export function PhoneFrame({ children }: { children: ReactNode }) {
+  const { look } = useLook();
   return (
-    <div className="stage">
+    <div className="stage" data-look={look}>
+      <LookSwitcher />
       <div className="phone">
         <div className="phone__screen">
           <StatusBar />

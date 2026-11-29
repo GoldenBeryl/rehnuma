@@ -23,6 +23,10 @@
   --bg: #f8f4f9; /* page: warm, violet-tinted off-white */
   --surface: #fffdfc; /* cards: warm white */
   --surface-warm: #fdf6f3; /* paper wash for warm moments (Done for today, answer banner) */
+  /* "Tinted groups" layout: one soft wash per Home group (text on these is --ink). */
+  --group-today: #f0eafc;
+  --group-people: #fcedf3;
+  --group-campus: #e8f1fa;
   --line: rgb(28 20 80 / 0.1);
   --line-strong: rgb(28 20 80 / 0.18);
 

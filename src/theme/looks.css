@@ -1,0 +1,228 @@
+/*
+ * Layout directions, switched by `data-look` on the stage (see src/look/).
+ * "cards" is the base styling in each component's own CSS; this file only
+ * overrides for "sheet" and "grouped".
+ */
+
+/* ======================================================================
+   Shared by both: no floating boxes for lists. Rows on one surface,
+   separated by hairlines; shadows only where something truly floats.
+   ====================================================================== */
+
+:is([data-look="sheet"], [data-look="grouped"]) .question-list {
+  gap: 0;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .question-list > li + li {
+  border-top: 1px solid var(--line);
+}
+:is([data-look="sheet"], [data-look="grouped"]) .question-card {
+  margin: 0 calc(-1 * var(--space-2));
+  width: calc(100% + 2 * var(--space-2));
+  padding: var(--space-4) var(--space-2);
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .question-card:hover {
+  background: var(--violet-wash);
+  box-shadow: none;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .question-card:active {
+  transform: none;
+  background: var(--violet-soft);
+}
+
+:is([data-look="sheet"], [data-look="grouped"]) .skeleton-list {
+  gap: 0;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .skeleton-card {
+  padding: var(--space-4) 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .skeleton-card + .skeleton-card {
+  border-top: 1px solid var(--line);
+}
+
+:is([data-look="sheet"], [data-look="grouped"]) .up-next__list.card {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .up-next__header {
+  padding: 0;
+}
+
+:is([data-look="sheet"], [data-look="grouped"]) .campus-peek__card.card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+:is([data-look="sheet"], [data-look="grouped"]) .campus-peek__map {
+  border-radius: var(--radius-lg);
+}
+
+:is([data-look="sheet"], [data-look="grouped"]) .circle,
+:is([data-look="sheet"], [data-look="grouped"]) .teacher-card--tile {
+  box-shadow: none;
+}
+
+:is([data-look="sheet"], [data-look="grouped"]) .answer-banner {
+  box-shadow: none;
+}
+
+/* ======================================================================
+   Paper sheet: the page is paper. Home opens on a violet header and the
+   sheet (with a grabber) rises over it; everything else sits on the paper.
+   ====================================================================== */
+
+[data-look="sheet"] .phone__screen,
+[data-look="sheet"] .app__main {
+  background: var(--surface);
+}
+/* On Home the status bar belongs to the violet header. */
+[data-look="sheet"] .phone__screen:has(.screen--home) .status-bar {
+  background: var(--violet);
+}
+
+[data-look="sheet"] .screen--home {
+  gap: 0;
+  padding: 0 0 var(--space-8);
+}
+[data-look="sheet"] .screen--home .mood-card {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+[data-look="sheet"] .screen--home .mood-card__stage {
+  height: calc(192px + var(--sheet-overlap));
+  padding: var(--space-2) var(--gutter) calc(var(--space-4) + var(--sheet-overlap));
+}
+[data-look="sheet"] .screen--home {
+  --sheet-overlap: 28px;
+}
+[data-look="sheet"] .screen--home .mood-card__foot {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--sheet-overlap));
+  padding: var(--space-6) var(--gutter) var(--space-2);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+}
+/* A grabber, so the paper reads as a sheet you could pull. */
+[data-look="sheet"] .screen--home .mood-card__foot::before {
+  content: "";
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-a12);
+}
+.home-paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--gutter) 0;
+  background: var(--surface);
+}
+
+/* Other screens: flat on the paper; tints instead of white-on-white boxes. */
+[data-look="sheet"] .card.answer {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-look="sheet"] .card.waiting,
+[data-look="sheet"] .answer-banner {
+  background: var(--surface-warm);
+}
+[data-look="sheet"] .circle,
+[data-look="sheet"] .teacher-card--tile {
+  background: var(--violet-wash);
+}
+[data-look="sheet"] .discover-search__field,
+[data-look="sheet"] .campus-peek__search {
+  background: var(--violet-wash);
+  box-shadow: none;
+}
+[data-look="sheet"] .result-list {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ======================================================================
+   Tinted groups: three soft blocks on Home, no shadows; elsewhere,
+   white panels without shadows on the warm page.
+   ====================================================================== */
+
+[data-look="grouped"] .screen--home {
+  gap: var(--space-4);
+}
+.home-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  overflow: clip;
+}
+.home-group[data-group="today"] {
+  background: var(--group-today);
+}
+.home-group[data-group="people"] {
+  background: var(--group-people);
+}
+.home-group[data-group="campus"] {
+  background: var(--group-campus);
+}
+
+/* Today opens on the violet stage, flush with the block's top edge. */
+[data-look="grouped"] .home-group .mood-card {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-look="grouped"] .home-group .mood-card__foot {
+  padding: var(--space-4) var(--space-4) 0;
+}
+[data-look="grouped"] .home-group .answer-banner,
+[data-look="grouped"] .home-group .circle {
+  background: var(--white-a72);
+}
+[data-look="grouped"] .home-group .question-card:hover {
+  background: var(--white-a50);
+}
+[data-look="grouped"] .home-group .campus-peek__search {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+/* Elsewhere: a list is one white panel; cards keep their white but lose the lift. */
+[data-look="grouped"] .question-list {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+[data-look="grouped"] .home-group .question-list {
+  padding: 0;
+  background: transparent;
+}
+[data-look="grouped"] .card,
+[data-look="grouped"] .result-list,
+[data-look="grouped"] .discover-search__field {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-look="grouped"] .card--violet {
+  box-shadow: none;
+}
+[data-look="grouped"] .teacher-card--tile {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
