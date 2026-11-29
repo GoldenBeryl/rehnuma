@@ -6,6 +6,8 @@ interface Connectivity {
   /** Prototype only: pretend the connection dropped (the status bar's Wi-Fi icon toggles it). */
   simulatedOffline: boolean;
   toggleSimulatedOffline(): void;
+  /** Set the simulated state directly (the presentation's scenes use it). */
+  setSimulatedOffline(offline: boolean): void;
 }
 
 const ConnectivityContext = createContext<Connectivity | null>(null);
@@ -27,7 +29,7 @@ export function ConnectivityProvider({ children }: { children: ReactNode }) {
 
   const toggleSimulatedOffline = useCallback(() => setSimulatedOffline((s) => !s), []);
   const value = useMemo(
-    () => ({ online: deviceOnline && !simulatedOffline, simulatedOffline, toggleSimulatedOffline }),
+    () => ({ online: deviceOnline && !simulatedOffline, simulatedOffline, toggleSimulatedOffline, setSimulatedOffline }),
     [deviceOnline, simulatedOffline, toggleSimulatedOffline],
   );
   return <ConnectivityContext.Provider value={value}>{children}</ConnectivityContext.Provider>;

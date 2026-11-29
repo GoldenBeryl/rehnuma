@@ -12,6 +12,7 @@ import { IntroProvider } from "./intro/IntroProvider";
 import { Intro } from "./intro/Intro";
 import { ConnectivityProvider } from "./connectivity/ConnectivityProvider";
 import { SettingsProvider } from "./settings/SettingsProvider";
+import { Director, type Scene } from "./presentation/Director";
 import { OfflineBanner } from "./connectivity/OfflineBanner";
 
 export interface AppProps {
@@ -23,9 +24,11 @@ export interface AppProps {
   latencyMs?: number;
   /** Whether the first-run intro starts open. Omitted: open unless this device has seen it. */
   intro?: boolean;
+  /** Presentation mode: keep the app on this slide's scene. */
+  scene?: Scene;
 }
 
-export function App({ now = systemClock, nav = initialNavState, latencyMs = 500, intro }: AppProps) {
+export function App({ now = systemClock, nav = initialNavState, latencyMs = 500, intro, scene }: AppProps) {
   return (
     <SettingsProvider>
       <ConnectivityProvider>
@@ -42,6 +45,7 @@ export function App({ now = systemClock, nav = initialNavState, latencyMs = 500,
                         <BottomNav />
                         <Sheets />
                         <Intro />
+                  {scene && <Director scene={scene} />}
                       </div>
                     </ToastProvider>
                   </PhoneFrame>

@@ -1,0 +1,93 @@
+/* The website around the prototype: a slim header with App and Presentation. */
+.site {
+  --site-header: 56px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.site-header {
+  position: sticky;
+  z-index: 200;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--site-header);
+  padding: 0 var(--space-5);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-header__mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--violet);
+  overflow: hidden;
+}
+.site-header__mark img {
+  height: 26px;
+  margin-top: 6px;
+}
+.site-header__tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.site-header__tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.site-header__tabs a:hover {
+  background: var(--violet-wash);
+}
+.site-header__tabs a[aria-current="page"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.site-body {
+  flex: 1;
+  min-height: 0;
+}
+/* The phone frame leaves room for the header. */
+.site .phone {
+  --screen-h: min(844px, calc(100dvh - var(--site-header) - 64px - 2 * var(--bezel)));
+}
+.site .stage {
+  min-height: calc(100dvh - var(--site-header));
+}
+@media (width <= 500px) {
+  /* On a real phone the app is the page; the header stays small above it. */
+  .site .phone__screen {
+    height: calc(100dvh - var(--site-header));
+  }
+}
+@media print {
+  .site-header {
+    display: none;
+  }
+}
