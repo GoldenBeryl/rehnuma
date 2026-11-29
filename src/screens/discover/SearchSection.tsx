@@ -7,6 +7,7 @@ import { normaliseQuery } from "../../search/normalise";
 import type { CampusMatch } from "../../campus/geometry";
 import { MIN_QUERY, searchDiscover } from "./search";
 import { TeacherCard } from "./TeacherCard";
+import { MascotSays } from "../../components/MascotSays";
 import "../question/question.css";
 import "./discover.css";
 
@@ -63,6 +64,7 @@ export function SearchSection() {
         <section className="search-results" aria-label="Search results">
           {total === 0 ? (
             <div className="empty-state">
+              <MascotSays name="spark" line="I looked everywhere!" />
               <p className="empty-state__title">No matches for “{trimmed}”</p>
               <p className="empty-state__body">Nobody has asked about this yet. Ask, and a verified teacher can answer.</p>
               <div className="empty-state__actions">

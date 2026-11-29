@@ -70,6 +70,7 @@ describe("Discover question feed", () => {
 
     expect(screen.queryByRole("list", { name: /questions/i })).not.toBeInTheDocument();
     expect(screen.getByText(/nothing here yet/i)).toBeInTheDocument();
+    expect(screen.getByText("Nobody's asked this yet.")).toBeInTheDocument(); // the mascot's bubble
     expect(screen.getByRole("button", { name: /ask a question/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /clear filters/i }));

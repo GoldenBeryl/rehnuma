@@ -1,0 +1,94 @@
+/* Mascot speech bubble: warm white, ink handwriting, a slightly uneven outline and a tail. */
+
+.speech-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 22ch;
+  padding: 6px 12px 7px;
+  border-radius: var(--radius-hand);
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--ink-a16), 0 6px 14px -8px var(--ink-a30);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: var(--text-hand);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: normal;
+}
+/* The tail: a small rotated square tucked under the bubble's edge. */
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  box-shadow: 1.5px 1.5px 0 0 var(--ink-a16);
+}
+.speech-bubble[data-tail="left"]::after {
+  left: -5px;
+  top: calc(50% - 5px);
+  transform: rotate(135deg);
+}
+.speech-bubble[data-tail="right"]::after {
+  right: -5px;
+  top: calc(50% - 5px);
+  transform: rotate(-45deg);
+}
+.speech-bubble[data-tail="bottom"]::after {
+  left: 18px;
+  bottom: -5px;
+  transform: rotate(45deg);
+}
+.speech-bubble[data-tail="top"]::after {
+  left: 18px;
+  top: -5px;
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speech-bubble {
+    animation: bubble-pop var(--dur-slow) var(--ease-spring-soft) both;
+  }
+  .speech-bubble[data-tail="left"] { transform-origin: 0 50%; }
+  .speech-bubble[data-tail="right"] { transform-origin: 100% 50%; }
+  .speech-bubble[data-tail="bottom"] { transform-origin: 20px 100%; }
+  .speech-bubble[data-tail="top"] { transform-origin: 20px 0; }
+}
+@keyframes bubble-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- MascotSays: a mascot and its bubble ---------- */
+
+.mascot-says {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* Centred states: the bubble sits above, its tail nudged towards the mascot's head. */
+.mascot-says[data-layout="stack"] .speech-bubble {
+  transform: translateX(24px) rotate(-1.5deg);
+}
+.mascot-says[data-layout="stack"] .speech-bubble[data-tail="bottom"]::after {
+  left: 14px;
+}
+.mascot-says[data-layout="row"] {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the resting tilt once the pop settles. */
+  .mascot-says[data-layout="stack"] .speech-bubble {
+    animation-name: bubble-pop-tilted;
+  }
+}
+@keyframes bubble-pop-tilted {
+  from { opacity: 0; transform: translateX(24px) rotate(-1.5deg) scale(0.6); }
+  to { opacity: 1; transform: translateX(24px) rotate(-1.5deg); }
+}

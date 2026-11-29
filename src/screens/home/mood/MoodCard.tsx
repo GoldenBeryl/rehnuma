@@ -1,9 +1,9 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useClock, useNow } from "../../../clock/clock";
 import { levelById, moods, student, type MoodId } from "../../../data";
 import { useNav } from "../../../nav/NavProvider";
 import { MoodScene } from "./MoodScene";
-import { MoodMascot } from "./MoodMascot";
+import { LINE_MS, MoodMascot } from "./MoodMascot";
 import { dayKey, loadMood, moodOfDay, saveMood, timeOfDay } from "./moodOfDay";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
@@ -23,6 +23,9 @@ export function MoodCard() {
     return { mood: loadMood(today), day: dayKey(today) };
   });
   const [announcement, setAnnouncement] = useState("");
+  const [line, setLine] = useState<{ text: string; key: number } | null>(null);
+  const [woken, setWoken] = useState(false);
+  const asleep = isSleepyHour(now) && !woken;
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
   const head = useRef<HTMLDivElement>(null);
 
@@ -36,7 +39,15 @@ export function MoodCard() {
     saveMood(id, at);
     const name = moods.find((m) => m.id === id)!.name;
     setAnnouncement(`Feeling ${name.toLowerCase()} today. Your quote and suggestion are updated.`);
+    setLine((l) => ({ text: moodLines[id], key: (l?.key ?? 0) + 1 }));
   };
+
+  // The mascot's line fades after a few seconds.
+  useEffect(() => {
+    if (!line) return;
+    const t = window.setTimeout(() => setLine(null), LINE_MS);
+    return () => window.clearTimeout(t);
+  }, [line]);
 
   // Arrow keys move through the moods, as in any radio group.
   const onKeyDown = (e: KeyboardEvent, index: number) => {
@@ -56,7 +67,7 @@ export function MoodCard() {
         <div className="mood-card__tint" aria-hidden="true" />
         <MoodScene key={mood ?? "none"} mood={mood} reduced={reduced} />
 
-        <MoodMascot mood={mood} reduced={reduced} avoid={head} />
+        <MoodMascot mood={mood} reduced={reduced} avoid={head} asleep={asleep} onWake={() => setWoken(true)} line={line} />
 
         <div className="mood-card__head" ref={head}>
           <h1 className="mood-card__hello">Salam, {student.firstName}</h1>
@@ -131,4 +142,18 @@ export function MoodCard() {
       </p>
     </div>
   );
+}
+
+/** What the mascot says right after a pick: a few warm words, no advice. */
+const moodLines: Record<MoodId, string> = {
+  calm: "Nice and easy today.",
+  motivated: "Let's go, one step at a time!",
+  curious: "Ooh, what shall we find?",
+  overwhelmed: "Deep breath with me.",
+};
+
+/** Late at night (23:00 to 05:00) the mascot dozes. */
+function isSleepyHour(now: Date): boolean {
+  const h = now.getHours();
+  return h >= 23 || h < 5;
 }

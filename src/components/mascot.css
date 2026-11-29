@@ -65,3 +65,135 @@
   60% { transform: scale(0.95, 1.06); }
   100% { transform: scale(1, 1); }
 }
+
+/* ---------- Expressions: pose + motion, no new art ---------- */
+
+.mascot__pose {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+/* Poses hold under reduced motion too: they are a feeling, not movement. */
+.mascot[data-expression="sad"] .mascot__pose {
+  transform: translateY(calc(var(--mascot-size) * 0.03)) rotate(-6deg) scale(1.03, 0.95);
+}
+.mascot[data-expression="sleepy"] .mascot__pose {
+  transform: translateY(calc(var(--mascot-size) * 0.02)) rotate(7deg) scale(1.03, 0.95);
+}
+.mascot[data-expression="sad"] .mascot__img,
+.mascot[data-expression="sleepy"] .mascot__img {
+  filter: saturate(0.88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mascot[data-expression="happy"] .mascot__pose {
+    animation: mascot-happy 2.8s var(--ease-out) infinite;
+  }
+  .mascot[data-expression="wave"] .mascot__pose {
+    animation: mascot-wave 3.2s var(--ease-gentle) infinite;
+  }
+  .mascot[data-expression="nod"] .mascot__pose {
+    animation: mascot-nod 4.2s var(--ease-gentle) infinite;
+  }
+  .mascot[data-expression="sleepy"] .mascot__pose {
+    animation: mascot-sleepy 4.8s var(--ease-gentle) infinite;
+  }
+  .mascot[data-expression="sad"] .mascot__pose {
+    animation: mascot-sad 5s var(--ease-gentle) infinite;
+  }
+  .mascot-sparkles i {
+    animation: mascot-sparkle 2.8s var(--ease-out) infinite;
+  }
+  .mascot-sparkles i:nth-child(2) { animation-delay: 0.12s; }
+  .mascot-sparkles i:nth-child(3) { animation-delay: 0.24s; }
+  .mascot-zs i {
+    animation: mascot-z 3.6s var(--ease-gentle) infinite;
+  }
+  .mascot-zs i:nth-child(2) { animation-delay: 1.8s; }
+}
+
+/* A hop at the start of each cycle, then a long, content rest. */
+@keyframes mascot-happy {
+  0%, 40%, 100% { transform: translateY(0) scale(1, 1); }
+  6% { transform: translateY(0) scale(1.08, 0.9); }
+  16% { transform: translateY(calc(var(--mascot-size) * -0.16)) scale(0.96, 1.05); }
+  26% { transform: translateY(0) scale(1.06, 0.94); }
+  32% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes mascot-wave {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(8deg); }
+  20% { transform: rotate(-6deg); }
+  30% { transform: rotate(8deg); }
+  40% { transform: rotate(-4deg); }
+}
+@keyframes mascot-nod {
+  0%, 45%, 100% { transform: rotate(0deg) translateY(0); }
+  58% { transform: rotate(5deg) translateY(1px); }
+  70% { transform: rotate(0deg) translateY(0); }
+  80% { transform: rotate(4deg) translateY(1px); }
+}
+@keyframes mascot-sleepy {
+  0%, 100% { transform: translateY(calc(var(--mascot-size) * 0.02)) rotate(7deg) scale(1.03, 0.95); }
+  50% { transform: translateY(calc(var(--mascot-size) * 0.03)) rotate(8deg) scale(1.05, 0.93); }
+}
+@keyframes mascot-sad {
+  0%, 100% { transform: translateY(calc(var(--mascot-size) * 0.03)) rotate(-6deg) scale(1.03, 0.95); }
+  50% { transform: translateY(calc(var(--mascot-size) * 0.035)) rotate(-4deg) scale(1.03, 0.94); }
+}
+
+/* Sparkles: three small diamonds above the head. */
+.mascot-sparkles {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  z-index: 2;
+  pointer-events: none;
+}
+.mascot-sparkles i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 2px;
+  background: var(--violet);
+  transform: rotate(45deg);
+  opacity: 0.9;
+}
+.mascot-sparkles i:nth-child(1) { left: calc(var(--mascot-size) * -0.32); top: 6px; }
+.mascot-sparkles i:nth-child(2) { left: 0; top: -4px; width: 9px; height: 9px; background: var(--ink); }
+.mascot-sparkles i:nth-child(3) { left: calc(var(--mascot-size) * 0.32); top: 6px; }
+@keyframes mascot-sparkle {
+  0%, 8% { opacity: 0; transform: translateY(6px) rotate(45deg) scale(0.4); }
+  18% { opacity: 1; transform: translateY(0) rotate(45deg) scale(1); }
+  42%, 100% { opacity: 0; transform: translateY(-8px) rotate(45deg) scale(0.7); }
+}
+
+/* Sleepy z's drifting up and to the right of the head. */
+.mascot-zs {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-hand);
+  color: var(--ink);
+}
+.mascot-zs i {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+}
+.mascot-zs i:nth-child(2) {
+  right: -10px;
+  top: -12px;
+  font-size: 12px;
+}
+@keyframes mascot-z {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -16px) scale(1.1); }
+}

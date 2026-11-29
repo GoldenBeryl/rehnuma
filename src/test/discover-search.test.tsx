@@ -62,6 +62,7 @@ describe("Discover search", () => {
     await user.type(search, "zzqx");
 
     expect(within(results()).getByText(/no matches for “zzqx”/i)).toBeInTheDocument();
+    expect(within(results()).getByText("I looked everywhere!")).toBeInTheDocument(); // the mascot's bubble
     await user.click(within(results()).getByRole("button", { name: /ask a question/i }));
     expect(screen.getByRole("dialog", { name: /ask a question/i })).toBeInTheDocument();
   });

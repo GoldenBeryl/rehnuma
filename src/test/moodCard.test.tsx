@@ -138,6 +138,30 @@ describe("mood card", () => {
     expect(within(card()).getByRole("button", { name: /^Buddy is playing/ })).toBeInTheDocument();
   });
 
+  it("after a pick the mascot says a short line that fits the mood", async () => {
+    const { user } = renderApp();
+    expect(within(moodCard()).queryByText("Deep breath with me.")).not.toBeInTheDocument();
+
+    await user.click(mood("Overwhelmed"));
+    expect(await within(moodCard()).findByText("Deep breath with me.")).toBeInTheDocument();
+
+    await user.click(mood("Motivated"));
+    expect(within(moodCard()).queryByText("Deep breath with me.")).not.toBeInTheDocument();
+    expect(await within(moodCard()).findByText("Let's go, one step at a time!")).toBeInTheDocument();
+  });
+
+  it("late at night the mascot is asleep until tapped", async () => {
+    const { user } = renderApp({ now: new Date(2026, 2, 2, 23, 30) });
+
+    await user.click(within(moodCard()).getByRole("button", { name: "Spark is asleep. Tap to wake Spark." }));
+    expect(within(moodCard()).getByRole("button", { name: /^Spark is playing/ })).toBeInTheDocument();
+  });
+
+  it("is awake in the day", () => {
+    renderApp({ now: new Date(2026, 2, 2, 14, 0) });
+    expect(within(moodCard()).queryByRole("button", { name: /asleep/ })).not.toBeInTheDocument();
+  });
+
   describe("with reduced motion", () => {
     let original: typeof window.matchMedia;
     beforeEach(() => {
