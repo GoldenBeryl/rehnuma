@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { student } from "../../data";
+import { UpNext } from "./UpNext";
 import { ForYouSection } from "./ForYouSection";
 
 /**
@@ -17,6 +18,7 @@ export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "up-next"
 
 export const homeSections: HomeSection[] = [
   { id: "mood", Component: GreetingPlaceholder },
+  { id: "up-next", Component: UpNext },
   { id: "for-you", Component: ForYouSection },
 ];
 
