@@ -4,10 +4,10 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tapping a mascot on Home opens Discover with that level selected (test)
-- [ ] Tapping a level card on Discover does the same (test)
-- [ ] Each mascot has an accessible name including its level
-- [ ] Motion off under reduced motion
-- [ ] Looks right inside the iPhone frame
+- [x] Tapping a mascot on Home opens Discover with that level selected (test)
+- [x] Tapping a level card on Discover does the same (test)
+- [x] Each mascot has an accessible name including its level
+- [x] Motion off under reduced motion
+- [x] Looks right inside the iPhone frame

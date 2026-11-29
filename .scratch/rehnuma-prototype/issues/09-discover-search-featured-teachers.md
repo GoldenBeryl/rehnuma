@@ -4,10 +4,10 @@
 
 **Blocked by:** 04, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Typing shows matching questions, teachers and rooms (test)
-- [ ] Choosing a room result opens the map with it highlighted (test)
-- [ ] Choosing a question result opens its detail (test)
-- [ ] Carousel is usable by swipe and by keyboard/buttons; motion off under reduced motion
-- [ ] Looks right inside the iPhone frame
+- [x] Typing shows matching questions, teachers and rooms (test)
+- [x] Choosing a room result opens the map with it highlighted (test)
+- [x] Choosing a question result opens its detail (test)
+- [x] Carousel is usable by swipe and by keyboard/buttons; motion off under reduced motion
+- [x] Looks right inside the iPhone frame

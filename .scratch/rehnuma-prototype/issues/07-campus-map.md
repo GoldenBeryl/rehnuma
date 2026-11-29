@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Unit tests: room search for exact, case/spacing variants and unknown rooms
-- [ ] Tapping a block opens its floor sheet (app-level test)
-- [ ] Searching a room highlights its block and selects the right floor (app-level test)
-- [ ] Map blocks have accessible names; the map is usable by keyboard for selecting blocks
-- [ ] Drag and zoom work by mouse and touch; tilt and motion respect reduced motion
-- [ ] Looks right inside the iPhone frame
+- [x] Unit tests: room search for exact, case/spacing variants and unknown rooms
+- [x] Tapping a block opens its floor sheet (app-level test)
+- [x] Searching a room highlights its block and selects the right floor (app-level test)
+- [x] Map blocks have accessible names; the map is usable by keyboard for selecting blocks
+- [x] Drag and zoom work by mouse and touch; tilt and motion respect reduced motion
+- [x] Looks right inside the iPhone frame

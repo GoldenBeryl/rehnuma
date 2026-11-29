@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Unit tests: known point pairs give the expected 8-point label and roughly expected metres, including N/S/E/W edge cases
 - [x] Selecting a block shows the readout (app-level test)

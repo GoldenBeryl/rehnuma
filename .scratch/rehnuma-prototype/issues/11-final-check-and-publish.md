@@ -4,8 +4,12 @@
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `npm test` and `npm run build` pass
-- [ ] Every screen and flow checked in the browser inside the frame
-- [ ] Artifact published and link recorded in this ticket
+- [x] `npm test` and `npm run build` pass
+- [x] Every screen and flow checked in the browser inside the frame
+- [x] Artifact published and link recorded in this ticket
+
+## Comments
+
+Published 2026-11-29 as a private artifact: https://claude.ai/artifact/2imyiBwcCXh6fdaSFYZHPw (rebuild with `npm run build:artifact`, then republish `artifact/index.html`).

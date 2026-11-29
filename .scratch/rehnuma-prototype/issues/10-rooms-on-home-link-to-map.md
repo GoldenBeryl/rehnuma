@@ -4,10 +4,10 @@
 
 **Blocked by:** 02, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tapping a room in Up next opens the map with the right block and floor (test)
-- [ ] Campus peek search opens the map with the result (test)
-- [ ] Unknown room shows a not-found message (test)
-- [ ] Home now has five sections in order: mood card, Up next, Your circles, For you, Campus peek
-- [ ] Looks right inside the iPhone frame
+- [x] Tapping a room in Up next opens the map with the right block and floor (test)
+- [x] Campus peek search opens the map with the result (test)
+- [x] Unknown room shows a not-found message (test)
+- [x] Home now has five sections in order: mood card, Up next, Your circles, For you, Campus peek
+- [x] Looks right inside the iPhone frame

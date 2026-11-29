@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `npm run dev` shows the app inside the iPhone frame on a desktop-width window; at phone width the frame drops and the app fills the screen
-- [ ] All five tabs are reachable; the active tab is marked and announced to screen readers
-- [ ] Journey and Profile show "Coming soon" with a mascot
-- [ ] Tokens and fonts live in one place; text on violet uses ink, never white
-- [ ] Mascot component bobs, squashes on tap and is still under reduced motion
-- [ ] An app-level test renders the app with a fixed clock and passes via `npm test`
-- [ ] `npm run build` produces a static build
+- [x] `npm run dev` shows the app inside the iPhone frame on a desktop-width window; at phone width the frame drops and the app fills the screen
+- [x] All five tabs are reachable; the active tab is marked and announced to screen readers
+- [x] Journey and Profile show "Coming soon" with a mascot
+- [x] Tokens and fonts live in one place; text on violet uses ink, never white
+- [x] Mascot component bobs, squashes on tap and is still under reduced motion
+- [x] An app-level test renders the app with a fixed clock and passes via `npm test`
+- [x] `npm run build` produces a static build

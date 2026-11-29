@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Level and answered filters narrow the feed; the empty state appears when nothing matches (tests)
-- [ ] Tapping a card opens its detail; back returns to the previous screen (test)
-- [ ] "For you" shows exactly three answered questions; "See all" opens Discover (test)
-- [ ] Discover lays out search/featured/levels/teachers slots in spec order so later tickets fill them
-- [ ] Looks right inside the iPhone frame
+- [x] Level and answered filters narrow the feed; the empty state appears when nothing matches (tests)
+- [x] Tapping a card opens its detail; back returns to the previous screen (test)
+- [x] "For you" shows exactly three answered questions; "See all" opens Discover (test)
+- [x] Discover lays out search/featured/levels/teachers slots in spec order so later tickets fill them
+- [x] Looks right inside the iPhone frame

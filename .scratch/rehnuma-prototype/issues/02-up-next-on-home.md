@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Weekday morning: shows today's remaining classes labelled Today
-- [ ] After the last class: shows "Done for today" and the next day's classes labelled Tomorrow
-- [ ] Saturday night: shows Monday's classes labelled Monday
-- [ ] All three cases covered by app-level tests with a fixed clock
-- [ ] Looks right inside the iPhone frame
+- [x] Weekday morning: shows today's remaining classes labelled Today
+- [x] After the last class: shows "Done for today" and the next day's classes labelled Tomorrow
+- [x] Saturday night: shows Monday's classes labelled Monday
+- [x] All three cases covered by app-level tests with a fixed clock
+- [x] Looks right inside the iPhone frame

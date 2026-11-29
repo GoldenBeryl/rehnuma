@@ -1,6 +1,6 @@
 # Spec: Rehnuma prototype — Home, Discover, Campus Map
 
-Status: ready-for-agent
+Status: done
 
 ## Problem Statement
 

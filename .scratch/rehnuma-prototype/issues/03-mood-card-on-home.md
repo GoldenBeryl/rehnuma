@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Picking a mood changes the quote and suggestion (app-level test)
-- [ ] Same mood on the same day gives the same quote; a reload the same day keeps the mood; the next day it resets (tests with fixed clock)
-- [ ] The mood can be changed with one tap; the selected mood is marked in lime and announced
-- [ ] Urdu quotes render right-to-left in Nastaliq with English beneath
-- [ ] No animation under reduced motion
-- [ ] Card is compact and looks right inside the iPhone frame
+- [x] Picking a mood changes the quote and suggestion (app-level test)
+- [x] Same mood on the same day gives the same quote; a reload the same day keeps the mood; the next day it resets (tests with fixed clock)
+- [x] The mood can be changed with one tap; the selected mood is marked in lime and announced
+- [x] Urdu quotes render right-to-left in Nastaliq with English beneath
+- [x] No animation under reduced motion
+- [x] Card is compact and looks right inside the iPhone frame
