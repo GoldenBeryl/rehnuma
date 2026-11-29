@@ -20,13 +20,16 @@ describe("app shell", () => {
     expect(within(nav).getByRole("button", { name: "Discover" })).not.toHaveAttribute("aria-current");
   });
 
-  it.each(["Journey", "Profile"])("%s shows a friendly Coming soon screen with a mascot", async (tab) => {
+  it.each([
+    ["Journey", "Spark waving hello"],
+    ["Profile", "Buddy smiling, backpack on"],
+  ])("%s shows a friendly Coming soon screen with a mascot described as it looks", async (tab, mascot) => {
     const { user } = renderApp();
 
     await user.click(screen.getByRole("button", { name: tab }));
 
     expect(screen.getByRole("heading", { name: new RegExp(`${tab}.*coming soon`, "i") })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /waving/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: mascot })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: tab })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("heading", { name: /salam/i })).not.toBeInTheDocument();
   });

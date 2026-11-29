@@ -12,10 +12,10 @@ export const tabScreens: Record<ScreenTabId, ComponentType> = {
   home: HomeScreen,
   discover: DiscoverScreen,
   journey: () => (
-    <ComingSoonScreen title="Journey" mascot="spark" blurb="Track your semesters, milestones and wins. Spark is getting it ready." />
+    <ComingSoonScreen title="Journey" mascot="spark" mascotAlt="Spark waving hello" blurb="Track your semesters, milestones and wins. Spark is getting it ready." />
   ),
   profile: () => (
-    <ComingSoonScreen title="Profile" mascot="buddy" blurb="Your details, circles and settings will live here. Buddy is on it." />
+    <ComingSoonScreen title="Profile" mascot="buddy" mascotAlt="Buddy smiling, backpack on" blurb="Your details, circles and settings will live here. Buddy is on it." />
   ),
 };
 
