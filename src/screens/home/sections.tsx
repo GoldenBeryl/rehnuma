@@ -3,6 +3,7 @@ import { MoodCard } from "./mood/MoodCard";
 import { UpNext } from "./UpNext";
 import { ForYouSection } from "./ForYouSection";
 import { CampusPeekSection } from "./campus-peek/CampusPeekSection";
+import { YourCircles } from "./YourCircles";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -20,6 +21,7 @@ export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "up-next"
 export const homeSections: HomeSection[] = [
   { id: "mood", Component: MoodCard },
   { id: "up-next", Component: UpNext },
+  { id: "circles", Component: YourCircles },
   { id: "for-you", Component: ForYouSection },
   { id: "campus-peek", Component: CampusPeekSection },
 ];

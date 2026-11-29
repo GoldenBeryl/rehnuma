@@ -35,6 +35,8 @@ export type NavAction =
   | { type: "closeAsk" }
   /** Deep link: open Discover, optionally filtered to a level (null clears the filter). */
   | { type: "openDiscover"; level?: LevelId | null; anchor?: "feed" }
+  /** Discover has scrolled to the anchor it was asked for; a later link can ask again. */
+  | { type: "discoverAnchorReached" }
   | { type: "setDiscoverLevel"; level: LevelId | null }
   | { type: "setDiscoverStatus"; status: AnswerStatus | null }
   /** Deep link: open the Campus Map with a place selected (or nothing, for a plain open). */
@@ -72,6 +74,8 @@ export function navReducer(state: NavState, action: NavAction): NavState {
         discoverLevel: action.level === undefined ? state.discoverLevel : action.level,
         discoverAnchor: action.anchor ?? null,
       };
+    case "discoverAnchorReached":
+      return { ...state, discoverAnchor: null };
     case "setDiscoverLevel":
       return { ...state, discoverLevel: action.level };
     case "setDiscoverStatus":
