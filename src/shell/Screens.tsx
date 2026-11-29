@@ -4,6 +4,7 @@ import { topOverlay, type Overlay, type ScreenTabId } from "../nav/navigation";
 import { HomeScreen } from "../screens/home/HomeScreen";
 import { DiscoverScreen } from "../screens/discover/DiscoverScreen";
 import { ComingSoonScreen } from "../screens/ComingSoonScreen";
+import { MapScreen } from "../screens/map/MapScreen";
 
 /** One component per tab. */
 export const tabScreens: Record<ScreenTabId, ComponentType> = {
@@ -24,7 +25,7 @@ export const tabScreens: Record<ScreenTabId, ComponentType> = {
  */
 export const overlayScreens: Record<Overlay["screen"], ComponentType> = {
   question: () => <ComingSoonScreen title="Question detail" mascot="sprout" blurb="Answers will open here." />,
-  map: () => <ComingSoonScreen title="Campus Map" mascot="buddy" blurb="The 3D map of FAST Lahore will open here." />,
+  map: MapScreen,
 };
 
 /** The visible screen: the top overlay if any, otherwise the current tab. */

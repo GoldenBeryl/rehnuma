@@ -1,0 +1,709 @@
+/* ---------- Campus Map screen ---------- */
+
+.map-screen {
+  /* Map-local shades, all derived from the brand tokens. */
+  --block-top: var(--violet);
+  --block-side: color-mix(in srgb, var(--violet) 72%, var(--ink));
+  --block-side-dark: color-mix(in srgb, var(--violet) 58%, var(--ink));
+  --block-selected-top: var(--lime);
+  --block-selected-side: color-mix(in srgb, var(--lime-deep) 78%, var(--ink));
+  --block-selected-side-dark: color-mix(in srgb, var(--lime-deep) 64%, var(--ink));
+  --landmark-top: var(--violet-soft);
+  --landmark-side: color-mix(in srgb, var(--violet-soft) 70%, var(--ink));
+  --ground: var(--surface);
+  --ground-edge: color-mix(in srgb, var(--violet-wash) 70%, var(--ink) 12%);
+
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.map-screen__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--gutter) 0;
+}
+
+.map-screen__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+}
+
+.map-screen__title {
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+
+.map-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-1) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-muted);
+}
+.map-search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.map-search__icon {
+  flex: none;
+}
+.map-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-md);
+  outline: none;
+}
+.map-search__input:focus-visible {
+  outline: none;
+}
+.map-search__input::placeholder {
+  color: var(--ink-faint);
+}
+.map-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+.map-search__go {
+  flex: none;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-search__go:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--violet));
+}
+
+.map-screen__status {
+  min-height: 1.25em;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.map-screen__status:empty {
+  min-height: 0;
+  margin-top: calc(var(--space-3) * -1);
+}
+
+.map-screen__hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-5);
+  z-index: 2;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- The map viewport ---------- */
+
+.campus-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.campus-map__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  background:
+    radial-gradient(120% 70% at 50% 45%, var(--surface) 0%, transparent 70%),
+    var(--bg);
+}
+.campus-map__viewport[data-dragging] {
+  cursor: grabbing;
+}
+
+.campus-map__camera {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+  transform-origin: 50% 50%;
+}
+
+.campus-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt));
+  transform-origin: 50% 50%;
+}
+
+.campus-plane__ground {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background-color: var(--ground);
+  background-image: var(--jaali);
+  background-size: 30px 30px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform-style: preserve-3d;
+}
+
+/* The raised slab: south and east edges give the plane thickness. */
+.campus-plane__edge {
+  position: absolute;
+  background: var(--ground-edge);
+}
+.campus-plane__edge--s {
+  left: 18px;
+  right: 18px;
+  top: 100%;
+  height: 10px;
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+.campus-plane__edge--e {
+  top: 18px;
+  bottom: 18px;
+  left: 100%;
+  width: 10px;
+  transform-origin: left;
+  transform: rotateY(-90deg);
+  background: color-mix(in srgb, var(--ground-edge) 85%, var(--ink));
+}
+
+.campus-plane__shadow {
+  position: absolute;
+  inset: 6% 4% -2%;
+  border-radius: 40px;
+  background: rgb(28 20 80 / 0.22);
+  filter: blur(22px);
+  transform: translateZ(-14px);
+}
+
+/* ---------- Extruded shapes (blocks and small buildings) ---------- */
+
+.extrusion {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.extrusion__top {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--top);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  transform: translateZ(var(--h));
+}
+.extrusion__face {
+  position: absolute;
+  background: var(--side);
+}
+.extrusion__face--s {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: var(--h);
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+.extrusion__face--e,
+.extrusion__face--w {
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  background: var(--side-dark);
+}
+.extrusion__face--e {
+  left: 100%;
+  transform-origin: left;
+  transform: rotateY(-90deg);
+}
+.extrusion__face--w {
+  right: 100%;
+  transform-origin: right;
+  transform: rotateY(90deg);
+}
+
+/* ---------- Blocks ---------- */
+
+.campus-block {
+  --top: var(--block-top);
+  --side: var(--block-side);
+  --side-dark: var(--block-side-dark);
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.campus-block .extrusion__top {
+  background-image: var(--jaali);
+  background-size: 22px 22px;
+  background-color: var(--top);
+}
+.campus-block:hover {
+  --top: color-mix(in srgb, var(--violet) 86%, var(--surface));
+}
+.campus-block:focus-visible .extrusion__top {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.campus-block[aria-pressed="true"] {
+  --top: var(--block-selected-top);
+  --side: var(--block-selected-side);
+  --side-dark: var(--block-selected-side-dark);
+  --h-lift: 10px;
+}
+.campus-block[aria-pressed="true"] .extrusion__top {
+  transform: translateZ(calc(var(--h) + var(--h-lift)));
+  box-shadow:
+    inset 0 0 0 1px rgb(28 20 80 / 0.25),
+    0 0 0 4px rgb(227 252 135 / 0.45);
+}
+.campus-block[aria-pressed="true"] .extrusion__face--s {
+  height: calc(var(--h) + var(--h-lift));
+}
+.campus-block[aria-pressed="true"] .extrusion__face--e,
+.campus-block[aria-pressed="true"] .extrusion__face--w {
+  width: calc(var(--h) + var(--h-lift));
+}
+
+/* Labels stand up off the top face, facing the viewer. */
+.campus-block__tag,
+.campus-landmark__tag,
+.campus-gate__tag {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.campus-block__tag {
+  padding: 3px 8px 3px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 2px 6px -2px rgb(28 20 80 / 0.35);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateX(-50%) translateZ(calc(var(--h) + var(--h-lift, 0px) + 4px)) rotateX(calc(var(--tilt) * -1));
+}
+.campus-block__letter {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 10px;
+}
+.campus-block[aria-pressed="true"] .campus-block__tag {
+  background: var(--ink);
+  color: var(--surface);
+}
+.campus-block[aria-pressed="true"] .campus-block__letter {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* ---------- Landmarks ---------- */
+
+.campus-landmark {
+  --top: var(--landmark-top);
+  --side: var(--landmark-side);
+  --side-dark: var(--landmark-side);
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.campus-landmark__tag {
+  color: var(--ink-muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transform: translateX(-50%) translateY(50%) translateZ(calc(var(--h) + 1px)) rotateX(calc(var(--tilt) * -1));
+}
+.campus-landmark--building .campus-landmark__tag {
+  transform: translateX(-50%) translateZ(calc(var(--h) + 2px)) rotateX(calc(var(--tilt) * -1));
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink);
+}
+.campus-landmark__tag--vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.08em;
+  font-size: 7px;
+  transform: translateX(-50%) translateY(50%) translateZ(1px);
+}
+
+.campus-landmark--ground {
+  border-radius: 40% / 50%;
+  background: var(--tint-periwinkle);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.9);
+}
+.campus-landmark--ground::after {
+  /* the pitch */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 22px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.85);
+  transform: translate(-50%, -50%);
+}
+.campus-landmark--court {
+  border-radius: 3px;
+  background: var(--tint-blue);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+}
+.campus-landmark--parking {
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--violet-wash) 0 5px, var(--surface) 5px 6.5px);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.campus-landmark--parking .campus-landmark__tag {
+  font-size: 7.5px;
+}
+.campus-landmark--walkway {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--violet-wash) 70%, var(--ink) 6%);
+}
+.campus-landmark--walkway .campus-landmark__tag {
+  color: var(--ink-faint);
+}
+
+.campus-lawn {
+  position: absolute;
+  border-radius: 6px;
+  background: radial-gradient(circle, var(--violet-soft) 1px, transparent 1.4px) 0 0 / 7px 7px, var(--violet-wash);
+  opacity: 0.8;
+}
+
+.campus-gate {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.campus-gate__dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.campus-gate__tag {
+  bottom: 0;
+  padding: 3px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-blue);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 700;
+  transform: translateX(-50%) translateZ(6px) rotateX(calc(var(--tilt) * -1)) translateY(-6px);
+}
+
+/* ---------- North marker and zoom controls ---------- */
+
+.campus-map__north {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.campus-map__zoom {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--gutter);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.campus-map__zoom-btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.campus-map__zoom-btn + .campus-map__zoom-btn {
+  border-top: 1px solid var(--line);
+}
+.campus-map__zoom-btn:hover {
+  background: var(--violet-wash);
+}
+.campus-map__zoom-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- Block sheet (non-modal) ---------- */
+
+.block-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  max-height: 48%;
+  padding: var(--space-2) var(--gutter) var(--space-5);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+  outline: none;
+}
+
+.block-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.block-sheet__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--violet);
+  background-image: var(--jaali);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.block-sheet__titles {
+  flex: 1;
+  min-width: 0;
+}
+.block-sheet__title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+.block-sheet__known {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.block-sheet__tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--gutter) * -1) var(--space-3);
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.block-sheet__tabs::-webkit-scrollbar {
+  display: none;
+}
+.block-sheet__tab {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  /* keep a 44px hit area around the 36px pill */
+  position: relative;
+}
+.block-sheet__tab::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.block-sheet__tab:hover {
+  background: var(--violet-wash);
+}
+.block-sheet__tab[aria-selected="true"] {
+  border-color: var(--lime-deep);
+  background: var(--lime);
+  font-weight: 600;
+}
+.block-sheet__tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.block-sheet__panel {
+  min-height: 0;
+  overflow-y: auto;
+}
+.block-sheet__rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.block-sheet__room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--violet-wash);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.block-sheet__room[aria-current] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.block-sheet__found {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+/* ---------- Motion (none under reduced motion) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .campus-map__viewport:not([data-dragging]) .campus-map__camera {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .campus-plane {
+    animation: plane-tilt-in 700ms var(--ease-out) both;
+  }
+  .extrusion__top,
+  .extrusion__face,
+  .campus-block__tag {
+    transition:
+      transform var(--dur-med) var(--ease-spring),
+      height var(--dur-med) var(--ease-spring),
+      width var(--dur-med) var(--ease-spring),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  .campus-block[aria-pressed="true"] .extrusion__top {
+    animation: block-glow 2.4s var(--ease-gentle) infinite;
+  }
+  .block-sheet {
+    animation: sheet-up var(--dur-slow) var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .block-sheet {
+    animation: fade-in var(--dur-fast) linear;
+  }
+}
+
+@keyframes plane-tilt-in {
+  from {
+    transform: rotateX(calc(var(--tilt) - 30deg));
+  }
+  to {
+    transform: rotateX(var(--tilt));
+  }
+}
+@keyframes block-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgb(28 20 80 / 0.25),
+      0 0 0 3px rgb(227 252 135 / 0.35);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgb(28 20 80 / 0.25),
+      0 0 0 8px rgb(227 252 135 / 0.6);
+  }
+}

@@ -1,5 +1,6 @@
 import { ClockProvider, systemClock, type Clock } from "./clock/clock";
 import { NavProvider } from "./nav/NavProvider";
+import { initialNavState, type NavState } from "./nav/navigation";
 import { PhoneFrame } from "./shell/PhoneFrame";
 import { Screens } from "./shell/Screens";
 import { BottomNav } from "./shell/BottomNav";
@@ -8,12 +9,14 @@ import { Sheets } from "./shell/Sheets";
 export interface AppProps {
   /** Where the app reads "now" from. Tests pass a fixed clock. */
   now?: Clock;
+  /** Where navigation starts. Tests use it to open a screen directly. */
+  nav?: NavState;
 }
 
-export function App({ now = systemClock }: AppProps) {
+export function App({ now = systemClock, nav = initialNavState }: AppProps) {
   return (
     <ClockProvider clock={now}>
-      <NavProvider>
+      <NavProvider initial={nav}>
         <PhoneFrame>
           <div className="app">
             <Screens />
