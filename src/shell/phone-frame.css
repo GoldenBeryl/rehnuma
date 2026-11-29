@@ -43,7 +43,8 @@
    */
   overflow: hidden;
   overflow: clip;
-  background: var(--bg);
+  /* The page is paper: a faint grain over the background. Tinted groups and cards cover it. */
+  background: var(--grain) 0 0 / var(--grain-size) var(--grain-size), var(--bg);
   /* Leave room above the home indicator. */
   --nav-bottom-pad: 22px;
 }

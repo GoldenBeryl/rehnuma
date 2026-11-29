@@ -1,0 +1,83 @@
+/*
+ * The mascot that leans on the bottom nav. It stands beside the tapped tab with
+ * its lower body cut off at the bar's top edge, so it reads as resting its
+ * elbows on the bar.
+ */
+.bottom-nav {
+  position: relative;
+}
+/* A window that ends exactly at the bar's top edge: the mascot's lower body is clipped there. */
+.nav-lean {
+  position: absolute;
+  bottom: 100%;
+  width: 64px;
+  height: 64px;
+  margin-left: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nav-lean[data-side="left"] {
+  margin-left: -74px;
+}
+.nav-lean__img {
+  position: absolute;
+  bottom: -18px;
+  left: 10px;
+  height: 56px;
+  width: auto;
+  transform-origin: 50% 100%;
+  transform: rotate(-14deg);
+}
+.nav-lean[data-side="left"] .nav-lean__img {
+  transform: rotate(14deg) scaleX(-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-lean {
+    animation: nav-lean 1700ms var(--ease-out) both;
+  }
+  .nav-lean__img {
+    animation: nav-lean-tilt 1700ms var(--ease-spring) both;
+  }
+  .nav-lean[data-side="left"] .nav-lean__img {
+    animation-name: nav-lean-tilt-left;
+  }
+}
+/* Rise from behind the bar, rest, slip back down. */
+@keyframes nav-lean {
+  0% {
+    transform: translateY(70%);
+  }
+  22%,
+  80% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(80%);
+  }
+}
+@keyframes nav-lean-tilt {
+  0%,
+  15% {
+    transform: rotate(0deg);
+  }
+  35%,
+  80% {
+    transform: rotate(-14deg);
+  }
+  100% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes nav-lean-tilt-left {
+  0%,
+  15% {
+    transform: rotate(0deg) scaleX(-1);
+  }
+  35%,
+  80% {
+    transform: rotate(14deg) scaleX(-1);
+  }
+  100% {
+    transform: rotate(4deg) scaleX(-1);
+  }
+}

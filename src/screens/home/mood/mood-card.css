@@ -75,7 +75,7 @@
 }
 
 /*
- * Four moods as words in the display serif, like a line someone wrote. No boxes:
+ * Four moods as plain words in a row. No boxes:
  * hovering draws a soft wavy underline; the picked word gets a lime highlighter
  * stroke behind it (lime = selected). Each word is still a radio with a full
  * 44px tap height.
@@ -93,10 +93,9 @@
   min-height: var(--tap);
   padding: 0 2px;
   border-radius: var(--radius-sm);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: var(--text-md);
-  font-style: italic;
-  font-weight: 500;
+  font-weight: 550;
   letter-spacing: -0.005em;
   white-space: nowrap;
   color: var(--ink);

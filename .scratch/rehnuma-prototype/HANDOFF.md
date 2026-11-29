@@ -31,6 +31,11 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Ask: "Already asked?" suggestions (draft kept when you peek), a one-time details tip.
 - Shared-element card → question hero; Discover's large title shrinks into a compact bar; question top bar frosts on scroll and shows the title; pull to refresh on Home; paper grain on Home's groups.
 
+## Round 4 follow-ups
+- Grain moved off the tinted groups (it dimmed them) onto the page background only (`--grain` on `.phone__screen`).
+- Mood words back in Inter (upright), keeping the highlighter. Circles' level names are plain text, not pills.
+- Tapping a tab (not Ask) sends a random mascot to lean on the nav bar beside it for 1.7s (`src/shell/NavLean.tsx`).
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.

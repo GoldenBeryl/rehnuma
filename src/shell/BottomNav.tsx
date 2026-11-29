@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { NavLean, pickMascot, type Lean } from "./NavLean";
+import "./nav-lean.css";
 import { useNav } from "../nav/NavProvider";
 import type { TabId } from "../nav/navigation";
 
@@ -59,13 +61,30 @@ const tabs: TabDef[] = [
   },
 ];
 
-/** Five equal, flat tabs. The current screen is marked in lime and announced as the current page. */
+/**
+ * Five equal, flat tabs. The current screen is marked in lime and announced as
+ * the current page. Tapping a tab sends a random mascot up to lean on the bar
+ * beside it for a moment (not for Ask, whose sheet covers the bar).
+ */
 export function BottomNav() {
   const { state, dispatch } = useNav();
+  const [lean, setLean] = useState<Lean | null>(null);
+  const leans = useRef(0);
+
+  const sendMascot = (index: number) => {
+    setLean((previous) => ({
+      key: ++leans.current,
+      name: pickMascot(previous?.name ?? null),
+      at: (index + 0.5) / tabs.length,
+      // Stand on the roomier side: right of the left-hand tabs, left of the right-hand ones.
+      side: index < 3 ? "right" : "left",
+    }));
+  };
 
   return (
     <nav className="bottom-nav" aria-label="Main">
-      {tabs.map((tab) => {
+      {lean && <NavLean key={lean.key} lean={lean} onDone={() => setLean(null)} />}
+      {tabs.map((tab, index) => {
         const isAsk = tab.id === "ask";
         const current = !isAsk && state.tab === tab.id && state.stack.length === 0;
         return (
@@ -76,9 +95,14 @@ export function BottomNav() {
             aria-current={current ? "page" : undefined}
             aria-haspopup={isAsk ? "dialog" : undefined}
             aria-expanded={isAsk ? state.askOpen : undefined}
-            onClick={() =>
-              tab.id === "ask" ? dispatch({ type: "openAsk" }) : dispatch({ type: "selectTab", tab: tab.id })
-            }
+            onClick={() => {
+              if (tab.id === "ask") {
+                dispatch({ type: "openAsk" });
+                return;
+              }
+              dispatch({ type: "selectTab", tab: tab.id });
+              sendMascot(index);
+            }}
           >
             <span className="bottom-nav__pill" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24">

@@ -113,8 +113,8 @@
   --dur-enter: 560ms; /* section fade-up on arrival */
   --stagger: 70ms; /* delay between sections arriving */
 
-  /* Paper grain: fine ink-tinted noise, tiled. Layer it over a tint at low strength (Home's groups). */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0 0.31 0 0 0 0.55 -0.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Paper grain: very fine ink-tinted noise with the alpha baked in, tiled over the page background only (never over tints or cards). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0 0.31 0 0 0 0.28 -0.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-size: 180px;
 
   /* Background pattern: small + and × marks on a 24 px grid, alternating, ink at low opacity. Layer it over violet. */
