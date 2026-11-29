@@ -70,6 +70,8 @@ function CirclesGroup() {
   );
 }
 
+const SIZES = ["standard", "large"] as const;
+
 function Appearance() {
   const { settings, update } = useSettings();
   return (
@@ -79,14 +81,24 @@ function Appearance() {
           Text size
         </span>
         <div className="segmented" role="radiogroup" aria-labelledby="text-size-label">
-          {(["standard", "large"] as const).map((size) => (
+          {SIZES.map((size, i) => (
             <button
               key={size}
               type="button"
               role="radio"
               aria-checked={settings.textSize === size}
+              tabIndex={settings.textSize === size ? 0 : -1}
               className="segmented__option"
               onClick={() => update({ textSize: size })}
+              onKeyDown={(e) => {
+                // Arrow keys move the choice, as in any radio group.
+                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const next = SIZES[(i + step + SIZES.length) % SIZES.length];
+                update({ textSize: next });
+                (e.currentTarget.parentElement?.children[SIZES.indexOf(next)] as HTMLElement | undefined)?.focus();
+              }}
             >
               {size === "standard" ? "Standard" : "Large"}
             </button>

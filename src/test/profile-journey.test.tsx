@@ -32,6 +32,15 @@ describe("Profile", () => {
     expect(document.documentElement).toHaveAttribute("data-text", "large");
   });
 
+  it("Text size moves with the arrow keys, like any radio group", async () => {
+    const { user } = await openProfile();
+    const standard = screen.getByRole("radio", { name: "Standard" });
+    standard.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Large" })).toHaveFocus();
+    expect(screen.getByRole("radio", { name: "Large" })).toHaveAttribute("aria-checked", "true");
+  });
+
   it("Reduce motion is a switch with a plain explanation", async () => {
     const { user } = await openProfile();
     const motion = screen.getByRole("switch", { name: "Reduce motion" });

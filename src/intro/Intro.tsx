@@ -29,6 +29,7 @@ export function Intro() {
   const [index, setIndex] = useState(0);
   const titleId = useId();
   const nextRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -46,11 +47,24 @@ export function Intro() {
     if (e.key === "Escape") {
       e.stopPropagation();
       finish();
+      return;
+    }
+    // Keep Tab inside the intro while it's open.
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const items = [...panelRef.current.querySelectorAll<HTMLElement>("button:not([disabled])")];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   };
 
   return createPortal(
-    <div className="intro" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+    <div ref={panelRef} className="intro" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
       <div className="intro__top">
         <span className="intro__count">
           {index + 1} of {SLIDES.length}
