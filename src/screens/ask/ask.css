@@ -150,7 +150,7 @@
   height: 26px;
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: 0 1px 3px rgb(28 20 80 / 0.25);
+  box-shadow: 0 1px 3px var(--ink-a25);
   transition: transform var(--dur-med) var(--ease-spring);
 }
 .switch[aria-checked="true"] .switch__thumb {
@@ -224,7 +224,7 @@
   pointer-events: none;
 }
 .ask-toast__tick {
-  color: var(--lime);
+  color: var(--violet);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -72,7 +72,7 @@
   background-color: var(--violet-soft);
 }
 .level-card:hover {
-  box-shadow: inset 0 0 0 2px rgb(28 20 80 / 0.12);
+  box-shadow: inset 0 0 0 2px var(--ink-a12);
 }
 .level-card__art {
   align-self: center;

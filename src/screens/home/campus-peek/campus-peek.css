@@ -59,8 +59,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--lime-deep);
-  box-shadow: 0 0 0 2px var(--lime);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--tint-pink);
 }
 
 .campus-peek__search {
@@ -88,7 +88,7 @@
   box-shadow:
     inset 0 0 0 1px var(--line),
     0 6px 0 color-mix(in srgb, var(--violet-wash) 70%, var(--ink) 12%),
-    0 18px 26px -8px rgb(28 20 80 / 0.28);
+    0 18px 26px -8px var(--ink-a30);
   transform: rotateX(var(--tilt)) scale(1.2);
   transform-origin: 50% 60%;
   transform-style: preserve-3d;
@@ -104,7 +104,7 @@
   background: color-mix(in srgb, var(--tint-blue) 70%, var(--surface));
 }
 .mini-map__landmark--lawn {
-  background: color-mix(in srgb, var(--lime) 30%, var(--surface));
+  background: var(--tint-periwinkle);
 }
 .mini-map__landmark--walkway,
 .mini-map__landmark--parking {
@@ -123,9 +123,10 @@
   box-shadow: 0 var(--h) 0 color-mix(in srgb, var(--violet) 66%, var(--ink));
   transform: translateY(calc(var(--h) * -1));
 }
+/* The next class's block, matching the pink-ringed dot in the "Next:" chip. */
 .mini-map__block[data-highlight] {
-  background: var(--lime);
-  box-shadow: 0 var(--h) 0 color-mix(in srgb, var(--lime-deep) 70%, var(--ink));
+  background: var(--tint-pink);
+  box-shadow: 0 var(--h) 0 color-mix(in srgb, var(--tint-pink) 62%, var(--ink));
 }
 .mini-map__letter {
   font-size: 9px;

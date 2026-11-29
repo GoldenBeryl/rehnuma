@@ -21,10 +21,10 @@
   width: calc(var(--screen-w) + 2 * var(--bezel));
   padding: var(--bezel);
   border-radius: 60px;
-  background: #15102f;
+  background: var(--phone-body);
   box-shadow:
-    inset 0 0 0 1.5px #3a3363,
-    inset 0 0 0 4px #15102f,
+    inset 0 0 0 1.5px var(--phone-edge),
+    inset 0 0 0 4px var(--phone-body),
     var(--shadow-phone);
 }
 
@@ -83,7 +83,7 @@
   height: 36px;
   margin-left: -62px;
   border-radius: var(--radius-pill);
-  background: #000;
+  background: var(--phone-island);
 }
 
 .phone__content {

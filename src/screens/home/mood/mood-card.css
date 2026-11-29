@@ -40,17 +40,17 @@
   transition: background var(--dur-slow) var(--ease-out);
 }
 [data-tint="dawn"] > .mood-card__tint {
-  background: radial-gradient(120% 90% at 100% 0%, rgb(255 217 234 / 0.55), transparent 62%);
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tint-pink) 55%, transparent), transparent 62%);
 }
 [data-tint="day"] > .mood-card__tint {
-  background: radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.32), transparent 60%);
+  background: radial-gradient(120% 90% at 100% 0%, var(--white-a32), transparent 60%);
 }
 [data-tint="dusk"] > .mood-card__tint {
-  background: radial-gradient(120% 90% at 100% 0%, rgb(255 205 214 / 0.5), transparent 58%),
-    linear-gradient(180deg, transparent 55%, rgb(255 217 234 / 0.22));
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tint-pink) 50%, transparent), transparent 58%),
+    linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--tint-pink) 22%, transparent));
 }
 [data-tint="night"] > .mood-card__tint {
-  background: radial-gradient(120% 100% at 100% 0%, rgb(28 20 80 / 0.16), transparent 66%);
+  background: radial-gradient(120% 100% at 100% 0%, var(--ink-a16), transparent 66%);
 }
 
 .mood-card__head {
@@ -86,8 +86,8 @@
   min-height: var(--tap);
   padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.5);
-  box-shadow: inset 0 0 0 1px rgb(28 20 80 / 0.08);
+  background: var(--white-a50);
+  box-shadow: inset 0 0 0 1px var(--ink-a08);
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: -0.005em;
@@ -100,14 +100,14 @@
     transform var(--dur-fast) var(--ease-out);
 }
 .mood-chip:hover {
-  background: rgb(255 255 255 / 0.72);
+  background: var(--white-a72);
 }
 .mood-chip:active {
   transform: scale(0.96);
 }
 .mood-chip[aria-checked="true"] {
   background: var(--lime);
-  box-shadow: inset 0 0 0 1.5px var(--lime-deep), 0 4px 12px -6px rgb(28 20 80 / 0.4);
+  box-shadow: inset 0 0 0 1.5px var(--lime-deep), 0 4px 12px -6px var(--ink-a40);
 }
 .mood-chip:focus-visible {
   border-radius: var(--radius-pill);
@@ -231,9 +231,9 @@
 }
 
 /* Invite: a still star with a soft glow. */
-.invite__glow { fill: rgb(255 255 255 / 0.22); }
-.invite__star { fill: none; stroke: rgb(28 20 80 / 0.22); stroke-width: 1.4; }
-.invite__core { fill: rgb(255 255 255 / 0.55); }
+.invite__glow { fill: var(--white-a24); }
+.invite__star { fill: none; stroke: var(--ink-a20); stroke-width: 1.4; }
+.invite__core { fill: var(--white-a50); }
 
 /* Calm */
 .calm__lattice {
@@ -242,23 +242,23 @@
   background-image: var(--jaali);
   background-size: 88px 88px;
   opacity: 0.55;
-  mask-image: linear-gradient(105deg, transparent 30%, #000 75%);
-  -webkit-mask-image: linear-gradient(105deg, transparent 30%, #000 75%);
+  mask-image: linear-gradient(105deg, transparent 30%, var(--ink) 75%);
+  -webkit-mask-image: linear-gradient(105deg, transparent 30%, var(--ink) 75%);
 }
-.calm__star { fill: rgb(255 255 255 / 0.16); stroke: rgb(28 20 80 / 0.2); stroke-width: 1.2; }
-.calm__star--inner { fill: rgb(255 255 255 / 0.28); }
-.calm__core { fill: rgb(255 255 255 / 0.7); }
+.calm__star { fill: var(--white-a16); stroke: var(--ink-a20); stroke-width: 1.2; }
+.calm__star--inner { fill: var(--white-a32); }
+.calm__core { fill: var(--white-a72); }
 
 /* Motivated */
-.sparks__glow { fill: rgb(255 255 255 / 0.4); filter: blur(14px); }
+.sparks__glow { fill: var(--white-a40); filter: blur(14px); }
 .spark { opacity: 0; }
-.spark__shape { fill: rgb(255 255 255 / 0.95); }
-.spark__shape--ink { fill: rgb(28 20 80 / 0.35); }
+.spark__shape { fill: var(--white-a90); }
+.spark__shape--ink { fill: var(--ink-a35); }
 
 /* Curious */
-.shape-fill { fill: rgb(255 255 255 / 0.5); }
-.shape-fill--soft { fill: rgb(255 255 255 / 0.32); }
-.shape-line { fill: none; stroke: rgb(28 20 80 / 0.32); stroke-width: 1.6; }
+.shape-fill { fill: var(--white-a50); }
+.shape-fill--soft { fill: var(--white-a32); }
+.shape-line { fill: none; stroke: var(--ink-a30); stroke-width: 1.6; }
 .float { transform-box: fill-box; transform-origin: center; }
 
 /* Overwhelmed: the breathing pacer */
@@ -278,11 +278,11 @@
   border-radius: 50%;
 }
 .breath__ring {
-  border: 1.5px dashed rgb(28 20 80 / 0.22);
+  border: 1.5px dashed var(--ink-a20);
 }
 .breath__disc {
-  background: radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.35) 70%);
-  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.12);
+  background: radial-gradient(circle at 40% 35%, var(--white-a72), var(--white-a32) 70%);
+  box-shadow: 0 0 0 10px var(--white-a12);
   transform: scale(0.7);
 }
 .breath__word {

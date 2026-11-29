@@ -3,7 +3,9 @@
  * motion are defined. Components use these variables, never raw values.
  *
  * Contrast rule: text on violet is always --ink, never white.
- * Lime is reserved for the active tab, the Post button and selected chips/moods.
+ * Lime is reserved for the active tab, the Post button and selected states
+ * (chips, moods, map blocks, floor tabs, a switch that is on). Decoration and
+ * status use violet, ink, white or the small tints instead.
  * Pink / blue / periwinkle tints are for small labels only.
  */
 :root {
@@ -23,10 +25,33 @@
   --line: rgb(28 20 80 / 0.1);
   --line-strong: rgb(28 20 80 / 0.18);
 
+  /* Ink and white at set strengths, for shadows, washes and glass on violet. */
+  --ink-a08: rgb(28 20 80 / 0.08);
+  --ink-a12: rgb(28 20 80 / 0.12);
+  --ink-a16: rgb(28 20 80 / 0.16);
+  --ink-a20: rgb(28 20 80 / 0.2);
+  --ink-a25: rgb(28 20 80 / 0.25);
+  --ink-a30: rgb(28 20 80 / 0.3);
+  --ink-a35: rgb(28 20 80 / 0.35);
+  --ink-a40: rgb(28 20 80 / 0.4);
+  --white-a12: rgb(255 255 255 / 0.12);
+  --white-a16: rgb(255 255 255 / 0.16);
+  --white-a24: rgb(255 255 255 / 0.24);
+  --white-a32: rgb(255 255 255 / 0.32);
+  --white-a40: rgb(255 255 255 / 0.4);
+  --white-a50: rgb(255 255 255 / 0.5);
+  --white-a72: rgb(255 255 255 / 0.72);
+  --white-a90: rgb(255 255 255 / 0.9);
+
   /* Small label tints (text on these is --ink) */
   --tint-pink: #ffd9ea;
   --tint-blue: #d3ecff;
   --tint-periwinkle: #dcdfff;
+
+  /* Phone frame (desktop only): the bezel, its inner edge and the Dynamic Island. */
+  --phone-body: #15102f;
+  --phone-edge: #3a3363;
+  --phone-island: #000;
 
   /* Type */
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;

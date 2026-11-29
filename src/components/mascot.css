@@ -33,7 +33,7 @@
   height: calc(var(--mascot-size) * 0.1);
   margin-left: calc(var(--mascot-size) * -0.31);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(28 20 80 / 0.28), rgb(28 20 80 / 0));
+  background: radial-gradient(closest-side, var(--ink-a30), transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

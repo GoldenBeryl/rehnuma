@@ -7,7 +7,7 @@ export function VerifiedBadge({ compact = false }: { compact?: boolean }) {
           d="M8 1.2 9.7 2.6l2.2-.2.6 2.1 1.9 1.1-.8 2.1.8 2.1-1.9 1.1-.6 2.1-2.2-.2L8 14.8l-1.7-1.4-2.2.2-.6-2.1-1.9-1.1.8-2.1-.8-2.1 1.9-1.1.6-2.1 2.2.2Z"
           fill="currentColor"
         />
-        <path d="m5.4 8.1 1.8 1.8 3.5-3.6" fill="none" stroke="var(--lime)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="m5.4 8.1 1.8 1.8 3.5-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {compact ? <span className="visually-hidden">Verified teacher</span> : "Verified teacher"}
     </span>
