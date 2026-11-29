@@ -3,20 +3,17 @@ import { useNav } from "../nav/NavProvider";
 import { topOverlay, type Overlay, type ScreenTabId } from "../nav/navigation";
 import { HomeScreen } from "../screens/home/HomeScreen";
 import { DiscoverScreen } from "../screens/discover/DiscoverScreen";
-import { ComingSoonScreen } from "../screens/ComingSoonScreen";
 import { QuestionDetailScreen } from "../screens/question/QuestionDetailScreen";
 import { MapScreen } from "../screens/map/MapScreen";
+import { ProfileScreen } from "../screens/profile/ProfileScreen";
+import { JourneyScreen } from "../screens/journey/JourneyScreen";
 
 /** One component per tab. */
 export const tabScreens: Record<ScreenTabId, ComponentType> = {
   home: HomeScreen,
   discover: DiscoverScreen,
-  journey: () => (
-    <ComingSoonScreen title="Journey" mascot="spark" mascotAlt="Spark waving hello" blurb="Track your semesters, milestones and wins. Spark is getting it ready." />
-  ),
-  profile: () => (
-    <ComingSoonScreen title="Profile" mascot="buddy" mascotAlt="Buddy smiling, backpack on" blurb="Your details, circles and settings will live here. Buddy is on it." />
-  ),
+  journey: JourneyScreen,
+  profile: ProfileScreen,
 };
 
 /**

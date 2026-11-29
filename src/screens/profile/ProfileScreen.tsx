@@ -1,0 +1,202 @@
+import { useId, useRef, useState } from "react";
+import { Mascot } from "../../components/Mascot";
+import { Switch } from "../../components/Switch";
+import { Dialog } from "../../components/Dialog";
+import { levels, student, teacherById } from "../../data";
+import { useFeed } from "../../feed/FeedProvider";
+import { useIntro } from "../../intro/IntroProvider";
+import { useSettings, type Settings } from "../../settings/SettingsProvider";
+import { useToast } from "../../toast/ToastProvider";
+import { OfficeHours } from "../question/TeacherBits";
+import "../question/teacher-bits.css";
+import "./profile.css";
+
+/**
+ * Profile: who you are, your circles, how the app looks and moves for you,
+ * help, and control over your own questions.
+ */
+export function ProfileScreen() {
+  return (
+    <div className="screen screen--profile">
+      <header className="profile-head">
+        <span className="profile-head__avatar" aria-hidden="true">
+          AK
+        </span>
+        <div>
+          <h1 className="profile-head__name">{student.fullName}</h1>
+          <p className="profile-head__meta">
+            {student.programme} · Semester {student.semester} · Section {student.section}
+          </p>
+          <p className="profile-head__meta">{student.campus}</p>
+        </div>
+      </header>
+
+      <CirclesGroup />
+      <Appearance />
+      <Notifications />
+      <Help />
+      <YourQuestions />
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <section className="profile-group" aria-labelledby={id}>
+      <h2 id={id} className="profile-group__title">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function CirclesGroup() {
+  return (
+    <Group title="Your circles">
+      <ul className="profile-circles">
+        {levels.map((l) => (
+          <li key={l.id}>
+            <Mascot name={l.mascot} size={36} label="" bob={false} squashOnTap={false} />
+            <span>
+              <strong>{l.name}</strong>
+              {l.blurb}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Group>
+  );
+}
+
+function Appearance() {
+  const { settings, update } = useSettings();
+  return (
+    <Group title="Reading and motion">
+      <div className="profile-row">
+        <span className="profile-row__label" id="text-size-label">
+          Text size
+        </span>
+        <div className="segmented" role="radiogroup" aria-labelledby="text-size-label">
+          {(["standard", "large"] as const).map((size) => (
+            <button
+              key={size}
+              type="button"
+              role="radio"
+              aria-checked={settings.textSize === size}
+              className="segmented__option"
+              onClick={() => update({ textSize: size })}
+            >
+              {size === "standard" ? "Standard" : "Large"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <SettingSwitch
+        name="reduceMotion"
+        label="Reduce motion"
+        hint="Mascots hold still and screens fade instead of moving. Your device's own setting is always followed too."
+      />
+    </Group>
+  );
+}
+
+function Notifications() {
+  return (
+    <Group title="Notifications">
+      <SettingSwitch name="notifyAnswers" label="When a teacher answers you" hint="Also shows the dot on Home." />
+      <SettingSwitch name="notifyCheckIns" label="A gentle evening check-in" hint="One message at 8 pm asking how the day went. Never more." />
+      <p className="profile-note">This is a prototype, so nothing is actually sent.</p>
+    </Group>
+  );
+}
+
+function SettingSwitch({ name, label, hint }: { name: keyof Pick<Settings, "reduceMotion" | "notifyAnswers" | "notifyCheckIns">; label: string; hint: string }) {
+  const { settings, update } = useSettings();
+  const labelId = useId();
+  const hintId = useId();
+  return (
+    <div className="profile-row">
+      <span className="profile-row__text">
+        <span id={labelId} className="profile-row__label">
+          {label}
+        </span>
+        <span id={hintId} className="profile-row__hint">
+          {hint}
+        </span>
+      </span>
+      <Switch checked={settings[name]} onChange={(v) => update({ [name]: v })} labelledBy={labelId} describedBy={hintId} />
+    </div>
+  );
+}
+
+function Help() {
+  const intro = useIntro();
+  const advisor = teacherById("sana-iqbal");
+  return (
+    <Group title="Help">
+      <button type="button" className="profile-link" onClick={intro.show}>
+        How Rehnuma works
+        <Chevron />
+      </button>
+      <div className="profile-talk">
+        <p className="profile-row__label">Need to talk to someone?</p>
+        <p className="profile-row__hint">{advisor.name}, Student Advisor, keeps time for exactly this.</p>
+        <OfficeHours teacher={advisor} />
+      </div>
+    </Group>
+  );
+}
+
+function YourQuestions() {
+  const { questions, remove } = useFeed();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const mine = questions.filter((q) => q.mine);
+  return (
+    <Group title="Your questions">
+      <p className="profile-row__hint">
+        You've asked {mine.length} {mine.length === 1 ? "question" : "questions"}. You can edit or take back any unanswered one from its ⋯ menu.
+      </p>
+      <button type="button" className="profile-danger" disabled={mine.length === 0} onClick={() => setConfirm(true)}>
+        Delete all my questions
+      </button>
+      {confirm && (
+        <Dialog
+          role="alertdialog"
+          title={`Delete all ${mine.length} of your questions?`}
+          description="They'll be removed for everyone, with their answers and replies. This can't be undone."
+          onDismiss={() => setConfirm(false)}
+          initialFocus={keepRef}
+        >
+          <div className="dialog__actions">
+            <button ref={keepRef} type="button" className="dialog__button" onClick={() => setConfirm(false)}>
+              Keep them
+            </button>
+            <button
+              type="button"
+              className="dialog__button dialog__button--primary"
+              onClick={() => {
+                mine.forEach((q) => remove(q.id));
+                setConfirm(false);
+                toast.show({ title: "Your questions are deleted" });
+              }}
+            >
+              Delete all
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </Group>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

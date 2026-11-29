@@ -100,3 +100,11 @@ export function dismissSafetyNet(today: Date): void {
     // storage unavailable: it stays dismissed for this view only
   }
 }
+
+/** The mood checked in on `day`: today's pick, then storage, then the demo seed. Null if none. */
+export function moodOn(day: Date, today: Date): MoodId | null {
+  const back = Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())) / 86_400_000);
+  if (back === 0) return loadMood(today);
+  const history = loadHistory();
+  return history[dayKey(day)] ?? seedMoodHistory.find((s) => s.daysAgo === back)?.mood ?? null;
+}

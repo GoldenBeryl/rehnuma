@@ -1,4 +1,5 @@
 import { flushSync } from "react-dom";
+import { appReducesMotion } from "../settings/SettingsProvider";
 
 /**
  * Shared-element moves between a question card and the question screen, using
@@ -17,7 +18,7 @@ function starter(): StartViewTransition | null {
   if (typeof document === "undefined") return null;
   const start = (document as Document & { startViewTransition?: StartViewTransition }).startViewTransition;
   if (!start) return null;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return null;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || appReducesMotion()) return null;
   return start.bind(document);
 }
 

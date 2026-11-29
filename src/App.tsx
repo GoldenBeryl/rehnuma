@@ -11,6 +11,7 @@ import { ToastProvider } from "./toast/ToastProvider";
 import { IntroProvider } from "./intro/IntroProvider";
 import { Intro } from "./intro/Intro";
 import { ConnectivityProvider } from "./connectivity/ConnectivityProvider";
+import { SettingsProvider } from "./settings/SettingsProvider";
 import { OfflineBanner } from "./connectivity/OfflineBanner";
 
 export interface AppProps {
@@ -24,35 +25,32 @@ export interface AppProps {
   intro?: boolean;
 }
 
-export function App({
-  now = systemClock,
-  nav = initialNavState,
-  latencyMs = 500,
-  intro,
-}: AppProps) {
+export function App({ now = systemClock, nav = initialNavState, latencyMs = 500, intro }: AppProps) {
   return (
-    <ConnectivityProvider>
-      <ClockProvider clock={now}>
-        <NavProvider initial={nav}>
-          <FeedProvider>
-            <SessionProvider latencyMs={latencyMs}>
-              <IntroProvider initial={intro}>
-                <PhoneFrame>
-                  <ToastProvider>
-                    <div className="app">
-                      <OfflineBanner />
-                      <Screens />
-                      <BottomNav />
-                      <Sheets />
-                      <Intro />
-                    </div>
-                  </ToastProvider>
-                </PhoneFrame>
-              </IntroProvider>
-            </SessionProvider>
-          </FeedProvider>
-        </NavProvider>
-      </ClockProvider>
-    </ConnectivityProvider>
+    <SettingsProvider>
+      <ConnectivityProvider>
+        <ClockProvider clock={now}>
+          <NavProvider initial={nav}>
+            <FeedProvider>
+              <SessionProvider latencyMs={latencyMs}>
+                <IntroProvider initial={intro}>
+                  <PhoneFrame>
+                    <ToastProvider>
+                      <div className="app">
+                        <OfflineBanner />
+                        <Screens />
+                        <BottomNav />
+                        <Sheets />
+                        <Intro />
+                      </div>
+                    </ToastProvider>
+                  </PhoneFrame>
+                </IntroProvider>
+              </SessionProvider>
+            </FeedProvider>
+          </NavProvider>
+        </ClockProvider>
+      </ConnectivityProvider>
+    </SettingsProvider>
   );
 }
