@@ -19,7 +19,7 @@ export const mascotImages: Record<MascotName, string> = { buddy, sage, spark, sp
  * - `sad`: a soft droop (not-found and empty states)
  * Under reduced motion each keeps its pose but holds still.
  */
-export type MascotExpression = "idle" | "happy" | "wave" | "nod" | "sleepy" | "sad";
+export type MascotExpression = "idle" | "happy" | "wave" | "nod" | "sleepy" | "sad" | "calm" | "curious";
 
 export interface MascotProps {
   name: MascotName;
@@ -65,6 +65,11 @@ export function Mascot({ name, size = 96, label, bob = true, squashOnTap = true,
       </span>
       {expression === "happy" && <MascotSparkles />}
       {expression === "sleepy" && <MascotZs />}
+      {expression === "curious" && (
+        <span className="mascot-wonder" aria-hidden="true">
+          ?
+        </span>
+      )}
     </span>
   );
 }

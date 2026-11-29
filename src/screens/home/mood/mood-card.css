@@ -75,78 +75,77 @@
 }
 
 /*
- * Four moods as plain words in a row. No boxes:
- * hovering draws a soft wavy underline; the picked word gets a lime highlighter
- * stroke behind it (lime = selected). Each word is still a radio with a full
- * 44px tap height.
+ * Four moods as their mascots, each acting the mood out (Sprout breathing calm,
+ * Spark hopping, Buddy tilting its head, Sage drooping), name underneath. Only
+ * the picked one moves; the others hold their pose. The pick sits on a lime halo
+ * (lime = selected). Each is a radio with a full tap target.
  */
 .mood-card__moods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2));
+}
+.mood-pick {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 0 var(--space-2);
-  margin: 0 calc(-1 * var(--space-1));
-}
-.mood-word {
-  position: relative;
-  isolation: isolate;
+  gap: 2px;
   min-height: var(--tap);
-  padding: 0 2px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  font-weight: 550;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
+  padding: var(--space-1) 0 2px;
+  border-radius: var(--radius-md);
   color: var(--ink);
-  transition: transform var(--dur-fast) var(--ease-out);
 }
-.mood-word__text {
-  text-decoration: underline wavy transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+.mood-pick__face {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 52px;
+  height: 46px;
 }
-.mood-word:hover .mood-word__text {
-  text-decoration-color: var(--ink-a40);
-}
-.mood-word:active {
-  transform: translateY(1px);
-}
-.mood-word__mark {
+.mood-pick__face::before {
+  content: "";
   position: absolute;
-  z-index: -1;
-  left: -2px;
-  right: -2px;
-  top: 50%;
-  width: calc(100% + 4px);
-  height: 26px;
-  transform: translateY(-46%) rotate(-1.5deg);
-  fill: var(--lime);
-  opacity: 0;
-  pointer-events: none;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border-radius: 50%;
+  background: var(--white-a32);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-med) var(--ease-spring);
 }
-.mood-word[aria-checked="true"] {
-  font-weight: 650;
+.mood-pick__face .mascot {
+  position: relative;
+  z-index: 1;
 }
-.mood-word[aria-checked="true"] .mood-word__text {
-  text-decoration-color: transparent;
+.mood-pick:hover .mood-pick__face::before {
+  background: var(--white-a50);
 }
-.mood-word[aria-checked="true"] .mood-word__mark {
-  opacity: 1;
+.mood-pick[aria-checked="true"] .mood-pick__face::before {
+  background: var(--lime);
+  box-shadow: 0 0 0 2px var(--lime-deep);
+  transform: scale(1.06);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .mood-word[aria-checked="true"] .mood-word__mark {
-    animation: mood-highlight 380ms var(--ease-out) both;
-  }
+/* Unpicked mascots hold their pose; the picked one acts it out. */
+.mood-pick:not([aria-checked="true"]) .mascot__pose,
+.mood-pick:not([aria-checked="true"]) .mascot-sparkles i,
+.mood-pick:not([aria-checked="true"]) .mascot-wonder {
+  animation-play-state: paused;
 }
-@keyframes mood-highlight {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
+.mood-card[data-mood]:not([data-mood="none"]) .mood-pick:not([aria-checked="true"]) .mascot__img {
+  opacity: 0.7;
+}
+.mood-pick__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.mood-pick[aria-checked="true"] .mood-pick__label {
+  font-weight: 750;
 }
 
 /* ---------- Safety net: a calm note after several heavy days ---------- */
@@ -459,134 +458,25 @@
   38%, 98% { opacity: 0.35; }
 }
 
-/* ---------- The mascot at play: roams the strip above the pills ---------- */
+/* ---------- The picked mascot's line ---------- */
 
-.mood-mascot {
+.mood-card__moods {
+  position: relative;
+}
+.mood-pick__says {
   position: absolute;
-  left: 0;
-  /* Stands just above the mood pills. */
-  bottom: calc(var(--space-4) + var(--tap) + 5px);
-  z-index: 0;
-  display: block;
-  padding: 0;
-  border-radius: var(--radius-md);
-  background: none;
-  line-height: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
-}
-/* Resting pose under reduced motion: a quiet spot on the right, beside the scene. */
-.mood-mascot[data-resting] {
-  left: auto;
-  right: var(--space-4);
-}
-[data-mood="overwhelmed"] .mood-mascot[data-resting] {
-  right: calc(104px + 16px + 10px);
-}
-.mood-mascot__flip {
-  display: block;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.mood-mascot__body {
-  display: block;
-  transform-origin: 50% 100%;
-  perspective: 200px;
-}
-.mood-mascot__img {
-  display: block;
-  width: auto;
-  pointer-events: none;
-}
-.mood-mascot__shadow {
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  bottom: -3px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--ink-a30), transparent);
-}
-
-/* Tap: three small sparks pop out above the head. */
-.mood-mascot__joy {
-  position: absolute;
-  left: 50%;
-  top: -6px;
-  pointer-events: none;
-}
-.mood-mascot__joy i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px;
-  border-radius: 2px;
-  background: var(--white-a90);
-  transform: rotate(45deg);
-}
-.mood-mascot__joy i:nth-child(1) { left: -12px; top: 2px; }
-.mood-mascot__joy i:nth-child(2) { left: 0; top: -6px; background: var(--lime); }
-.mood-mascot__joy i:nth-child(3) { left: 12px; top: 2px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .mood-mascot__img {
-    animation: mascot-idle 3s var(--ease-gentle) infinite;
-  }
-  .mood-mascot__joy i {
-    animation: joy-pop 800ms var(--ease-out) both;
-  }
-  .mood-mascot__joy i:nth-child(1) { --dx: -6px; }
-  .mood-mascot__joy i:nth-child(3) { --dx: 6px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mood-mascot__joy i { opacity: 0.9; }
-}
-@keyframes mascot-idle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.5px); }
-}
-@keyframes joy-pop {
-  0% { opacity: 0; transform: translate(0, 6px) rotate(45deg) scale(0.4); }
-  35% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx, 0), -12px) rotate(45deg) scale(1); }
-}
-
-/* ---------- The mascot talks (after a pick) and sleeps (late at night) ---------- */
-
-.mood-mascot__says {
-  position: absolute;
-  top: 6px;
-  z-index: 2;
+  z-index: 3;
+  bottom: calc(100% - 4px);
   width: max-content;
-  max-width: 136px;
+  max-width: 150px;
   line-height: 1.2;
   pointer-events: none;
 }
-.mood-mascot__says[data-side="right"] { left: calc(100% + 8px); }
-.mood-mascot__says[data-side="left"] { right: calc(100% + 8px); }
-.mood-mascot__says .speech-bubble {
+.mood-pick__says[data-at="0"] { left: 0; }
+.mood-pick__says[data-at="1"] { left: 12%; }
+.mood-pick__says[data-at="2"] { right: 12%; }
+.mood-pick__says[data-at="3"] { right: 0; }
+.mood-pick__says .speech-bubble {
   display: block;
   padding: 5px 10px 6px;
-}
-
-/* Asleep: a drooping, slow-breathing doze with a floating z (the z sits still under reduced motion). */
-.mood-mascot[data-asleep] .mood-mascot__body {
-  transform: translateY(2px) rotate(7deg) scale(1.03, 0.95);
-}
-.mood-mascot[data-asleep] .mood-mascot__img {
-  filter: saturate(0.85);
-}
-.mood-mascot .mascot-zs {
-  top: -4px;
-  right: -4px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mood-mascot[data-asleep] .mood-mascot__img {
-    animation: mood-doze 4.8s var(--ease-gentle) infinite;
-  }
-}
-@keyframes mood-doze {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.03, 0.96); }
 }

@@ -124,18 +124,12 @@ describe("mood card", () => {
     expect(all).toMatch(/Seneca/);
   });
 
-  it("a mascot plays in the card: Spark before a pick, then the picked mood's circle mascot", async () => {
+  it("each mood is its circle's mascot acting it out; the pick sits on a lime halo", async () => {
     const { user } = renderApp();
-    const card = () => moods().closest("section") as HTMLElement;
-    expect(within(card()).getByRole("button", { name: "Spark is playing. Tap to make Spark jump." })).toBeInTheDocument();
-
-    await user.click(mood("Overwhelmed"));
-    expect(await within(card()).findByRole("button", { name: /^Sage is playing/ })).toBeInTheDocument();
-
+    expect(within(moods()).getAllByRole("radio").map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "false", "false", "false"]);
     await user.click(mood("Curious"));
-    const buddy = await within(card()).findByRole("button", { name: "Buddy is playing. Tap to make Buddy jump." });
-    await user.click(buddy); // tapping is harmless and keeps it in place
-    expect(within(card()).getByRole("button", { name: /^Buddy is playing/ })).toBeInTheDocument();
+    expect(mood("Curious")).toHaveAttribute("aria-checked", "true");
+    expect(mood("Calm")).toHaveAttribute("aria-checked", "false");
   });
 
   it("after a pick the mascot says a short line that fits the mood", async () => {
@@ -150,16 +144,17 @@ describe("mood card", () => {
     expect(await within(moodCard()).findByText("Let's go, one step at a time!")).toBeInTheDocument();
   });
 
-  it("late at night the mascot is asleep until tapped", async () => {
-    const { user } = renderApp({ now: new Date(2026, 2, 2, 23, 30) });
+  it("late at night the four doze until one is picked", async () => {
+    const { user, container } = renderApp({ now: new Date(2026, 2, 2, 23, 30) });
+    expect(container.querySelectorAll(".mood-pick .mascot-zs")).toHaveLength(4);
 
-    await user.click(within(moodCard()).getByRole("button", { name: "Spark is asleep. Tap to wake Spark." }));
-    expect(within(moodCard()).getByRole("button", { name: /^Spark is playing/ })).toBeInTheDocument();
+    await user.click(mood("Calm"));
+    expect(container.querySelectorAll(".mood-pick .mascot-zs")).toHaveLength(0);
   });
 
   it("is awake in the day", () => {
-    renderApp({ now: new Date(2026, 2, 2, 14, 0) });
-    expect(within(moodCard()).queryByRole("button", { name: /asleep/ })).not.toBeInTheDocument();
+    const { container } = renderApp({ now: new Date(2026, 2, 2, 14, 0) });
+    expect(container.querySelectorAll(".mood-pick .mascot-zs")).toHaveLength(0);
   });
 
   describe("with reduced motion", () => {
@@ -181,14 +176,6 @@ describe("mood card", () => {
 
       expect(screen.getByText(/breathe in for 4, ?out for 6/i)).toBeInTheDocument();
       expect(screen.queryByText(/^breathe in$/i)).not.toBeInTheDocument();
-    });
-
-    it("the mascot rests in place but can still be tapped", async () => {
-      const { user } = renderApp();
-      await user.click(mood("Calm"));
-      const sprout = await screen.findByRole("button", { name: /^Sprout is playing/ });
-      expect(sprout).toHaveAttribute("data-resting");
-      await user.click(sprout);
     });
   });
 
