@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { timetable } from "../data";
 import { blocks, CAMPUS_SIZE, landmarks, METRES_PER_UNIT, START_POINT, searchCampus } from "./geometry";
 
 describe("searchCampus: rooms", () => {
@@ -21,6 +22,11 @@ describe("searchCampus: rooms", () => {
     expect(searchCampus("ce-13")).toMatchObject({ block: { id: "B" }, floor: { level: 2 } });
     expect(searchCampus("auditorium")).toMatchObject({ block: { id: "C" }, floor: { level: 0 } });
     expect(searchCampus("cafe")).toMatchObject({ block: { id: "F" }, floor: { level: 0 } });
+  });
+
+  it.each([...new Set(timetable.map((c) => `${c.room}|${c.block}`))])("finds every timetable room in its block: %s", (pair) => {
+    const [room, block] = pair.split("|");
+    expect(searchCampus(room)).toMatchObject({ kind: "room", block: { id: block } });
   });
 
   it.each(["CS-99", "zz top", "", "   ", "--"])("returns null for unknown rooms: %j", (q) => {

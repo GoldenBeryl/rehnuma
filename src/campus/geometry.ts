@@ -88,7 +88,7 @@ export const blocks: Block[] = [
     name: "A-Block",
     known: "Admin",
     footprint: { x: 104, y: 133, w: 113, h: 29 },
-    floors: [floor(0, named("Admin Office", "Accounts", "Registrar", "Student Affairs"))],
+    floors: [floor(0, named("Admin Office", "Accounts", "Registrar", "Student Affairs")), floor(1, range("A", 101, 106))],
   },
   {
     id: "B",
@@ -98,8 +98,8 @@ export const blocks: Block[] = [
     floors: [
       floor(-1, range("CE Lab", 1, 5, " ")),
       floor(0, [...named("Girls Common Room"), ...range("Eng Lab", 1, 6, " "), ...named("CS Lab 9")]),
-      floor(1, [...range("CE", 6, 11), ...named("Drawing Lab")]),
-      floor(2, range("CE", 12, 14)),
+      floor(1, [...range("CE", 6, 11), ...range("B", 111, 114), ...named("Drawing Lab")]),
+      floor(2, [...range("CE", 12, 14), ...range("B", 204, 207)]),
     ],
   },
   {
@@ -121,7 +121,7 @@ export const blocks: Block[] = [
     footprint: { x: 115, y: 78, w: 104, h: 29 },
     floors: [
       floor(-1, [...named("Micro Lab"), ...range("E-Lab", 1, 4, " ")]),
-      floor(0, named("Student Lounge")),
+      floor(0, [...named("Student Lounge"), ...range("D-Lab", 1, 3, " ")]),
       floor(1, [...range("CS Lab", 6, 8, " "), ...named("Physics Lab", "Embedded Lab"), ...range("E&M", 1, 5)]),
       floor(2, [...range("E&M", 6, 10), ...range("CS Lab", 10, 12, " ")]),
     ],
@@ -134,6 +134,8 @@ export const blocks: Block[] = [
     floors: [
       floor(0, named("Circulation Desk", "Main Reading Hall")),
       floor(1, named("Quiet Reading Hall", "Digital Library")),
+      floor(2, range("E", 201, 204)),
+      floor(3, range("E", 301, 304)),
     ],
   },
   {
@@ -146,7 +148,7 @@ export const blocks: Block[] = [
       floor(-1, named("Faculty Parking"), "Basement I"),
       floor(0, named("Cafe")),
       floor(1, named("Faculty Offices", "Academic Office")),
-      floor(2, range("NF", 201, 210)),
+      floor(2, [...range("F", 201, 206), ...range("NF", 201, 210)]),
       floor(3, [...range("NF", 301, 310), ...range("CS Lab", 13, 15, " ")]),
     ],
   },
