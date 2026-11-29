@@ -6,6 +6,7 @@ import { PhoneFrame } from "./shell/PhoneFrame";
 import { Screens } from "./shell/Screens";
 import { BottomNav } from "./shell/BottomNav";
 import { Sheets } from "./shell/Sheets";
+import { ToastProvider } from "./toast/ToastProvider";
 
 export interface AppProps {
   /** Where the app reads "now" from. Tests pass a fixed clock. */
@@ -20,11 +21,13 @@ export function App({ now = systemClock, nav = initialNavState }: AppProps) {
       <NavProvider initial={nav}>
         <FeedProvider>
           <PhoneFrame>
-            <div className="app">
-              <Screens />
-              <BottomNav />
-              <Sheets />
-            </div>
+            <ToastProvider>
+              <div className="app">
+                <Screens />
+                <BottomNav />
+                <Sheets />
+              </div>
+            </ToastProvider>
           </PhoneFrame>
         </FeedProvider>
       </NavProvider>

@@ -8,9 +8,9 @@ async function openAsk() {
   return { ...app, sheet: screen.getByRole("dialog", { name: /ask a question/i }) };
 }
 
-/** The brief confirmation is announced politely (Home also has its own status region, the mood card). */
-function expectPostedMessage(text: string) {
-  expect(screen.getByText(text).closest('[role="status"]')).not.toBeNull();
+/** The brief confirmation (after a short "Posting…") is announced politely (Home also has its own status region, the mood card). */
+async function expectPostedMessage(text: string) {
+  expect((await screen.findByText(text)).closest('[role="status"]')).not.toBeNull();
 }
 
 describe("Ask sheet", () => {
@@ -47,8 +47,8 @@ describe("Ask sheet", () => {
 
     await user.click(within(sheet).getByRole("button", { name: "Post" }));
 
+    await expectPostedMessage("Posted to Class");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expectPostedMessage("Posted to Class");
     expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Discover" }));
@@ -73,7 +73,7 @@ describe("Ask sheet", () => {
 
     await user.click(within(sheet).getByRole("button", { name: "Post" }));
 
-    expectPostedMessage("Posted to Advisory");
+    await expectPostedMessage("Posted to Advisory");
     expect(screen.getByRole("heading", { name: "Discover", level: 1 })).toBeInTheDocument();
     const first = within(screen.getByRole("list", { name: /questions/i })).getAllByRole("listitem")[0];
     expect(within(first).getByRole("button", { name: /lighter semester/i })).toBeInTheDocument();
@@ -93,6 +93,7 @@ describe("Ask sheet", () => {
     await user.click(within(sheet).getByRole("radio", { name: /room/i }));
     await user.type(within(sheet).getByRole("textbox", { name: /your question/i }), "Is it normal to feel lost in week 3?");
     await user.click(within(sheet).getByRole("button", { name: "Post" }));
+    await expectPostedMessage("Posted to Room");
 
     await user.click(screen.getByRole("button", { name: "Discover" }));
     await user.click(screen.getByRole("button", { name: /feel lost in week 3/i }));

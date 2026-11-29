@@ -383,3 +383,15 @@
     scroll-behavior: auto;
   }
 }
+
+.teacher-row__button {
+  display: block;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  border-radius: var(--radius-lg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.teacher-row__button:active {
+  transform: scale(0.97);
+}

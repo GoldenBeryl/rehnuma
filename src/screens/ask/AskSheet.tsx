@@ -1,136 +1,281 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { Sheet } from "../../components/Sheet";
 import { Mascot } from "../../components/Mascot";
+import { Dialog } from "../../components/Dialog";
+import { EmojiButton } from "../../components/EmojiPicker";
 import { useNav } from "../../nav/NavProvider";
-import { levelById, levels, student, type LevelId } from "../../data";
+import { levelById, levels, student, type LevelId, type Question } from "../../data";
 import { useFeed } from "../../feed/FeedProvider";
 import { ANONYMOUS_NAME } from "../../feed/feed";
+import { useToast } from "../../toast/ToastProvider";
 import "./ask.css";
 
-/** How long the "Posted to <Level>" message stays up. */
-const POSTED_MESSAGE_MS = 3200;
+/** How long "Posting…" shows before the question lands. Long enough to read, short enough not to wait. */
+export const POSTING_MS = 600;
+const TITLE_MAX = 280;
+const BODY_MAX = 1000;
 
 /**
- * The whole ask flow: the sheet while Ask is open, and the brief "Posted to <Level>"
- * message after posting (it outlives the sheet, so it lives here rather than inside it).
+ * The whole ask flow: the sheet while Ask is open, and the "Posted to <Level>"
+ * toast after posting, with Undo. The first question of the session gets a
+ * warmer toast and a little hop from the level's mascot.
  */
 export function AskFlow() {
   const { state } = useNav();
-  const [postedTo, setPostedTo] = useState<{ level: LevelId; key: number } | null>(null);
-  const posts = useRef(0);
+  const { remove } = useFeed();
+  const toast = useToast();
+  const postedBefore = useRef(false);
 
-  useEffect(() => {
-    if (!postedTo) return;
-    const t = setTimeout(() => setPostedTo(null), POSTED_MESSAGE_MS);
-    return () => clearTimeout(t);
-  }, [postedTo]);
+  const onPosted = (question: Question) => {
+    const level = levelById(question.level);
+    const first = !postedBefore.current;
+    postedBefore.current = true;
+    const undo = {
+      label: "Undo",
+      onAction: () => {
+        remove(question.id);
+        toast.show({ title: "Okay, your question is taken back" });
+      },
+    };
+    toast.show(
+      first
+        ? {
+            title: "You asked your first question 🎉",
+            detail: `Posted to ${level.name}`,
+            mascot: level.mascot,
+            action: undo,
+          }
+        : { title: `Posted to ${level.name}`, action: undo },
+    );
+  };
 
-  return (
-    <>
-      {state.askOpen && <AskSheet onPosted={(level) => setPostedTo({ level, key: ++posts.current })} />}
-      {postedTo && (
-        <div key={postedTo.key} className="ask-toast" role="status">
-          <svg className="ask-toast__tick" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M4 9.5 7.5 13 14 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Posted to {levelById(postedTo.level).name}
-        </div>
-      )}
-    </>
-  );
+  return state.askOpen ? <AskSheet onPosted={onPosted} /> : null;
 }
 
-/** The Ask sheet: pick a level by mascot, write the question, optionally ask anonymously, Post. */
-export function AskSheet({ onPosted }: { onPosted: (level: LevelId) => void }) {
+/**
+ * The Ask sheet: pick a level by mascot, write the question (optional details
+ * and emoji), optionally ask anonymously, Post. Closing with something written
+ * asks before throwing it away.
+ */
+export function AskSheet({ onPosted }: { onPosted: (question: Question) => void }) {
   const { dispatch } = useNav();
   const { post } = useFeed();
   const close = useCallback(() => dispatch({ type: "closeAsk" }), [dispatch]);
   const [level, setLevel] = useState<LevelId | null>(null);
   const [text, setText] = useState("");
+  const [body, setBody] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
   const [anonymous, setAnonymous] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const anonId = useId();
   const textId = useId();
+  const bodyId = useId();
   const levelLabelId = useId();
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const keepEditingRef = useRef<HTMLButtonElement>(null);
+  const postTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(postTimer.current), []);
 
   const canPost = level !== null && text.trim().length > 0;
+  const dirty = text.trim().length > 0 || body.trim().length > 0;
+
+  // The Sheet re-binds its listeners when onClose changes, so keep one stable callback that reads the latest state.
+  const latest = useRef({ dirty, posting });
+  latest.current = { dirty, posting };
+  const requestClose = useCallback(() => {
+    if (latest.current.posting) return;
+    if (latest.current.dirty) setConfirmDiscard(true);
+    else close();
+  }, [close]);
+
+  const discard = () => {
+    // Let the dialog hand focus back before the sheet closes, so focus lands on the Ask tab.
+    flushSync(() => setConfirmDiscard(false));
+    close();
+  };
 
   return (
-    <Sheet title="Ask a question" onClose={close}>
-      <form
-        className="ask"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!canPost) return;
-          post({ level, text, anonymous });
-          onPosted(level);
-          close();
-        }}
-      >
-        <fieldset className="ask__levels">
-          <legend id={levelLabelId} className="ask__legend">
-            Who should answer?
-          </legend>
-          <div className="ask__level-grid">
-            {levels.map((l) => (
-              <label key={l.id} className="ask__level" data-selected={level === l.id || undefined}>
-                <input
-                  type="radio"
-                  name="ask-level"
-                  className="ask__level-input"
-                  value={l.id}
-                  checked={level === l.id}
-                  onChange={() => setLevel(l.id)}
-                  aria-describedby={`${levelLabelId}-${l.id}`}
-                />
-                <Mascot name={l.mascot} size={48} label="" bob={level === l.id} />
-                <span className="ask__level-name">{l.name}</span>
-                <span id={`${levelLabelId}-${l.id}`} hidden>
-                  {l.blurb}
-                </span>
-              </label>
-            ))}
+    <>
+      <Sheet title="Ask a question" onClose={requestClose}>
+        <form
+          className="ask"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!canPost || posting) return;
+            setPosting(true);
+            postTimer.current = setTimeout(() => {
+              const question = post({ level, text, body, anonymous });
+              onPosted(question);
+              close();
+            }, POSTING_MS);
+          }}
+        >
+          <fieldset className="ask__levels">
+            <legend id={levelLabelId} className="ask__legend">
+              Who should answer?
+            </legend>
+            <div className="ask__level-grid">
+              {levels.map((l) => (
+                <label key={l.id} className="ask__level" data-selected={level === l.id || undefined}>
+                  <input
+                    type="radio"
+                    name="ask-level"
+                    className="ask__level-input"
+                    value={l.id}
+                    checked={level === l.id}
+                    onChange={() => setLevel(l.id)}
+                    aria-describedby={`${levelLabelId}-${l.id}`}
+                  />
+                  <Mascot name={l.mascot} size={48} label="" bob={level === l.id} />
+                  <span className="ask__level-name">{l.name}</span>
+                  <span id={`${levelLabelId}-${l.id}`} hidden>
+                    {l.blurb}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <label htmlFor={textId} className="ask__legend">
+            Your question
+          </label>
+          <div className="ask__field">
+            <textarea
+              ref={textRef}
+              id={textId}
+              className="ask__text"
+              rows={4}
+              maxLength={TITLE_MAX}
+              placeholder="e.g. Is the OS lab on Friday moved to CS-14?"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onFocus={markTouched}
+            />
+            <span className="ask__emoji">
+              <EmojiButton label="Add emoji to your question" onPick={(emoji) => insertAtCursor(textRef, text, setText, emoji, TITLE_MAX)} />
+            </span>
           </div>
-        </fieldset>
 
-        <label htmlFor={textId} className="ask__legend">
-          Your question
-        </label>
-        <textarea
-          id={textId}
-          className="ask__text"
-          rows={4}
-          maxLength={280}
-          placeholder="e.g. Is the OS lab on Friday moved to CS-14?"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
+          {showDetails ? (
+            <>
+              <label htmlFor={bodyId} className="ask__legend">
+                Details <span className="ask__optional">(optional)</span>
+              </label>
+              <div className="ask__field">
+                <textarea
+                  ref={bodyRef}
+                  id={bodyId}
+                  className="ask__text ask__text--details"
+                  rows={3}
+                  maxLength={BODY_MAX}
+                  placeholder="Anything that helps someone answer: what you tried, which section, when."
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onFocus={markTouched}
+                />
+                <span className="ask__emoji">
+                  <EmojiButton label="Add emoji to your details" onPick={(emoji) => insertAtCursor(bodyRef, body, setBody, emoji, BODY_MAX)} />
+                </span>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="ask__add-details"
+              aria-expanded={false}
+              onClick={() => {
+                flushSync(() => setShowDetails(true));
+                bodyRef.current?.focus();
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              Add details
+            </button>
+          )}
 
-        <div className="ask__anon">
-          <span id={anonId} className="ask__anon-label">
-            Ask anonymously
-            <span className="ask__anon-hint">Your name is hidden from everyone.</span>
-          </span>
-          <button
-            type="button"
-            role="switch"
-            className="switch"
-            aria-checked={anonymous}
-            aria-labelledby={anonId}
-            onClick={() => setAnonymous((a) => !a)}
-          >
-            <span className="switch__thumb" aria-hidden="true" />
-          </button>
-        </div>
+          <div className="ask__anon">
+            <span id={anonId} className="ask__anon-label">
+              Ask anonymously
+              <span className="ask__anon-hint">Your name is hidden from everyone.</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              className="switch"
+              aria-checked={anonymous}
+              aria-labelledby={anonId}
+              onClick={() => setAnonymous((a) => !a)}
+            >
+              <span className="switch__thumb" aria-hidden="true" />
+            </button>
+          </div>
 
-        <div className="ask__footer">
-          <span className="ask__as" aria-live="polite">
-            Posting as {anonymous ? ANONYMOUS_NAME : student.fullName}
-          </span>
-          <button type="submit" className="ask__post" disabled={!canPost}>
-            Post
-          </button>
-        </div>
-      </form>
-    </Sheet>
+          <div className="ask__footer">
+            <span className="ask__as" aria-live="polite">
+              Posting as {anonymous ? ANONYMOUS_NAME : student.fullName}
+            </span>
+            <button type="submit" className="ask__post" disabled={!canPost || posting} aria-busy={posting || undefined}>
+              {posting ? (
+                <>
+                  <span className="ask__spinner" aria-hidden="true" />
+                  Posting…
+                </>
+              ) : (
+                "Post"
+              )}
+            </button>
+          </div>
+        </form>
+      </Sheet>
+      {confirmDiscard && (
+        <Dialog
+          role="alertdialog"
+          title="Discard your question?"
+          description="What you've written so far won't be saved."
+          onDismiss={() => setConfirmDiscard(false)}
+          initialFocus={keepEditingRef}
+        >
+          <div className="dialog__actions">
+            <button ref={keepEditingRef} type="button" className="dialog__button" onClick={() => setConfirmDiscard(false)}>
+              Keep editing
+            </button>
+            <button type="button" className="dialog__button dialog__button--primary" onClick={discard}>
+              Discard
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
   );
+}
+
+/** Remember that the field has had focus, so its caret position is real (an untouched field reports 0). */
+const markTouched = (e: { currentTarget: HTMLTextAreaElement }) => {
+  e.currentTarget.dataset.touched = "true";
+};
+
+/** Put an emoji where the caret is (or at the end of a field never focused), then put the caret after it. */
+function insertAtCursor(
+  ref: RefObject<HTMLTextAreaElement | null>,
+  value: string,
+  set: (v: string) => void,
+  emoji: string,
+  max: number,
+) {
+  const el = ref.current;
+  const hasCaret = el !== null && el.dataset.touched === "true";
+  const start = hasCaret ? el.selectionStart : value.length;
+  const end = hasCaret ? el.selectionEnd : value.length;
+  const next = value.slice(0, start) + emoji + value.slice(end);
+  if (next.length <= max) flushSync(() => set(next));
+  if (!el) return;
+  el.focus();
+  const pos = next.length <= max ? start + emoji.length : start;
+  el.setSelectionRange(pos, pos);
 }
