@@ -19,6 +19,10 @@ export interface Feed {
   nudge(questionId: string): void;
   /** Send everything asked while offline. Returns how many went. */
   sendPending(): number;
+  /** The student's own questions answered in the last two days that they haven't read yet. */
+  unreadAnswers(now: Date): Question[];
+  /** The student has seen this answer (opened it, or set the note aside). */
+  markAnswerRead(questionId: string): void;
   /** The reactions on a question's answer: every reaction in order, with its count and whether the student added it. */
   reactionsFor(questionId: string): ReactionTally[];
   /** Add or take back the student's reaction. */
@@ -37,6 +41,9 @@ export interface ReactionTally {
 }
 
 const FeedContext = createContext<Feed | null>(null);
+
+/** An answer counts as new for two days; older ones aren't news. */
+const NEW_ANSWER_MS = 2 * 24 * 3_600_000;
 
 const toLocalIso = (d: Date) => {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -98,6 +105,11 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
   // Read through a ref so the count is right even before the state update lands.
   const latest = useRef(questions);
   latest.current = questions;
+  const [readAnswers, setReadAnswers] = useState<ReadonlySet<string>>(() => new Set());
+  const markAnswerRead = useCallback(
+    (questionId: string) => setReadAnswers((r) => (r.has(questionId) ? r : new Set(r).add(questionId))),
+    [],
+  );
   const sendPending = useCallback(() => {
     const count = latest.current.filter((q) => q.pending).length;
     if (count > 0) setQuestions((qs) => qs.map((q) => (q.pending ? { ...q, pending: false } : q)));
@@ -113,6 +125,13 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       nudged: (questionId) => nudges.has(questionId),
       nudge,
       sendPending,
+      unreadAnswers: (now) =>
+        questions.filter((q) => {
+          if (!q.mine || !q.answer || readAnswers.has(q.id)) return false;
+          const age = now.getTime() - new Date(q.answer.answeredAt).getTime();
+          return age >= 0 && age <= NEW_ANSWER_MS;
+        }),
+      markAnswerRead,
       getQuestion: (id) => questions.find((q) => q.id === id),
       reactionsFor: (questionId) =>
         reactions.map((r) => {
@@ -123,7 +142,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       thanked: (questionId) => thanks.has(questionId),
       sendThanks,
     }),
-    [questions, post, remove, edit, nudges, nudge, sendPending, mine, thanks, toggleReaction, sendThanks],
+    [questions, post, remove, edit, nudges, nudge, sendPending, readAnswers, markAnswerRead, mine, thanks, toggleReaction, sendThanks],
   );
   return <FeedContext.Provider value={value}>{children}</FeedContext.Provider>;
 }

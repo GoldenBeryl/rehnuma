@@ -26,7 +26,7 @@ export function latestAnswerForStudent(questions: readonly Question[], now: Date
  */
 export function AnswerBanner() {
   const now = useNow();
-  const { questions } = useFeed();
+  const { questions, markAnswerRead } = useFeed();
   const { dispatch } = useNav();
   const [show, finish] = useOncePerSession("answer-banner");
   const titleId = useId();
@@ -56,11 +56,26 @@ export function AnswerBanner() {
         <button type="button" className="answer-banner__open" onClick={open}>
           Read the answer
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M6 3.5 10.5 8 6 12.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
-      <button type="button" className="answer-banner__dismiss icon-button" aria-label="Dismiss" onClick={finish}>
+      <button
+        type="button"
+        className="answer-banner__dismiss icon-button"
+        aria-label="Dismiss"
+        onClick={() => {
+          finish();
+          markAnswerRead(question.id);
+        }}
+      >
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <path d="m3.5 3.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>

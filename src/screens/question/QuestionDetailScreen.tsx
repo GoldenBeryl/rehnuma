@@ -57,6 +57,11 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
 
   // Move focus to the title so screen readers start at the question.
   useEffect(() => heroRef.current?.focus({ preventScroll: true }), [heroRef]);
+  // Opening your own answered question counts as reading the answer.
+  const { markAnswerRead } = useFeed();
+  useEffect(() => {
+    if (question.mine && question.answer) markAnswerRead(question.id);
+  }, [question.id, question.mine, question.answer, markAnswerRead]);
 
   return (
     <>
