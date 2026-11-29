@@ -114,8 +114,11 @@ describe("Ask sheet", () => {
     await user.click(screen.getByRole("button", { name: "Discover" }));
     await user.click(screen.getByRole("button", { name: "Ask" }));
 
-    // The scrim is decorative (hidden from assistive tech), so it is found by class.
-    await user.click(document.querySelector(".sheet-scrim")!);
+    // The dimmed area outside the sheet is a pointer-only "Dismiss" control (not in the Tab order;
+    // keyboard users have Close and Escape, and aria-modal keeps screen readers inside the sheet).
+    const outside = screen.getByRole("button", { name: "Dismiss Ask a question" });
+    expect(outside).toHaveAttribute("tabindex", "-1");
+    await user.click(outside);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Discover", level: 1 })).toBeInTheDocument();

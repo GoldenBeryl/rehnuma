@@ -16,6 +16,15 @@ const NOTES: Partial<Record<HeadingStatus, string>> = {
   unavailable: "No compass here · north-up",
 };
 
+/** Spoken form of the arrow: how far to turn from the way the phone faces, to the nearest 5°. */
+function turnWords(degrees: number): string {
+  const d = ((((degrees + 180) % 360) + 360) % 360) - 180; // -180..180, negative is left
+  const size = Math.round(Math.abs(d) / 5) * 5;
+  if (size <= 10) return "straight ahead";
+  if (size >= 170) return "turn around";
+  return `turn about ${size}° to your ${d < 0 ? "left" : "right"}`;
+}
+
 /**
  * The corner compass. With nothing selected it shows north; with a place
  * selected it shows an arrow to it. With the device compass live, both turn
@@ -26,7 +35,7 @@ export function Compass({ heading, target, status, onEnable }: CompassProps) {
   const live = heading !== null;
   const label = target
     ? live
-      ? `Compass: ${target.name} is ${target.label} of you; the arrow shows which way to walk`
+      ? `Compass: ${target.name} is ${target.label} of you; ${turnWords(target.bearing - turn)}`
       : `Compass: north is up; ${target.name} is ${target.label} of you`
     : live
       ? "Compass: the needle points north"

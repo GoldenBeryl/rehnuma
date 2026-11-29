@@ -33,7 +33,8 @@ export function Sheet({ title, onClose, children }: SheetProps) {
 
   return (
     <div className="sheet-layer">
-      <div className="sheet-scrim" aria-hidden="true" onClick={onClose} />
+      {/* Tap outside to close. Pointer-only: keyboard users have Close and Escape, and aria-modal keeps screen readers in the sheet. */}
+      <button type="button" className="sheet-scrim" tabIndex={-1} aria-label={`Dismiss ${title}`} onClick={onClose} />
       <div
         ref={panelRef}
         className="sheet"

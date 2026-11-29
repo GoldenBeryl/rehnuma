@@ -11,6 +11,8 @@
 .sheet-scrim {
   position: absolute;
   inset: 0;
+  width: 100%;
+  cursor: default;
   background: rgb(28 20 80 / 0.32);
 }
 

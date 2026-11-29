@@ -44,7 +44,7 @@ describe("Discover search", () => {
     expect(screen.getByRole("button", { name: /^c-block/i })).toHaveAttribute("aria-pressed", "true");
     const sheet = screen.getByRole("dialog", { name: /c-block/i });
     expect(within(sheet).getByRole("tab", { name: /2nd/i })).toHaveAttribute("aria-selected", "true");
-    expect(within(sheet).getByText("CS-12").closest("li")).toHaveAttribute("aria-current", "location");
+    expect(within(sheet).getByRole("listitem", { current: "location" })).toHaveTextContent("CS-12");
   });
 
   it("choosing a question result opens its detail", async () => {

@@ -112,12 +112,20 @@ describe("device compass", () => {
       window.dispatchEvent(Object.assign(new Event("deviceorientation"), { webkitCompassHeading: 90 }));
     });
 
-    const dial = screen.getByRole("img", { name: /compass/i });
-    expect(dial).toHaveAccessibleName(/which way to walk/i);
     // C-Block is ~35° from north; facing east (90°) the arrow turns ~55° to the left.
-    const turn = Number(/rotate\((-?[\d.]+)deg\)/.exec((dial.querySelector(".map-compass__target") as HTMLElement).style.transform)?.[1]);
-    expect(turn).toBeGreaterThan(-60);
-    expect(turn).toBeLessThan(-50);
+    expect(screen.getByRole("img", { name: /compass/i })).toHaveAccessibleName(
+      "Compass: C-Block is north-east of you; turn about 55° to your left",
+    );
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("deviceorientation"), { webkitCompassHeading: 35 }));
+    });
+    expect(screen.getByRole("img", { name: /compass/i })).toHaveAccessibleName("Compass: C-Block is north-east of you; straight ahead");
+
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event("deviceorientation"), { webkitCompassHeading: 300 }));
+    });
+    expect(screen.getByRole("img", { name: /compass/i })).toHaveAccessibleName(/turn about 95° to your right$/);
   });
 
   it("gives up quietly when no compass reading arrives", async () => {

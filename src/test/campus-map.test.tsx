@@ -28,7 +28,7 @@ describe("campus map", () => {
     expect(screen.getByRole("button", { name: /^d-block/i })).toHaveAttribute("aria-pressed", "false");
     const sheet = screen.getByRole("dialog", { name: /c-block/i });
     expect(within(sheet).getByRole("tab", { name: /2nd/i })).toHaveAttribute("aria-selected", "true");
-    expect(within(sheet).getByText("CS-12").closest("li")).toHaveAttribute("aria-current", "location");
+    expect(within(sheet).getByRole("listitem", { current: "location" })).toHaveTextContent("CS-12");
     expect(screen.getByRole("status")).toHaveTextContent(/cs-12 is in c-block, 2nd floor/i);
   });
 

@@ -13,7 +13,7 @@ describe("rooms on Home link to the Campus Map", () => {
     expect(screen.getByRole("button", { name: /^c-block/i })).toHaveAttribute("aria-pressed", "true");
     const sheet = screen.getByRole("dialog", { name: /c-block/i });
     expect(within(sheet).getByRole("tab", { name: /2nd/i })).toHaveAttribute("aria-selected", "true");
-    expect(within(sheet).getByText("CS-12").closest("li")).toHaveAttribute("aria-current", "location");
+    expect(within(sheet).getByRole("listitem", { current: "location" })).toHaveTextContent("CS-12");
 
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("region", { name: "Up next" })).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("rooms on Home link to the Campus Map", () => {
     expect(screen.getByRole("heading", { name: "Campus Map" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^b-block/i })).toHaveAttribute("aria-pressed", "true");
     const sheet = screen.getByRole("dialog", { name: /b-block/i });
-    expect(within(sheet).getByText("B-206").closest("li")).toHaveAttribute("aria-current", "location");
+    expect(within(sheet).getByRole("listitem", { current: "location" })).toHaveTextContent("B-206");
 
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("region", { name: "Campus" })).toBeInTheDocument();
@@ -46,10 +46,10 @@ describe("rooms on Home link to the Campus Map", () => {
   });
 
   it("the Campus peek's mini-map opens the whole map, and it comes last on Home", async () => {
-    const { user, container } = renderApp();
+    const { user } = renderApp();
 
-    const sections = [...container.querySelectorAll("[data-section]")].map((s) => s.getAttribute("data-section"));
-    expect(sections.at(-1)).toBe("campus-peek");
+    const regions = screen.getAllByRole("region");
+    expect(regions.at(-1)).toHaveAccessibleName("Campus");
 
     await user.click(within(screen.getByRole("region", { name: "Campus" })).getByRole("button", { name: /open campus map/i }));
     expect(screen.getByRole("heading", { name: "Campus Map" })).toBeInTheDocument();
