@@ -65,13 +65,28 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: 2px;
 }
 .up-next__start {
   font-size: var(--text-md);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* The day under the time: plain small text, not a tag. "Now" is ink with a live dot. */
+.up-next__day {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.up-next__day[data-now] {
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .up-next__live-dot {
@@ -81,7 +96,22 @@
   background: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .up-next__live-dot {
+  /* The day under the time: plain small text, not a tag. "Now" is ink with a live dot. */
+.up-next__day {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.up-next__day[data-now] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.up-next__live-dot {
     animation: up-next-pulse 2.4s var(--ease-gentle) infinite;
   }
 }

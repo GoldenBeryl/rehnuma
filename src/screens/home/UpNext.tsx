@@ -48,7 +48,7 @@ function ClassRow({ item }: { item: UpcomingClass }) {
     <li className="up-next__row">
       <div className="up-next__time">
         <span className="up-next__start">{formatClassTime(item.startsAt)}</span>
-        <span className={`label ${item.isNow ? "label--pink" : item.dayLabel === "Today" ? "label--blue" : ""}`}>
+        <span className="up-next__day" data-now={item.isNow || undefined}>
           {item.isNow ? (
             <>
               <span className="up-next__live-dot" aria-hidden="true" />
