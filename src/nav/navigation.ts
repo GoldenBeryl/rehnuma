@@ -1,4 +1,5 @@
 import type { LevelId } from "../data";
+import type { AnswerStatus } from "../feed/feed";
 
 /** The five bottom-nav tabs. Ask opens a sheet; the other four are screens. */
 export type TabId = "home" | "ask" | "discover" | "journey" | "profile";
@@ -19,6 +20,10 @@ export interface NavState {
   askOpen: boolean;
   /** Discover's level filter chip; null means "All". */
   discoverLevel: LevelId | null;
+  /** Discover's Answered / Unanswered chip; null means either. */
+  discoverStatus: AnswerStatus | null;
+  /** Set when a link asked Discover to open scrolled to a section (e.g. Home's "See all"). */
+  discoverAnchor: "feed" | null;
   map: MapSelection;
   /** Overlays on top of the tab, last is visible. Changing tab clears it. */
   stack: Overlay[];
@@ -29,8 +34,9 @@ export type NavAction =
   | { type: "openAsk" }
   | { type: "closeAsk" }
   /** Deep link: open Discover, optionally filtered to a level (null clears the filter). */
-  | { type: "openDiscover"; level?: LevelId | null }
+  | { type: "openDiscover"; level?: LevelId | null; anchor?: "feed" }
   | { type: "setDiscoverLevel"; level: LevelId | null }
+  | { type: "setDiscoverStatus"; status: AnswerStatus | null }
   /** Deep link: open the Campus Map with a place selected (or nothing, for a plain open). */
   | { type: "openMap"; select?: Partial<MapSelection> }
   | { type: "selectOnMap"; select: Partial<MapSelection> }
@@ -43,6 +49,8 @@ export const initialNavState: NavState = {
   tab: "home",
   askOpen: false,
   discoverLevel: null,
+  discoverStatus: null,
+  discoverAnchor: null,
   map: emptyMap,
   stack: [],
 };
@@ -50,7 +58,7 @@ export const initialNavState: NavState = {
 export function navReducer(state: NavState, action: NavAction): NavState {
   switch (action.type) {
     case "selectTab":
-      return { ...state, tab: action.tab, askOpen: false, stack: [] };
+      return { ...state, tab: action.tab, askOpen: false, stack: [], discoverAnchor: null };
     case "openAsk":
       return { ...state, askOpen: true };
     case "closeAsk":
@@ -62,9 +70,12 @@ export function navReducer(state: NavState, action: NavAction): NavState {
         askOpen: false,
         stack: [],
         discoverLevel: action.level === undefined ? state.discoverLevel : action.level,
+        discoverAnchor: action.anchor ?? null,
       };
     case "setDiscoverLevel":
       return { ...state, discoverLevel: action.level };
+    case "setDiscoverStatus":
+      return { ...state, discoverStatus: action.status };
     case "openMap":
       return {
         ...state,

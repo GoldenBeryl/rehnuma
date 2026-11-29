@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { student } from "../../data";
+import { ForYouSection } from "./ForYouSection";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -11,7 +12,13 @@ export interface HomeSection {
   Component: ComponentType;
 }
 
-export const homeSections: HomeSection[] = [{ id: "mood", Component: GreetingPlaceholder }];
+/** Spec order, top to bottom. Home renders sections in this order whatever order entries are listed in. */
+export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "up-next", "circles", "for-you", "campus-peek"];
+
+export const homeSections: HomeSection[] = [
+  { id: "mood", Component: GreetingPlaceholder },
+  { id: "for-you", Component: ForYouSection },
+];
 
 /** Stand-in for the mood card (ticket 03), which takes over this slot. */
 function GreetingPlaceholder() {
