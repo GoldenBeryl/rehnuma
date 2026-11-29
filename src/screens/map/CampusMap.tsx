@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
-import { blockCentre, blocks, CAMPUS_SIZE, landmarks, storeys, type Block, type Landmark, type Rect } from "../../campus/geometry";
+import { blocks, CAMPUS_SIZE, landmarks, storeys, type Block, type Landmark, type Rect } from "../../campus/geometry";
 import { usePanZoom } from "./usePanZoom";
 
 /** Screen px per map unit on the unzoomed plane. */
-export const PX_PER_UNIT = 1.2;
+export const PX_PER_UNIT = 1.08;
 /** How far the plane leans back, in degrees. North stays at the top. */
-export const TILT_DEG = 54;
+export const TILT_DEG = 42;
 /** Extruded height of one storey, in px. */
 const STOREY_PX = 8;
 
@@ -67,15 +67,10 @@ export function CampusMap({ selectedBlockId, onSelectBlock, children, overlay }:
       return;
     }
     lastCentred.current = block.id;
-    const c = blockCentre(block);
-    const z = Math.max(view.z, 1.25);
-    const lean = Math.cos((TILT_DEG * Math.PI) / 180);
+    // Show the whole campus in the strip above the floor sheet, so the
+    // highlighted block, the "you are here" dot and the route all stay in view.
     const viewportH = viewportRef.current?.clientHeight ?? 0;
-    setView({
-      z,
-      x: -(c.x * PX_PER_UNIT - PLANE_W / 2) * z,
-      y: -(c.y * PX_PER_UNIT - PLANE_H / 2) * lean * z - viewportH * 0.26,
-    });
+    setView({ z: 1, x: 0, y: -viewportH * 0.25 });
     // Only re-centre when the selection changes, not on every pan.
   }, [selectedBlockId]);
 
