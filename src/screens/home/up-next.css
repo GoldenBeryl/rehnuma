@@ -21,27 +21,34 @@
   color: var(--ink-muted);
 }
 
+/* Done for today: a small warm card with Sage waving goodbye. */
 .up-next__done {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--violet-wash);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface-warm);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: var(--text-sm);
   color: var(--ink);
 }
 .up-next__done strong {
   font-weight: 650;
 }
-.up-next__done-icon {
+.up-next__done-mascot {
   display: grid;
-  place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
+  place-items: end center;
+  width: 64px;
+}
+.up-next__done-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-bottom: 2px;
 }
 
 .up-next__list {
@@ -96,22 +103,7 @@
   background: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The day under the time: plain small text, not a tag. "Now" is ink with a live dot. */
-.up-next__day {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--text-xs);
-  line-height: 1.2;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.up-next__day[data-now] {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.up-next__live-dot {
+  .up-next__live-dot {
     animation: up-next-pulse 2.4s var(--ease-gentle) infinite;
   }
 }

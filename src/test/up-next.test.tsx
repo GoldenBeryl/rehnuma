@@ -79,4 +79,17 @@ describe("Up next on Home", () => {
     expect(within(region).getByText(/done for today/i)).toBeInTheDocument();
     for (const row of rows) expect(row).toHaveTextContent("Monday");
   });
+
+  it("Done for today ends warmly: a waving mascot says when it'll see you next", () => {
+    const monday = renderApp({ now: new Date(2026, 2, 2, 17, 0) });
+    expect(within(upNext().region).getByText("See you tomorrow!")).toBeInTheDocument();
+    monday.unmount();
+
+    const friday = renderApp({ now: new Date(2026, 2, 6, 18, 0) });
+    expect(within(upNext().region).getByText("See you Monday!")).toBeInTheDocument();
+    friday.unmount();
+
+    renderApp({ now: new Date(2026, 2, 2, 22, 0) }); // late: rest comes first
+    expect(within(upNext().region).getByText("Sleep well!")).toBeInTheDocument();
+  });
 });

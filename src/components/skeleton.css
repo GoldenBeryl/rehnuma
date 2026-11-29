@@ -1,0 +1,58 @@
+/* First-load skeleton cards: the same silhouette as a question card, softly shimmering. */
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.skeleton-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-pill);
+  background: var(--violet-wash);
+}
+.skeleton--dot {
+  width: 36px;
+  height: 36px;
+}
+.skeleton--tag {
+  width: 72px;
+  height: 18px;
+}
+.skeleton--line {
+  height: 12px;
+}
+.skeleton--wide {
+  width: 88%;
+  height: 16px;
+}
+.skeleton--short {
+  width: 34%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(100deg, var(--violet-wash) 30%, var(--surface-warm) 50%, var(--violet-wash) 70%);
+    background-size: 300% 100%;
+    animation: skeleton-shimmer 1.4s var(--ease-gentle) infinite;
+  }
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

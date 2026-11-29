@@ -17,6 +17,7 @@ import { CampusMap } from "./CampusMap";
 import { Compass } from "./Compass";
 import { useDeviceHeading } from "./useDeviceHeading";
 import { YouAreHere } from "./YouAreHere";
+import { MascotSays } from "../../components/MascotSays";
 import "./map.css";
 
 /**
@@ -34,6 +35,7 @@ export function MapScreen() {
   const floor = state.map.floor ?? (roomMatch && roomMatch.block === block ? roomMatch.floor.level : null);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [sheetTakesFocus, setSheetTakesFocus] = useState(false);
   const lastBlockButton = useRef<HTMLElement | null>(null);
   const inputId = useId();
@@ -64,6 +66,7 @@ export function MapScreen() {
     if (!q) return;
     const match = searchCampus(q);
     setSheetTakesFocus(false);
+    setNotFound(!match);
     if (!match) {
       setMessage(`No room called “${q}”. Try a room like CS-12 or a block like Library.`);
       return;
@@ -113,9 +116,16 @@ export function MapScreen() {
             Find
           </button>
         </form>
-        <p className="map-screen__status" role="status">
-          {message}
-        </p>
+        <div className="map-screen__status" role="status" data-not-found={(notFound && message) || undefined}>
+          {notFound && message ? (
+            <>
+              <MascotSays name="buddy" line="I can't find that one." size={44} layout="row" />
+              <p className="map-screen__status-text">{message}</p>
+            </>
+          ) : (
+            message
+          )}
+        </div>
       </header>
 
       <CampusMap

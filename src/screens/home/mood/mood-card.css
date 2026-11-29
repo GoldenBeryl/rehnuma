@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 180px;
+  height: 192px;
   padding: var(--space-4) var(--space-4) var(--space-4);
   background-color: var(--violet);
   color: var(--ink);
@@ -477,4 +477,43 @@
   0% { opacity: 0; transform: translate(0, 6px) rotate(45deg) scale(0.4); }
   35% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx, 0), -12px) rotate(45deg) scale(1); }
+}
+
+/* ---------- The mascot talks (after a pick) and sleeps (late at night) ---------- */
+
+.mood-mascot__says {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  width: max-content;
+  max-width: 136px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.mood-mascot__says[data-side="right"] { left: calc(100% + 8px); }
+.mood-mascot__says[data-side="left"] { right: calc(100% + 8px); }
+.mood-mascot__says .speech-bubble {
+  display: block;
+  padding: 5px 10px 6px;
+}
+
+/* Asleep: a drooping, slow-breathing doze with a floating z (the z sits still under reduced motion). */
+.mood-mascot[data-asleep] .mood-mascot__body {
+  transform: translateY(2px) rotate(7deg) scale(1.03, 0.95);
+}
+.mood-mascot[data-asleep] .mood-mascot__img {
+  filter: saturate(0.85);
+}
+.mood-mascot .mascot-zs {
+  top: -4px;
+  right: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mood-mascot[data-asleep] .mood-mascot__img {
+    animation: mood-doze 4.8s var(--ease-gentle) infinite;
+  }
+}
+@keyframes mood-doze {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.03, 0.96); }
 }

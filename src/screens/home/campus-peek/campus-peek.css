@@ -1,6 +1,7 @@
 /* Home · Campus peek */
 
 .campus-peek__card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -143,4 +144,8 @@
   .campus-peek__map:hover .mini-map__plane {
     transform: rotateX(calc(var(--tilt) - 6deg)) scale(1.24);
   }
+}
+
+.campus-peek__peek {
+  right: var(--space-6);
 }

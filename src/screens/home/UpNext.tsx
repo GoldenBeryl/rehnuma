@@ -4,6 +4,8 @@ import { timetable } from "../../data";
 import { selectionForRoom } from "../../campus/mapLink";
 import { useNav } from "../../nav/NavProvider";
 import { formatClassTime, upNext, type UpcomingClass } from "../../schedule/schedule";
+import { Mascot } from "../../components/Mascot";
+import { SpeechBubble } from "../../components/SpeechBubble";
 import "./up-next.css";
 
 /** Home's "Up next": the next two or three classes, rolling forward to the next teaching day. */
@@ -23,12 +25,15 @@ export function UpNext() {
 
       {doneForToday && (
         <div className="up-next__done">
-          <span className="up-next__done-icon" aria-hidden="true">
-            <BookIcon />
+          <span className="up-next__done-mascot" aria-hidden="true">
+            <Mascot name="sage" size={58} label="" squashOnTap={false} expression="wave" />
           </span>
-          <p>
-            <strong>Done for today.</strong> {doneNote(now)}
-          </p>
+          <div className="up-next__done-text">
+            <SpeechBubble tail="left">{goodbye(now, classes[0])}</SpeechBubble>
+            <p>
+              <strong>Done for today.</strong> {doneNote(now)}
+            </p>
+          </div>
         </div>
       )}
 
@@ -85,15 +90,13 @@ function summary(first: UpcomingClass): string {
   return `From ${first.dayLabel.toLowerCase() === "tomorrow" ? "tomorrow" : first.dayLabel}`;
 }
 
-function doneNote(now: Date): string {
-  return now.getHours() < 21 ? "Library's open till 9 if you want a quiet hour." : "Rest well. Here's what's first next time.";
+/** The mascot's goodbye once classes are over: rest late at night, otherwise when it'll see you. */
+function goodbye(now: Date, next: UpcomingClass | undefined): string {
+  if (now.getHours() >= 21 || now.getHours() < 5) return "Sleep well!";
+  if (!next || next.dayLabel === "Tomorrow") return "See you tomorrow!";
+  return `See you ${next.dayLabel}!`;
 }
 
-function BookIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
-    </svg>
-  );
+function doneNote(now: Date): string {
+  return now.getHours() < 21 ? "Library's open till 9 if you want a quiet hour." : "Rest well. Here's what's first next time.";
 }

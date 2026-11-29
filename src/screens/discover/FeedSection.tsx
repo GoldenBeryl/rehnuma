@@ -1,9 +1,12 @@
-import { useEffect, useRef } from "react";
-import { levels, type LevelId } from "../../data";
+import { useEffect, useId, useRef } from "react";
+import { levelById, levels, type LevelId } from "../../data";
+import { MascotSays } from "../../components/MascotSays";
 import { useNav } from "../../nav/NavProvider";
 import { useFeed } from "../../feed/FeedProvider";
 import { filterQuestions, type AnswerStatus } from "../../feed/feed";
 import { QuestionCard } from "../question/QuestionCard";
+import { SkeletonCards } from "../../components/SkeletonCards";
+import { useFirstLoad } from "../../session/SessionProvider";
 import "../question/question.css";
 
 const statusChips: { status: AnswerStatus; label: string }[] = [
@@ -16,6 +19,8 @@ export function FeedSection() {
   const { state, dispatch } = useNav();
   const { questions } = useFeed();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const headingId = useId();
+  const loading = useFirstLoad("discover-feed");
   const level = state.discoverLevel;
   const status = state.discoverStatus;
   const shown = filterQuestions(questions, { level, status });
@@ -34,13 +39,13 @@ export function FeedSection() {
   const setStatus = (s: AnswerStatus | null) => dispatch({ type: "setDiscoverStatus", status: s });
 
   return (
-    <div className="feed">
+    <div className="feed" role="region" aria-labelledby={headingId} aria-busy={loading}>
       <div className="section-head">
-        <h2 ref={headingRef} tabIndex={-1} className="section-head__title">
+        <h2 ref={headingRef} id={headingId} tabIndex={-1} className="section-head__title">
           All questions
         </h2>
         <span className="section-head__aside" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "question" : "questions"}
+          {loading ? "" : `${shown.length} ${shown.length === 1 ? "question" : "questions"}`}
         </span>
       </div>
 
@@ -67,7 +72,9 @@ export function FeedSection() {
         ))}
       </div>
 
-      {shown.length > 0 ? (
+      {loading ? (
+        <SkeletonCards count={3} />
+      ) : shown.length > 0 ? (
         <ul className="question-list" aria-label="Questions">
           {shown.map((q) => (
             <li key={q.id}>
@@ -77,6 +84,7 @@ export function FeedSection() {
         </ul>
       ) : (
         <div className="empty-state" role="status">
+          <MascotSays name={level ? levelById(level).mascot : "sprout"} line="Nobody's asked this yet." />
           <p className="empty-state__title">Nothing here yet</p>
           <p className="empty-state__body">No questions match these filters. Be the first to ask.</p>
           <div className="empty-state__actions">

@@ -4,22 +4,24 @@ import { UpNext } from "./UpNext";
 import { ForYouSection } from "./ForYouSection";
 import { CampusPeekSection } from "./campus-peek/CampusPeekSection";
 import { YourCircles } from "./YourCircles";
+import { AnswerBanner } from "./AnswerBanner";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
- * (mood card, Up next, Your circles, For you, Campus peek) with its own component
+ * (mood card, answer banner, Up next, Your circles, For you, Campus peek) with its own component
  * in its own file, so tickets don't collide.
  */
 export interface HomeSection {
-  id: "mood" | "up-next" | "circles" | "for-you" | "campus-peek";
+  id: "mood" | "answer" | "up-next" | "circles" | "for-you" | "campus-peek";
   Component: ComponentType;
 }
 
 /** Spec order, top to bottom. Home renders sections in this order whatever order entries are listed in. */
-export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "up-next", "circles", "for-you", "campus-peek"];
+export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "answer", "up-next", "circles", "for-you", "campus-peek"];
 
 export const homeSections: HomeSection[] = [
   { id: "mood", Component: MoodCard },
+  { id: "answer", Component: AnswerBanner },
   { id: "up-next", Component: UpNext },
   { id: "circles", Component: YourCircles },
   { id: "for-you", Component: ForYouSection },

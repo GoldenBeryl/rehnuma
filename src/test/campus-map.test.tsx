@@ -39,6 +39,7 @@ describe("campus map", () => {
     await user.click(screen.getByRole("button", { name: "Find" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(/no room called “XY-404”/i);
+    expect(within(screen.getByRole("status")).getByText("I can't find that one.")).toBeInTheDocument(); // the mascot's bubble
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

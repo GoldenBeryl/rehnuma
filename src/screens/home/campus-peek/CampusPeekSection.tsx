@@ -6,6 +6,7 @@ import { timetable } from "../../../data";
 import { useNav } from "../../../nav/NavProvider";
 import { upNext } from "../../../schedule/schedule";
 import { TILT_DEG } from "../../map/CampusMap";
+import { DoodleArrow, PeekingMascot } from "../../../components/HandDrawn";
 import "../../map/map.css";
 import "./campus-peek.css";
 
@@ -46,6 +47,7 @@ export function CampusPeekSection() {
       </div>
 
       <div className="campus-peek__card card">
+        <PeekingMascot name="buddy" className="campus-peek__peek" />
         <button type="button" className="campus-peek__map" onClick={() => dispatch({ type: "openMap" })}>
           <MiniMap highlight={nextBlockId} />
           <span className="campus-peek__open">
@@ -62,6 +64,7 @@ export function CampusPeekSection() {
           )}
         </button>
 
+        <DoodleArrow>lost? try any room</DoodleArrow>
         <form className="map-search campus-peek__search" role="search" onSubmit={onSearch}>
           <label htmlFor={inputId} className="visually-hidden">
             Find a room

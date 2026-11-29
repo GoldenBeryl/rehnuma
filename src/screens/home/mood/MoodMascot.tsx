@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { levelById, mascotDisplayName, moodSuggestions, type MascotName, type MoodId } from "../../../data";
-import { mascotImages } from "../../../components/Mascot";
+import { MascotZs, mascotImages } from "../../../components/Mascot";
+import { SpeechBubble } from "../../../components/SpeechBubble";
 
 /** The mascot for a mood: its suggested circle's mascot. Before a pick, Spark. */
 export function mascotForMood(mood: MoodId | null): MascotName {
   return mood ? levelById(moodSuggestions[mood].level).mascot : "spark";
 }
 
-/** Mascot height in px. Small enough to roam the strip above the mood pills. */
-const SIZE = 42;
+/** Mascot height in px: big enough to read as a character, small enough to roam the strip above the mood pills. */
+const SIZE = 56;
 /** Gap kept from the stage edges and from anything the mascot must not cover. */
 const EDGE = 14;
 /** Room the breathing pacer takes on the right of the stage (its width plus its inset). */
@@ -19,7 +20,17 @@ interface Props {
   reduced: boolean;
   /** The greeting and heading: the mascot never walks or hops over them. */
   avoid: RefObject<HTMLElement | null>;
+  /** Asleep (late at night): rests in place with a slow droop and a floating "z". Tapping wakes it. */
+  asleep?: boolean;
+  onWake?: () => void;
+  /** A short line to say in a bubble; a new `key` says it again. The mascot stands still while it talks. */
+  line?: { text: string; key: number } | null;
 }
+
+/** How long a line stays up, in ms. */
+export const LINE_MS = 3800;
+/** A beat before the bubble opens, so a newly picked mascot has hopped in. */
+const BUBBLE_DELAY_MS = 380;
 
 /**
  * One mascot playing in the mood card's violet stage. It walks with a waddle,
@@ -27,7 +38,7 @@ interface Props {
  * where it walks. All motion is Web Animations on DOM nodes; React only renders
  * when the mascot changes or is tapped. Under reduced motion it rests in place.
  */
-export function MoodMascot({ mood, reduced, avoid }: Props) {
+export function MoodMascot({ mood, reduced, avoid, asleep = false, onWake, line = null }: Props) {
   const wanted = mascotForMood(mood);
   const [shown, setShown] = useState<MascotName>(wanted);
   const [happy, setHappy] = useState(0);
@@ -35,7 +46,11 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
   const flip = useRef<HTMLSpanElement>(null);
   const body = useRef<HTMLSpanElement>(null);
   const shadow = useRef<HTMLSpanElement>(null);
-  const engine = useRef<{ jump: () => void; leave: () => Promise<void> } | null>(null);
+  const engine = useRef<{ jump: () => void; leave: () => Promise<void>; hold: () => void } | null>(null);
+  /** Until when (performance.now) the mascot stands still to talk; shared so a mascot that hops in mid-line waits too. */
+  const holdUntil = useRef(0);
+  const [saying, setSaying] = useState<{ text: string; key: number; side: "left" | "right" } | null>(null);
+  const resting = reduced || asleep;
   // Sage keeps to a slow pace beside the breathing pacer; read live by the engine.
   const calm = useRef(mood === "overwhelmed");
   calm.current = mood === "overwhelmed";
@@ -57,7 +72,7 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
     const b = body.current;
     const f = flip.current;
     const s = shadow.current;
-    if (!el || !b || !f || !s || reduced || typeof el.animate !== "function") {
+    if (!el || !b || !f || !s || resting || typeof el.animate !== "function") {
       engine.current = null;
       return;
     }
@@ -215,6 +230,8 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
 
     const step = async () => {
       if (jumpQueued) return jump();
+      const holding = holdUntil.current - performance.now();
+      if (holding > 0) return rest(holding);
       const r = Math.random();
       if (calm.current) {
         // Sage mostly sits and breathes with you.
@@ -256,6 +273,7 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
         jumpQueued = true;
         interrupt();
       },
+      hold: interrupt,
       leave: () => {
         interrupt();
         alive = false;
@@ -276,7 +294,27 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
       for (const a of running) a.cancel();
       b.getAnimations().forEach((a) => a.cancel());
     };
-  }, [shown, reduced, avoid]);
+  }, [shown, resting, avoid]);
+
+  // While it talks it stands still. The bubble opens a beat later (after a new
+  // mascot has hopped in), towards the roomier side of the stage.
+  useEffect(() => {
+    setSaying(null);
+    if (!line) return;
+    holdUntil.current = performance.now() + LINE_MS;
+    engine.current?.hold();
+    const t = window.setTimeout(() => {
+      const el = root.current;
+      const stage = el?.offsetParent as HTMLElement | null;
+      let side: "left" | "right" = "left";
+      if (el && stage?.clientWidth) {
+        const left = el.getBoundingClientRect().left - stage.getBoundingClientRect().left;
+        side = stage.clientWidth - (left + el.offsetWidth) >= left ? "right" : "left";
+      }
+      setSaying({ ...line, side });
+    }, BUBBLE_DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [line]);
 
   // The happy sparkle fades after a moment.
   useEffect(() => {
@@ -291,10 +329,12 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
       ref={root}
       type="button"
       className="mood-mascot"
-      data-resting={reduced || undefined}
-      aria-label={`${name} is playing. Tap to make ${name} jump.`}
+      data-resting={resting || undefined}
+      data-asleep={asleep || undefined}
+      aria-label={asleep ? `${name} is asleep. Tap to wake ${name}.` : `${name} is playing. Tap to make ${name} jump.`}
       onClick={() => {
-        engine.current?.jump();
+        if (asleep) onWake?.();
+        else engine.current?.jump();
         setHappy((n) => n + 1);
       }}
     >
@@ -304,6 +344,15 @@ export function MoodMascot({ mood, reduced, avoid }: Props) {
           <img className="mood-mascot__img" src={mascotImages[shown]} alt="" draggable={false} style={{ height: SIZE }} />
         </span>
       </span>
+      {asleep && <MascotZs />}
+      {saying && (
+        <span key={saying.key} className="mood-mascot__says" data-side={saying.side}>
+          {/* The card's live region announces the pick; the bubble is the mascot's voice on top. */}
+          <SpeechBubble tail={saying.side === "right" ? "left" : "right"} decorative>
+            {saying.text}
+          </SpeechBubble>
+        </span>
+      )}
       {happy > 0 && (
         <span key={happy} className="mood-mascot__joy" aria-hidden="true">
           <i />
