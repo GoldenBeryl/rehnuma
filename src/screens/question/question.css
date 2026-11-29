@@ -102,37 +102,46 @@
 
 /* ---------- Question cards ---------- */
 
+/* A list of questions is one white panel of rows split by hairlines. Inside a Home group it drops the panel and sits on the group's tint. */
 .question-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-4);
   list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.question-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.home-group .question-list {
+  padding: 0;
+  background: transparent;
 }
 
 .question-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-4);
+  width: calc(100% + 2 * var(--space-2));
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-4) var(--space-2);
   text-align: left;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 .question-card:hover {
-  box-shadow: var(--shadow-card), inset 0 0 0 1px var(--violet-soft);
+  background: var(--violet-wash);
+}
+.home-group .question-card:hover {
+  background: var(--white-a50);
 }
 .question-card:active {
-  transform: scale(0.985);
+  background: var(--violet-soft);
 }
 .question-card:focus-visible {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .question-card__top {

@@ -57,7 +57,7 @@ export function CampusPeekSection() {
 
       <div className="campus-peek__wrap">
         <PeekingMascot name="buddy" className="campus-peek__peek" />
-        <div className="campus-peek__card card">
+        <div className="campus-peek__card">
           <button
             type="button"
             className="campus-peek__map"

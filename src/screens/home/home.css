@@ -1,12 +1,33 @@
-/* Home: staggered section arrival. Off under reduced motion (and the global safety net). */
+/* Home: three tinted groups, no shadows, and a staggered arrival. */
+
+.screen--home {
+  gap: var(--space-4);
+}
+
+.home-group {
+  --group-pad: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--group-pad) var(--group-pad) var(--space-5);
+  border-radius: var(--radius-xl);
+  overflow: clip;
+}
+.home-group[data-group="today"] {
+  background: var(--group-today);
+}
+.home-group[data-group="people"] {
+  background: var(--group-people);
+}
+.home-group[data-group="campus"] {
+  background: var(--group-campus);
+}
+
+/* Off under reduced motion (and the global safety net). */
 @media (prefers-reduced-motion: no-preference) {
   .home-section {
     animation: home-section-in var(--dur-enter) var(--ease-spring-soft) both;
     animation-delay: calc(var(--i, 0) * var(--stagger));
-  }
-  .screen--home .wave-divider {
-    animation: home-section-in var(--dur-enter) var(--ease-out) both;
-    animation-delay: 240ms;
   }
 }
 @keyframes home-section-in {

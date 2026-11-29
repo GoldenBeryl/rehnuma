@@ -11,7 +11,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 0 var(--space-1);
 }
 .up-next__title {
   font-size: var(--text-xl);
@@ -54,7 +53,7 @@
 .up-next__list {
   list-style: none;
   margin: 0;
-  padding: var(--space-1) var(--space-4);
+  padding: 0;
 }
 
 .up-next__row {

@@ -4,7 +4,7 @@ import { Mascot, type MascotExpression } from "./Mascot";
 import "./hand-drawn.css";
 
 /*
- * Hand-made touches. Use rarely (a couple of headings, one doodle, the odd peek)
+ * Hand-made touches. Use rarely (a couple of headings, a sticker, one doodle, the odd peek)
  * so they stay special. All are decorative and hidden from screen readers.
  */
 
@@ -13,7 +13,12 @@ export function HandUnderline({ children }: { children: ReactNode }) {
   return (
     <span className="hand-underline">
       {children}
-      <svg className="hand-underline__line" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+      <svg
+        className="hand-underline__line"
+        viewBox="0 0 120 10"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
         <path d="M2 6.5c18-3.2 38-4.4 58-3.4 16 .8 34 1.4 56-.6" />
         <path d="M14 8.4c22-1.8 48-2.4 76-1.2" opacity=".55" />
       </svg>
@@ -35,26 +40,37 @@ export function PeekingMascot({
   className?: string;
 }) {
   return (
-    <span className={`peek${className ? ` ${className}` : ""}`} aria-hidden="true">
+    <span
+      className={`peek${className ? ` ${className}` : ""}`}
+      aria-hidden="true"
+    >
       <span className="peek__mascot">
-        <Mascot name={name} size={54} label="" bob={false} squashOnTap={false} expression={expression} />
+        <Mascot
+          name={name}
+          size={54}
+          label=""
+          bob={false}
+          squashOnTap={false}
+          expression={expression}
+        />
       </span>
     </span>
   );
 }
 
-/** A gentle hand-drawn wave, used between Home sections instead of a hard edge. */
-export function WaveDivider() {
-  return (
-    <svg className="wave-divider" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 7c26 0 26-5 53-5s27 10 53 10 27-10 54-10 26 10 53 10 27-10 53-10 27 5 54 5" />
-    </svg>
-  );
-}
-
 /** A small tilted sticker label. Decorative unless you give it real words that matter. */
-export function Sticker({ children, tint = "pink" }: { children: ReactNode; tint?: "pink" | "blue" }) {
-  return <span className={`sticker${tint === "blue" ? " sticker--blue" : ""}`}>{children}</span>;
+export function Sticker({
+  children,
+  tint = "pink",
+}: {
+  children: ReactNode;
+  tint?: "pink" | "blue";
+}) {
+  return (
+    <span className={`sticker${tint === "blue" ? " sticker--blue" : ""}`}>
+      {children}
+    </span>
+  );
 }
 
 /** A handwritten note with a looping arrow pointing down at the control below it. Decorative. */

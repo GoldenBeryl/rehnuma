@@ -19,12 +19,10 @@ Read `CLAUDE.md` (code map + conventions) and `spec.md` in this folder first.
 - 162 tests pass. Artifact republished (version 2).
 - Checking the artifact build locally: launch config "rehnuma-artifact" serves `artifact/` on port 5180 with a UTF-8 header (the build strips `<meta charset>` for the artifact host).
 
-## Round 3 (in progress): cards felt disjointed
-User: the floating cards feel "out of the way" and disjointed. Built a layout switcher beside the phone (keys 1–3) to compare:
-- Paper sheet (default): violet header on Home, one paper sheet with a grabber rising over it; lists are rows with hairlines; tints instead of white-on-white boxes.
-- Tinted groups: Home in three soft blocks (Today, Your people, Campus), no shadows; elsewhere lists are one white panel.
-- Cards: round 2 as it was.
-Next: user picks one; then drop the switcher and fold the winner into the base CSS.
+## Round 3 (done): cards felt disjointed
+User compared Paper sheet / Tinted groups / Cards with a temporary switcher and chose **Tinted groups**. It is now the only look; the switcher is removed.
+- Home: three tinted groups (Today opens on the violet mood stage; Your people; Campus). `--group-*` tokens, `.home-group` in `home.css`.
+- Everywhere: no floating shadows. Question lists are one white panel of hairline rows (transparent inside a Home group); `.card`, search and teacher tiles are outlined, not lifted. Wave dividers removed.
 
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.

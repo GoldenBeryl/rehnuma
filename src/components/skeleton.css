@@ -3,17 +3,17 @@
 .skeleton-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
+/* Rows like the question list's: hairlines between, no boxes. */
 .skeleton-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+  padding: var(--space-4) 0;
+}
+.skeleton-card + .skeleton-card {
+  border-top: 1px solid var(--line);
 }
 .skeleton-card__row {
   display: flex;

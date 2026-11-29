@@ -37,7 +37,7 @@ export function UpNext() {
         </div>
       )}
 
-      <ol className="up-next__list card">
+      <ol className="up-next__list">
         {classes.map((c) => (
           <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
         ))}

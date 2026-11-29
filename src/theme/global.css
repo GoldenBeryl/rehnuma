@@ -86,7 +86,8 @@ img {
   position: relative;
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  /* Outlined, not lifted: panels sit on the page rather than float above it. */
+  box-shadow: inset 0 0 0 1px var(--line);
   padding: var(--space-5);
   overflow: hidden;
 }

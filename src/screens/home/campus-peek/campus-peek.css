@@ -7,7 +7,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 
 /* The mini-map is one big button that opens the full map. */
@@ -18,7 +17,7 @@
   aspect-ratio: 16 / 9;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--violet-wash);
   background-image: var(--pattern);
   background-size: 36px 36px;
@@ -67,7 +66,7 @@
 }
 
 .campus-peek__search {
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  box-shadow: none;
 }
 
 .campus-peek__status {

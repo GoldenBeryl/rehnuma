@@ -1,4 +1,4 @@
-/* Hand-made touches: underline, peeking mascot, wave divider. Ink at low strength; never loud. */
+/* Hand-made touches: underline, peeking mascot, sticker, doodle. Ink at low strength; never loud. */
 
 .hand-underline {
   position: relative;
@@ -29,7 +29,9 @@
   }
 }
 @keyframes hand-draw {
-  to { stroke-dashoffset: 0; }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Peek: a window above the card's top edge; the mascot's body is hidden below it. */
@@ -61,20 +63,12 @@
   }
 }
 @keyframes peek-rise {
-  from { transform: translate(-50%, 70%); }
-  to { transform: translateX(-50%); }
-}
-
-.wave-divider {
-  display: block;
-  width: 72px;
-  height: 12px;
-  margin: calc(var(--space-2) * -1) auto;
-  fill: none;
-  stroke: var(--ink-a20);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  overflow: visible;
+  from {
+    transform: translate(-50%, 70%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* Sticker: a small tilted label, like one stuck on a notebook. Text is ink on a tint. */
@@ -101,7 +95,8 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) var(--space-6, 32px);
+  margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1)
+    var(--space-6, 32px);
   color: var(--ink-muted);
   font-family: var(--font-hand);
   font-size: var(--text-hand);

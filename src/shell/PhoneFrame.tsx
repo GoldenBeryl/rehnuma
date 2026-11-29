@@ -1,20 +1,14 @@
 import type { ReactNode } from "react";
 import { formatStatusTime, useNow } from "../clock/clock";
-import { useLook } from "../look/look";
-import { LookSwitcher } from "../look/LookSwitcher";
 import "./phone-frame.css";
-import "../theme/looks.css";
 
 /**
  * The iPhone cut-out shown on desktop widths. At phone width the CSS drops the
- * bezel, island and fake status bar so the app fills the real screen. The
- * layout switcher sits beside the phone, and `data-look` styles everything inside.
+ * bezel, island and fake status bar so the app fills the real screen.
  */
 export function PhoneFrame({ children }: { children: ReactNode }) {
-  const { look } = useLook();
   return (
-    <div className="stage" data-look={look}>
-      <LookSwitcher />
+    <div className="stage">
       <div className="phone">
         <div className="phone__screen">
           <StatusBar />
@@ -45,9 +39,25 @@ function StatusBar() {
           <path d="M8 9a1.6 1.6 0 0 1 1.2.5L8 11.8 6.8 9.5A1.6 1.6 0 0 1 8 9Z" />
         </svg>
         <svg width="27" height="13" viewBox="0 0 27 13">
-          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity="0.4" />
+          <rect
+            x="0.5"
+            y="0.5"
+            width="23"
+            height="12"
+            rx="3.5"
+            fill="none"
+            stroke="currentColor"
+            opacity="0.4"
+          />
           <rect x="2" y="2" width="18" height="9" rx="2" />
-          <rect x="24.5" y="4.5" width="1.5" height="4" rx="0.75" opacity="0.4" />
+          <rect
+            x="24.5"
+            y="4.5"
+            width="1.5"
+            height="4"
+            rx="0.75"
+            opacity="0.4"
+          />
         </svg>
       </span>
     </div>
