@@ -20,12 +20,13 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `npm run dev` / `npm test` / `npm run build`.
 
-- `src/theme/tokens.css`: every colour (including ink/white alpha steps and the phone-frame colours), font, space, radius, shadow and easing. Use the variables; text on violet is `--ink`, lime only for active/selected. `src/theme/global.css` ends with the reduced-motion safety net: a deliberate reduce fade needs `!important` to survive it.
+- `src/theme/tokens.css`: every colour (including ink/white alpha steps and the phone-frame colours), font, space, radius, shadow, easing and the background pattern (`--pattern` / `--pattern-size`, small + and × marks; `.bg-pattern` in `global.css` overlays it). Use the variables; text on violet is `--ink`, lime only for active/selected. `src/theme/global.css` ends with the reduced-motion safety net: a deliberate reduce fade needs `!important` to survive it.
 - `src/clock/clock.tsx`: read time only via `useNow()` / `useClock()`, never `new Date()`.
 - `src/data/`: demo data, one file per concern, re-exported from `src/data/index.ts`.
 - `src/nav/navigation.ts`: typed navigation reducer (tab, Ask sheet, Discover level, map selection, overlay stack). Deep links are actions such as `{ type: "openMap", select: { roomId } }`; read and dispatch with `useNav()`.
 - `src/screens/home/sections.tsx` and `src/screens/discover/sections.tsx`: ordered section slots. Add a section by adding its own component file and one entry here.
 - `src/shell/Screens.tsx`: tab screens and overlay screens (question detail, map) registries.
+- `src/screens/home/mood/`: `MoodCard`, its quiet per-mood `MoodScene` and `MoodMascot` (the mood's circle mascot roaming the violet stage; Web Animations state machine on timers, no per-frame React renders; rests under reduced motion).
 - `src/components/`: shared `Mascot` (bob, shadow, tap squash; still under reduced motion), `Sheet` (tap outside is a pointer-only Dismiss button) and `Tilt`. `src/hooks/usePrefersReducedMotion.ts` for JS-driven motion.
 - `src/campus/geometry.ts`: the campus as data (blocks, floors, rooms, landmarks, map units = metres), `searchCampus`, `findRoomById`, `directionToBlock`. `src/campus/mapLink.ts` turns a match or room id into a map selection.
 - `src/screens/map/`: `MapScreen` (search, floor sheet, compass, you-are-here), `CampusMap` (tilted plane, pan/zoom via `usePanZoom`; passes its scale to children), `BlockSheet`, `Compass` + `useDeviceHeading`, `YouAreHere`.

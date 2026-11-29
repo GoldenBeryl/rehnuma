@@ -20,15 +20,15 @@
   color: var(--ink);
   overflow: hidden;
 }
-/* The jaali texture, faint and still; Calm adds a drifting layer on top. */
+/* The background pattern, faint and still; Calm adds a drifting layer on top. */
 .mood-card__stage::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -3;
-  background-image: var(--jaali);
-  background-size: var(--jaali-size) var(--jaali-size);
-  opacity: 0.7;
+  background-image: var(--pattern);
+  background-size: var(--pattern-size) var(--pattern-size);
+  opacity: 0.8;
 }
 
 /* Time-of-day tint: a faint wash from the top right, never strong enough to touch contrast. */
@@ -223,6 +223,8 @@
 }
 .mood-scene__svg {
   position: absolute;
+  /* Quiet: the mascot is the star. The breathing pacer is not an svg and stays clear. */
+  opacity: 0.55;
   top: 0;
   right: 0;
   width: 160px;
@@ -236,12 +238,12 @@
 .invite__core { fill: var(--white-a50); }
 
 /* Calm */
-.calm__lattice {
+.calm__pattern {
   position: absolute;
   inset: -88px;
-  background-image: var(--jaali);
+  background-image: var(--pattern);
   background-size: 88px 88px;
-  opacity: 0.55;
+  opacity: 0.4;
   mask-image: linear-gradient(105deg, transparent 30%, var(--ink) 75%);
   -webkit-mask-image: linear-gradient(105deg, transparent 30%, var(--ink) 75%);
 }
@@ -309,7 +311,7 @@
     animation: invite-glow 6s var(--ease-gentle) infinite;
   }
 
-  .calm__lattice { animation: lattice-drift 36s linear infinite; }
+  .calm__pattern { animation: pattern-drift 36s linear infinite; }
   .calm__turn { animation: turn 60s linear infinite; }
   .calm__turn--back { animation-duration: 44s; animation-direction: reverse; }
 
@@ -339,9 +341,9 @@
   0%, 100% { transform: scale(0.92); opacity: 0.7; }
   50% { transform: scale(1.06); opacity: 1; }
 }
-@keyframes lattice-drift {
+@keyframes pattern-drift {
   from { transform: translate(0, 0); }
-  to { transform: translate(88px, 44px); }
+  to { transform: translate(88px, 88px); }
 }
 @keyframes turn {
   to { transform: rotate(360deg); }
@@ -382,4 +384,97 @@
 @keyframes word-in {
   0%, 36%, 40%, 96%, 100% { opacity: 1; }
   38%, 98% { opacity: 0.35; }
+}
+
+/* ---------- The mascot at play: roams the strip above the pills ---------- */
+
+.mood-mascot {
+  position: absolute;
+  left: 0;
+  /* Stands just above the mood pills. */
+  bottom: calc(var(--space-4) + var(--tap) + 5px);
+  z-index: 0;
+  display: block;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  line-height: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Resting pose under reduced motion: a quiet spot on the right, beside the scene. */
+.mood-mascot[data-resting] {
+  left: auto;
+  right: var(--space-4);
+}
+[data-mood="overwhelmed"] .mood-mascot[data-resting] {
+  right: calc(104px + 16px + 10px);
+}
+.mood-mascot__flip {
+  display: block;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.mood-mascot__body {
+  display: block;
+  transform-origin: 50% 100%;
+  perspective: 200px;
+}
+.mood-mascot__img {
+  display: block;
+  width: auto;
+  pointer-events: none;
+}
+.mood-mascot__shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--ink-a30), transparent);
+}
+
+/* Tap: three small sparks pop out above the head. */
+.mood-mascot__joy {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  pointer-events: none;
+}
+.mood-mascot__joy i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 2px;
+  background: var(--white-a90);
+  transform: rotate(45deg);
+}
+.mood-mascot__joy i:nth-child(1) { left: -12px; top: 2px; }
+.mood-mascot__joy i:nth-child(2) { left: 0; top: -6px; background: var(--lime); }
+.mood-mascot__joy i:nth-child(3) { left: 12px; top: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mood-mascot__img {
+    animation: mascot-idle 3s var(--ease-gentle) infinite;
+  }
+  .mood-mascot__joy i {
+    animation: joy-pop 800ms var(--ease-out) both;
+  }
+  .mood-mascot__joy i:nth-child(1) { --dx: -6px; }
+  .mood-mascot__joy i:nth-child(3) { --dx: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-mascot__joy i { opacity: 0.9; }
+}
+@keyframes mascot-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes joy-pop {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(45deg) scale(0.4); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -12px) rotate(45deg) scale(1); }
 }

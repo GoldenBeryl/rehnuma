@@ -2,7 +2,8 @@ import { useEffect, useState, type CSSProperties, type SVGProps } from "react";
 import type { MoodId } from "../../../data";
 
 /**
- * The decorative motion behind the mood card. Pure CSS/SVG; every animation
+ * The decorative motion behind the mood card, kept quiet so the mascot is
+ * the star. Pure CSS/SVG; every animation
  * sits behind `prefers-reduced-motion: no-preference`, and the breathing pacer
  * stops cycling its words under reduced motion.
  */
@@ -20,7 +21,7 @@ export function MoodScene({ mood, reduced }: { mood: MoodId | null; reduced: boo
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-/** An eight-point star (two overlapping squares), the jaali's core motif. */
+/** An eight-point star (two overlapping squares). */
 function Star({ r, ...rest }: { r: number } & SVGProps<SVGGElement>) {
   return (
     <g {...rest}>
@@ -43,11 +44,11 @@ function InviteScene() {
   );
 }
 
-/** Calm: the jaali lattice drifts slowly; a large star turns at the pace of a cloud. */
+/** Calm: the background pattern drifts slowly; a large star turns at the pace of a cloud. */
 function CalmScene() {
   return (
     <>
-      <div className="calm__lattice" aria-hidden="true" />
+      <div className="calm__pattern" aria-hidden="true" />
       <svg className="mood-scene__svg" viewBox="0 0 160 180" aria-hidden="true">
         <g transform="translate(108 64)">
           <g className="calm__turn">
@@ -65,22 +66,15 @@ function CalmScene() {
 
 const sparks = [
   { x: 64, size: 8, dur: 4.2, delay: 0 },
-  { x: 92, size: 12, dur: 3.6, delay: -1.1 },
   { x: 118, size: 7, dur: 4.8, delay: -2.4 },
-  { x: 140, size: 10, dur: 3.9, delay: -0.5 },
   { x: 80, size: 5, dur: 5.2, delay: -3.3 },
-  { x: 106, size: 8, dur: 4.4, delay: -1.8 },
   { x: 130, size: 5, dur: 3.4, delay: -2.9 },
-  { x: 52, size: 7, dur: 4.6, delay: -3.9 },
   { x: 150, size: 7, dur: 5, delay: -1.5 },
-  { x: 98, size: 5, dur: 3.8, delay: -0.2 },
   { x: 124, size: 9, dur: 4.1, delay: -3.6 },
-  { x: 72, size: 6, dur: 3.7, delay: -2.1 },
   { x: 146, size: 7, dur: 4.5, delay: -0.9 },
-  { x: 112, size: 5, dur: 5.4, delay: -4.6 },
 ];
 
-/** Motivated: sparks rise from a warm glow, twinkling as they go. */
+/** Motivated: a few sparks rise from a warm glow, twinkling as they go. */
 function SparksScene() {
   return (
     <svg className="mood-scene__svg" viewBox="0 0 160 180" aria-hidden="true">

@@ -7,7 +7,8 @@ import spark from "../../assets/mascots/spark.png";
 import sprout from "../../assets/mascots/sprout.png";
 import "./mascot.css";
 
-const images: Record<MascotName, string> = { buddy, sage, spark, sprout };
+/** The four mascot images, for places that animate a mascot themselves (e.g. the mood card). */
+export const mascotImages: Record<MascotName, string> = { buddy, sage, spark, sprout };
 
 export interface MascotProps {
   name: MascotName;
@@ -45,7 +46,7 @@ export function Mascot({ name, size = 96, label, bob = true, squashOnTap = true 
     >
       <span className="mascot__shadow" aria-hidden="true" />
       <span className="mascot__body">
-        <img className="mascot__img" src={images[name]} alt={alt} draggable={false} />
+        <img className="mascot__img" src={mascotImages[name]} alt={alt} draggable={false} />
       </span>
     </span>
   );

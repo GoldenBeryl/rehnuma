@@ -39,9 +39,10 @@ A mobile-first web app, shown inside an iPhone frame on desktop and full-screen 
 ### Home: mood card
 11. As a student, I want a small "Salam, Abdullah" greeting at the top of a compact card (about 180 px), so that I feel welcomed without a giant banner.
 12. As a student, I want to answer "How's today feeling?" with one of four moods (Calm, Motivated, Curious, Overwhelmed), so that the app responds to how I actually am.
-13. As a student, I want the card's animation to change with my mood (for example, a slow breathing circle for Overwhelmed, rising sparks for Motivated, drifting jaali shapes for Calm, floating shapes for Curious), so that the card feels alive and personal.
+13. As a student, I want the card's animation to change with my mood (for example, a slow breathing circle for Overwhelmed, rising sparks for Motivated, a slowly turning star over the drifting background pattern for Calm, floating shapes for Curious), kept quiet behind a playing mascot, so that the card feels alive and personal.
+13a. As a student, I want one mascot (my mood's circle mascot, Spark before I pick) to wander, hop and wave in the card without covering the greeting or the moods, and to jump happily when I tap it, so that the card feels playful. Under reduced motion it rests in place.
 14. As an overwhelmed student, I want the breathing circle to pace a slow breath in and out, so that I can calm down for a moment.
-15. As a student, I want a daily quote matched to my mood, from a hand-picked list (Iqbal, perseverance and study lines, some in Urdu with English below), so that I get a small lift each day.
+15. As a student, I want a daily quote matched to my mood, from a hand-picked list of great writers and thinkers (Iqbal, Ghalib, Faiz and others, some in Urdu with English below; no scripture), so that I get a small lift each day.
 16. As a student, I want the quote to stay the same all day for a given mood, so that it doesn't feel random.
 17. As a student, I want Urdu quotes in Nastaliq script with the English underneath, so that they read naturally.
 18. As a student, I want a gentle suggestion that fits my mood (for example "Sage and the Advisory team can help with workload"), linking into the matching level, so that the mood card leads somewhere useful.
@@ -117,7 +118,7 @@ A mobile-first web app, shown inside an iPhone frame on desktop and full-screen 
 ## Implementation Decisions
 
 - **Stack:** Vite + React + TypeScript, built to static files and published as a private claude.ai artifact. It can also run locally.
-- **Visual system:** violet `#AB9DFF` for large blocks, with dark ink `#1C1450` text on it. Lime `#E3FC87` is used only for the active tab, the Post button and selected chips or moods. The page background is pale violet `#F5F3FF`. Pink, light blue and periwinkle appear only on small labels. Rounded pill shapes and the jaali lattice texture carry through. Headings are Fraunces, body text is Inter, and Urdu uses Noto Nastaliq Urdu. All of these are design tokens in one place.
+- **Visual system:** violet `#AB9DFF` for large blocks, with dark ink `#1C1450` text on it. Lime `#E3FC87` is used only for the active tab, the Post button and selected chips or moods. The page background is pale violet `#F5F3FF`. Pink, light blue and periwinkle appear only on small labels. Rounded pill shapes and a subtle tech pattern (small + and × marks alternating on a grid, ink at about 7% opacity) carry through. Headings are Fraunces, body text is Inter, and Urdu uses Noto Nastaliq Urdu. All of these are design tokens in one place.
 - **Mascots:** the four supplied clay renders, cut out of their backgrounds into transparent images. All 3D feel comes from motion: the idle bob with a shrinking shadow, tilt toward the pointer or device, and a squash when tapped. No three.js.
 - **Map:** drawn as SVG/DOM blocks on a plane tilted with CSS 3D. Blocks are extruded shapes laid out to match the supplied FAST LHR map. Floors and rooms come from the map legend, and made-up placements are fine.
 - **Modules:**

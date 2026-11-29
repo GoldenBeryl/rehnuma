@@ -107,6 +107,37 @@ describe("mood card", () => {
     expect(urduQuotes).toBeGreaterThan(0);
   });
 
+  it("quotes come from writers and thinkers, never scripture", async () => {
+    const authors = new Set<string>();
+    for (let day = 2; day < 12; day++) {
+      for (const name of ["Calm", "Motivated", "Curious", "Overwhelmed"]) {
+        const r = renderApp({ now: new Date(2026, 2, day, 9, 0) });
+        await r.user.click(mood(name));
+        const figure = screen.getByRole("figure");
+        expect(figure.textContent).not.toMatch(/qur'?an|allah/i);
+        authors.add(within(figure).getByText((_, el) => el?.tagName === "FIGCAPTION").textContent ?? "");
+        r.unmount();
+      }
+    }
+    const all = [...authors].join("|");
+    expect(all).toMatch(/Mirza Ghalib/);
+    expect(all).toMatch(/Seneca/);
+  });
+
+  it("a mascot plays in the card: Spark before a pick, then the picked mood's circle mascot", async () => {
+    const { user } = renderApp();
+    const card = () => moods().closest("section") as HTMLElement;
+    expect(within(card()).getByRole("button", { name: "Spark is playing. Tap to make Spark jump." })).toBeInTheDocument();
+
+    await user.click(mood("Overwhelmed"));
+    expect(await within(card()).findByRole("button", { name: /^Sage is playing/ })).toBeInTheDocument();
+
+    await user.click(mood("Curious"));
+    const buddy = await within(card()).findByRole("button", { name: "Buddy is playing. Tap to make Buddy jump." });
+    await user.click(buddy); // tapping is harmless and keeps it in place
+    expect(within(card()).getByRole("button", { name: /^Buddy is playing/ })).toBeInTheDocument();
+  });
+
   describe("with reduced motion", () => {
     let original: typeof window.matchMedia;
     beforeEach(() => {
@@ -126,6 +157,14 @@ describe("mood card", () => {
 
       expect(screen.getByText(/breathe in for 4, ?out for 6/i)).toBeInTheDocument();
       expect(screen.queryByText(/^breathe in$/i)).not.toBeInTheDocument();
+    });
+
+    it("the mascot rests in place but can still be tapped", async () => {
+      const { user } = renderApp();
+      await user.click(mood("Calm"));
+      const sprout = await screen.findByRole("button", { name: /^Sprout is playing/ });
+      expect(sprout).toHaveAttribute("data-resting");
+      await user.click(sprout);
     });
   });
 

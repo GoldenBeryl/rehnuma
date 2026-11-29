@@ -3,13 +3,14 @@ import { useClock, useNow } from "../../../clock/clock";
 import { levelById, moods, student, type MoodId } from "../../../data";
 import { useNav } from "../../../nav/NavProvider";
 import { MoodScene } from "./MoodScene";
+import { MoodMascot } from "./MoodMascot";
 import { dayKey, loadMood, moodOfDay, saveMood, timeOfDay } from "./moodOfDay";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
 
 /**
  * Home's mood card: a compact violet stage (greeting, "How's today feeling?",
- * four moods, and a light animation for the chosen mood) over a quote and a
+ * four moods, a quiet scene for the chosen mood and a mascot at play) over a quote and a
  * suggestion for the day. The pick is remembered until local midnight.
  */
 export function MoodCard() {
@@ -23,6 +24,7 @@ export function MoodCard() {
   });
   const [announcement, setAnnouncement] = useState("");
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
+  const head = useRef<HTMLDivElement>(null);
 
   // A pick from yesterday doesn't count today, even if the app stayed open overnight.
   const mood = pick.day === dayKey(now) ? pick.mood : null;
@@ -54,7 +56,9 @@ export function MoodCard() {
         <div className="mood-card__tint" aria-hidden="true" />
         <MoodScene key={mood ?? "none"} mood={mood} reduced={reduced} />
 
-        <div className="mood-card__head">
+        <MoodMascot mood={mood} reduced={reduced} avoid={head} />
+
+        <div className="mood-card__head" ref={head}>
           <h1 className="mood-card__hello">Salam, {student.firstName}</h1>
           <p className="mood-card__ask" id="mood-ask">
             How's today feeling?
