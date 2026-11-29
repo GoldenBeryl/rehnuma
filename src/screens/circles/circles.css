@@ -57,7 +57,7 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--tint-pink) var(--pattern) 0 0 / var(--pattern-size) var(--pattern-size);
+  background: var(--tint-blue) var(--pattern) 0 0 / var(--pattern-size) var(--pattern-size);
   color: var(--ink);
   text-align: left;
   isolation: isolate;
@@ -65,7 +65,7 @@
 /* Alternate block shades so the grid doesn't read as one slab. */
 .level-card[data-level="panel"],
 .level-card[data-level="class"] {
-  background-color: var(--group-people);
+  background-color: var(--group-campus);
 }
 .level-card:hover {
   box-shadow: inset 0 0 0 2px var(--ink-a12);

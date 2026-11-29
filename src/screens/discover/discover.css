@@ -288,8 +288,8 @@
   overflow: hidden;
   text-align: left;
   border-radius: var(--radius-xl);
-  /* Home's blue (the Campus block's family), strong enough to read against the page. */
-  background: var(--pattern) 0 0 / var(--pattern-size), var(--tint-blue);
+  /* Home's pink (the Your people block's family), strong enough to read against the page. */
+  background: var(--pattern) 0 0 / var(--pattern-size), var(--tint-pink);
   color: var(--ink);
 }
 .featured-card:focus-visible {
