@@ -72,3 +72,15 @@ describe("who should answer", () => {
     expect(within(sheet()).getByRole("radio", { name: /advisory/i })).toBeChecked();
   });
 });
+
+describe("intro keyboard", () => {
+  it("Tab stays inside the intro", async () => {
+    const { user } = renderApp({ intro: true });
+    const intro = screen.getByRole("dialog", { name: /this is rehnuma/i });
+    expect(within(intro).getByRole("button", { name: "Next" })).toHaveFocus();
+    await user.tab();
+    expect(within(intro).getByRole("button", { name: "Skip" })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(intro).getByRole("button", { name: "Next" })).toHaveFocus();
+  });
+});

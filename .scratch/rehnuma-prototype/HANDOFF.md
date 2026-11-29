@@ -46,6 +46,11 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - H7 efficiency: recent searches in Discover and the map.
 - Tests pass `intro: false` by default (renderApp); 209 tests.
 
+## Round 6 (done, merged 2026-11-29)
+- Journey (`src/screens/journey/`): the week's moods (seed + stored history), what you've shared, your questions. No streaks.
+- Profile (`src/screens/profile/`): circles, Text size (root font scale), Reduce motion (app-level safety net, `data-motion` on <html>), notification prefs (prototype only), help + Dr. Sana's hours, Delete all my questions. Settings in `src/settings/`.
+- Accessibility: `src/test/a11y.test.tsx` (axe-core on every screen and overlay, contrast disabled there) and `src/test/contrast.test.ts` (WCAG ratios from tokens). Intro traps focus; Text size takes arrow keys. 241 tests.
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.

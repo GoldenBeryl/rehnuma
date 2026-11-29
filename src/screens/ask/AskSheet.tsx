@@ -11,6 +11,7 @@ import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
 import { useOncePerSession } from "../../session/SessionProvider";
 import { useToast } from "../../toast/ToastProvider";
 import { WhoToAsk } from "./WhoToAsk";
+import { Switch } from "../../components/Switch";
 import { identifyingDetails, listOf } from "../../feed/privacy";
 import { useConnectivity } from "../../connectivity/ConnectivityProvider";
 import "./ask.css";
@@ -338,16 +339,7 @@ export function AskSheet({
               Ask anonymously
               <span className="ask__anon-hint">Your name is hidden from everyone.</span>
             </span>
-            <button
-              type="button"
-              role="switch"
-              className="switch"
-              aria-checked={anonymous}
-              aria-labelledby={anonId}
-              onClick={() => setAnonymous((a) => !a)}
-            >
-              <span className="switch__thumb" aria-hidden="true" />
-            </button>
+            <Switch checked={anonymous} onChange={setAnonymous} labelledBy={anonId} />
           </div>
 
           <div className="ask__footer">
