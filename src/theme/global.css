@@ -201,24 +201,6 @@ img {
   to { opacity: 1; }
 }
 
-/* ---------- Home placeholder greeting ---------- */
-
-.greeting {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-height: 180px;
-  justify-content: flex-end;
-  padding: var(--space-6) var(--space-5) var(--space-5);
-}
-.greeting__title {
-  font-size: var(--text-2xl);
-}
-.greeting__sub {
-  max-width: 26ch;
-  font-size: var(--text-md);
-}
-
 /* ---------- Coming soon ---------- */
 
 .coming-soon {

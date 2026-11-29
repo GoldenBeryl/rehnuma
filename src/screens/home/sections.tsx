@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { student } from "../../data";
+import { MoodCard } from "./mood/MoodCard";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -11,15 +11,4 @@ export interface HomeSection {
   Component: ComponentType;
 }
 
-export const homeSections: HomeSection[] = [{ id: "mood", Component: GreetingPlaceholder }];
-
-/** Stand-in for the mood card (ticket 03), which takes over this slot. */
-function GreetingPlaceholder() {
-  return (
-    <div className="card card--violet jaali greeting">
-      <p className="eyebrow">{student.programme} · Section {student.section}</p>
-      <h1 className="greeting__title">Salam, {student.firstName}</h1>
-      <p className="greeting__sub">Your day at {student.campus}, all in one calm place.</p>
-    </div>
-  );
-}
+export const homeSections: HomeSection[] = [{ id: "mood", Component: MoodCard }];
