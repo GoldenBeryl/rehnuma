@@ -6,3 +6,4 @@
 export * from "./student";
 export * from "./levels";
 export * from "./moods";
+export * from "./timetable";

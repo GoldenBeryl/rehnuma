@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { MoodCard } from "./mood/MoodCard";
+import { UpNext } from "./UpNext";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -11,4 +12,7 @@ export interface HomeSection {
   Component: ComponentType;
 }
 
-export const homeSections: HomeSection[] = [{ id: "mood", Component: MoodCard }];
+export const homeSections: HomeSection[] = [
+  { id: "mood", Component: MoodCard },
+  { id: "up-next", Component: UpNext },
+];
