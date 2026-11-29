@@ -61,7 +61,7 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--violet) var(--jaali) 0 0 / var(--jaali-size) var(--jaali-size);
+  background: var(--violet) var(--pattern) 0 0 / var(--pattern-size) var(--pattern-size);
   color: var(--ink);
   text-align: left;
   isolation: isolate;

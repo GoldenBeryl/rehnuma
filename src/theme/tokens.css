@@ -98,7 +98,7 @@
   --dur-med: 280ms;
   --dur-slow: 420ms;
 
-  /* Jaali lattice: an eight-point star tile, ink at low opacity. Layer it over violet. */
-  --jaali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='rgb(28,20,80)' stroke-opacity='0.11' stroke-width='1.2'%3E%3Crect x='10' y='10' width='24' height='24'/%3E%3Cpath d='M22 5 39 22 22 39 5 22Z'/%3E%3Ccircle cx='22' cy='22' r='5'/%3E%3Cpath d='M0 0 5 5M44 0 39 5M0 44 5 39M44 44 39 39'/%3E%3C/g%3E%3C/svg%3E");
-  --jaali-size: 44px;
+  /* Background pattern: small + and × marks on a 24 px grid, alternating, ink at low opacity. Layer it over violet. */
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='rgb(28,20,80)' stroke-opacity='0.07' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M12 8.5v7M8.5 12h7'/%3E%3Cpath d='M33.5 9.5l5 5M38.5 9.5l-5 5'/%3E%3Cpath d='M9.5 33.5l5 5M14.5 33.5l-5 5'/%3E%3Cpath d='M36 32.5v7M32.5 36h7'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 48px;
 }

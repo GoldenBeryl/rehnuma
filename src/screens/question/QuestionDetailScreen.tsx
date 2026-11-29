@@ -42,7 +42,7 @@ function QuestionBody({ question }: { question: Question }) {
 
   return (
     <>
-      <header className="card card--violet jaali question-hero">
+      <header className="card card--violet bg-pattern question-hero">
         <div className="question-hero__mascot">
           <Mascot name={level.mascot} size={84} label={`${mascotDisplayName[level.mascot]}, ${level.name} level`} />
         </div>

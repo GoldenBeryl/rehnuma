@@ -16,7 +16,7 @@ export function ComingSoonScreen({
 }) {
   return (
     <div className="screen coming-soon">
-      <div className="coming-soon__stage jaali">
+      <div className="coming-soon__stage bg-pattern">
         <Mascot name={mascot} size={150} label={mascotAlt} />
       </div>
       <p className="eyebrow">Coming soon</p>

@@ -17,8 +17,8 @@
   border: 0;
   border-radius: var(--radius-md);
   background: var(--violet-wash);
-  background-image: var(--jaali);
-  background-size: 30px 30px;
+  background-image: var(--pattern);
+  background-size: 36px 36px;
   color: var(--ink);
   font: inherit;
   text-align: left;

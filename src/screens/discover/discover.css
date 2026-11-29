@@ -288,7 +288,7 @@
   overflow: hidden;
   text-align: left;
   border-radius: var(--radius-xl);
-  background: var(--jaali) 0 0 / var(--jaali-size), var(--violet);
+  background: var(--pattern) 0 0 / var(--pattern-size), var(--violet);
   color: var(--ink);
 }
 .featured-card:focus-visible {

@@ -102,18 +102,18 @@ img {
   opacity: 0.78;
 }
 
-/* Jaali lattice overlay. Works on any background; content stays above it. */
-.jaali {
+/* Background pattern overlay (+ and × grid). Works on any background; content stays above it. */
+.bg-pattern {
   position: relative;
   isolation: isolate;
 }
-.jaali::before {
+.bg-pattern::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: var(--jaali);
-  background-size: var(--jaali-size) var(--jaali-size);
+  background-image: var(--pattern);
+  background-size: var(--pattern-size) var(--pattern-size);
   pointer-events: none;
 }
 
