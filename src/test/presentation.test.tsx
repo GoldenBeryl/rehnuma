@@ -39,20 +39,27 @@ describe("presentation", () => {
     expect(await screen.findByRole("region", { name: "Answer" })).toBeInTheDocument();
   });
 
-  it("shows the speaker script on request", async () => {
+  it("follows the rubric: design rules and the evaluation are tables, and no speaker script is shown", async () => {
     window.location.hash = "#presentation";
     const user = userEvent.setup();
     render(<Site />);
-    const toggle = screen.getByRole("button", { name: /show script/i });
-    expect(screen.queryByText(slides[0].script)).not.toBeVisible();
-    await user.click(toggle);
-    expect(screen.getByText(slides[0].script)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /script/i })).not.toBeInTheDocument();
+
+    for (const id of ["shneiderman", "norman", "mandel", "nielsen", "evaluation"]) {
+      const i = slides.findIndex((s) => s.id === id);
+      await user.click(screen.getByRole("button", { name: `${i + 1}. ${slides[i].title}` }));
+      const table = screen.getByRole("table");
+      expect(within(table).getAllByRole("row")).toHaveLength(slides[i].table!.rows.length + 1);
+    }
+    expect(screen.getByRole("columnheader", { name: "Severity" })).toBeInTheDocument();
   });
 
-  it("the full script lists every slide", () => {
-    window.location.hash = "#script";
+  it("the Notifications slide opens Notifications in the live app", async () => {
+    window.location.hash = "#presentation";
+    const user = userEvent.setup();
     render(<Site />);
-    expect(screen.getByRole("heading", { level: 1, name: "Speaker script" })).toBeInTheDocument();
-    for (const s of slides) expect(screen.getByRole("heading", { level: 2, name: s.title })).toBeInTheDocument();
+    const i = slides.findIndex((s) => s.id === "notifications");
+    await user.click(screen.getByRole("button", { name: `${i + 1}. ${slides[i].title}` }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Notifications" })).toBeInTheDocument();
   });
 });

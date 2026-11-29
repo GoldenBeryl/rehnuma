@@ -1,4 +1,4 @@
-import type { SlideVisual as Kind } from "./slides";
+import type { SlideTable, SlideVisual as Kind } from "./slides";
 
 const SWATCHES = [
   { name: "Violet", token: "--violet", hex: "#AB9DFF", job: "Brand moments" },
@@ -7,19 +7,6 @@ const SWATCHES = [
   { name: "Lilac", token: "--group-today", hex: "#F0EAFC", job: "Today" },
   { name: "Pink", token: "--tint-pink", hex: "#FFD9EA", job: "Your people · Featured" },
   { name: "Blue", token: "--tint-blue", hex: "#D3ECFF", job: "Campus · Levels" },
-];
-
-const HEURISTICS = [
-  ["Visibility of status", "Sent → Seen → Writing → Answered tracker, bell with new count, Posting…"],
-  ["Match the real world", "Roman Urdu search, Jumu'ah, real FAST rooms and blocks"],
-  ["User control", "Undo, edit and take back, Back everywhere, Escape closes"],
-  ["Consistency", "Lime only for selected; one token file for every colour"],
-  ["Error prevention", "Already asked?, privacy warning, Post says what's missing, confirm before discarding"],
-  ["Recognition, not recall", "Mascots for levels, visible level descriptions, recent searches"],
-  ["Flexibility and efficiency", "Recent searches, room chips open the map, keyboard arrows"],
-  ["Minimalist design", "Three groups on Home, details tucked behind a link"],
-  ["Recover from errors", "Offline: saved, Not sent yet, Retry, sent on reconnect"],
-  ["Help", "First-run intro, Help me choose, How Rehnuma works"],
 ];
 
 const CONTRAST = [
@@ -88,27 +75,6 @@ export function SlideVisual({ kind }: { kind: Kind }) {
         </div>
       </dl>
     );
-  if (kind === "heuristics")
-    return (
-      <table className="vis-heuristics">
-        <thead>
-          <tr>
-            <th scope="col">Heuristic</th>
-            <th scope="col">In Rehnuma</th>
-          </tr>
-        </thead>
-        <tbody>
-          {HEURISTICS.map(([h, how], i) => (
-            <tr key={h}>
-              <th scope="row">
-                {i + 1}. {h}
-              </th>
-              <td>{how}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    );
   return (
     <dl className="vis-table">
       {CONTRAST.map(([pair, ratio]) => (
@@ -118,5 +84,32 @@ export function SlideVisual({ kind }: { kind: Kind }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A slide's table: the first column heads each row. Wide tables (four columns) get a compact style. */
+export function SlideTableView({ table }: { table: SlideTable }) {
+  return (
+    <table className="vis-heuristics" data-columns={table.columns.length}>
+      <thead>
+        <tr>
+          {table.columns.map((c) => (
+            <th key={c} scope="col">
+              {c}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([head, ...cells]) => (
+          <tr key={head}>
+            <th scope="row">{head}</th>
+            {cells.map((c, i) => (
+              <td key={i}>{c}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

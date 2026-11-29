@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "../App";
 import { slides } from "./slides";
-import { SlideVisual } from "./Visuals";
+import { SlideTableView, SlideVisual } from "./Visuals";
 import "./presentation.css";
 
 const STORE = "rehnuma.slide";
@@ -9,7 +9,7 @@ const STORE = "rehnuma.slide";
 /**
  * The interactive walkthrough: slides on the left, the live app on the right.
  * Each slide moves the app to its scene; the audience can still tap around.
- * ← / → (or the buttons) change slides; S shows the speaker script. A sheet the
+ * ← / → (or the buttons) change slides. A sheet the
  * scene opens may take focus, so keys still work unless you're on a control in the phone.
  */
 export function Presentation() {
@@ -17,9 +17,7 @@ export function Presentation() {
     const saved = Number(sessionStorage.getItem(STORE));
     return Number.isInteger(saved) && saved >= 0 && saved < slides.length ? saved : 0;
   });
-  const [showScript, setShowScript] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const scriptId = useId();
   const slide = slides[index];
 
   const go = useCallback((next: number) => {
@@ -28,7 +26,7 @@ export function Presentation() {
     sessionStorage.setItem(STORE, String(clamped));
   }, []);
 
-  // Keyboard: arrows and Page keys change slides, S toggles the script, unless you're inside the phone or typing.
+  // Keyboard: arrows and Page keys change slides, unless you're inside the phone or typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -40,7 +38,6 @@ export function Presentation() {
       else if (e.key === "ArrowLeft" || e.key === "PageUp") go(index - 1);
       else if (e.key === "Home") go(0);
       else if (e.key === "End") go(slides.length - 1);
-      else if (e.key.toLowerCase() === "s") setShowScript((v) => !v);
       else return;
       e.preventDefault();
     };
@@ -58,21 +55,15 @@ export function Presentation() {
           <h1 id="slide-title" ref={titleRef} tabIndex={-1} className="deck__title">
             {slide.title}
           </h1>
+          {slide.bullets.length > 0 && (
           <ul className="deck__bullets">
             {slide.bullets.map((b) => (
               <li key={b}>{b}</li>
             ))}
           </ul>
+          )}
           {slide.visual && <SlideVisual kind={slide.visual} />}
-          <div className="deck__script-wrap">
-            <button type="button" className="deck__script-toggle" aria-expanded={showScript} aria-controls={scriptId} onClick={() => setShowScript((v) => !v)}>
-              {showScript ? "Hide script" : "Show script"}
-              <kbd>S</kbd>
-            </button>
-            <div id={scriptId} className="deck__script" hidden={!showScript}>
-              <p>{slide.script}</p>
-            </div>
-          </div>
+          {slide.table && <SlideTableView table={slide.table} />}
         </div>
 
         <footer className="deck__controls">
@@ -97,9 +88,6 @@ export function Presentation() {
           <button type="button" className="deck__nav deck__nav--next" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">
             →
           </button>
-          <a className="deck__full" href="#script">
-            Full script
-          </a>
         </footer>
       </section>
 

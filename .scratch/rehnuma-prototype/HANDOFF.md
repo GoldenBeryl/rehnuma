@@ -61,7 +61,8 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Notifications: bell top-right on the mood stage (lime count), overlay screen with New / Earlier, Mark all as read; derived from the feed + next class.
 - Teacher side (prototype): Profile → Teacher side → "Answer this question" as Ms. Mahnoor on the student's own CS-12 question; Seen/Writing/Answered flow through to the student's tracker and the bell. New slide 11.
 - Post (Ask) and Post answer are never disabled: pressing early shows what's missing beside the field and focuses it; footer says "Next: …".
-- 257 tests. Presentation is 17 slides; script regenerated.
+- 257 tests.
+- Presentation rewritten to the rubric's order (25 slides): navigation paths, typography, colour, layout, five screen principles, motion, one slide per screen, dialogs / message boxes, progress indicators, content, Shneiderman, Norman, Mandel, Nielsen, evaluation findings (severity 0–4), accessibility. Speaker script, `#script` view and `docs/presentation-script.md` removed.
 
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.

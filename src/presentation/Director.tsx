@@ -12,6 +12,8 @@ export interface Scene {
   map?: Partial<MapSelection>;
   /** Open the teacher side's answer screen for this question, as this teacher. */
   answer?: { questionId: string; teacherId: string };
+  /** Open Notifications over the tab. */
+  notifications?: boolean;
   /** Open the Ask sheet. */
   ask?: boolean;
   /** Simulate being offline. */
@@ -34,6 +36,7 @@ export function Director({ scene }: { scene: Scene }) {
     dispatch({ type: "selectTab", tab: scene.tab ?? "home" });
     if (scene.question) dispatch({ type: "openQuestion", questionId: scene.question });
     if (scene.map) dispatch({ type: "openMap", select: scene.map });
+    if (scene.notifications) dispatch({ type: "openNotifications" });
     if (scene.answer) dispatch({ type: "openAnswer", ...scene.answer });
     if (scene.ask) dispatch({ type: "openAsk" });
     setSimulatedOffline(Boolean(scene.offline));

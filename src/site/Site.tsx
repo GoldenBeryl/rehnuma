@@ -2,19 +2,18 @@ import { useEffect, useState } from "react";
 import { App } from "../App";
 import { mascotImages } from "../components/Mascot";
 import { Presentation } from "../presentation/Presentation";
-import { ScriptView } from "../presentation/ScriptView";
 import "./site.css";
 
-type View = "app" | "presentation" | "script";
+type View = "app" | "presentation";
 
 const viewFromHash = (): View => {
   const h = window.location.hash.replace("#", "");
-  return h === "presentation" || h === "script" ? h : "app";
+  return h === "presentation" ? h : "app";
 };
 
 /**
  * The website around the prototype: a header with App and Presentation, and
- * the printable script. The view lives in the URL hash so each can be linked.
+ * the presentation. The view lives in the URL hash so each can be linked.
  */
 export function Site() {
   const [view, setView] = useState<View>(viewFromHash);
@@ -37,12 +36,12 @@ export function Site() {
           <a href="#app" aria-current={view === "app" ? "page" : undefined}>
             App
           </a>
-          <a href="#presentation" aria-current={view === "presentation" || view === "script" ? "page" : undefined}>
+          <a href="#presentation" aria-current={view === "presentation" ? "page" : undefined}>
             Presentation
           </a>
         </nav>
       </header>
-      <div className="site-body">{view === "app" ? <App /> : view === "presentation" ? <Presentation /> : <ScriptView />}</div>
+      <div className="site-body">{view === "app" ? <App /> : <Presentation />}</div>
     </div>
   );
 }
