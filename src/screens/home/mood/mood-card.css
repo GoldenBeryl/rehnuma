@@ -130,14 +130,66 @@
   box-shadow: 0 0 0 2px var(--lime-deep);
   transform: scale(1.06);
 }
-/* Unpicked mascots hold their pose; the picked one acts it out. */
-.mood-pick:not([aria-checked="true"]) .mascot__pose,
-.mood-pick:not([aria-checked="true"]) .mascot-sparkles i,
-.mood-pick:not([aria-checked="true"]) .mascot-wonder {
-  animation-play-state: paused;
+/*
+ * All four are alive: each bobs and acts out its mood (the unpicked ones at an
+ * easier pace), takes turns giving a little hello hop, perks up on hover, and
+ * the picked one pops up onto its halo. All of it rests under reduced motion.
+ */
+.mood-pick__face .mascot {
+  transition: transform var(--dur-med) var(--ease-spring);
 }
-.mood-card[data-mood]:not([data-mood="none"]) .mood-pick:not([aria-checked="true"]) .mascot__img {
-  opacity: 0.7;
+.mood-pick:hover .mood-pick__face .mascot,
+.mood-pick:focus-visible .mood-pick__face .mascot {
+  transform: translateY(-3px) scale(1.06);
+}
+.mood-pick[aria-checked="true"] .mood-pick__face .mascot {
+  transform: translateY(-2px) scale(1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mood-pick:not([aria-checked="true"]) .mascot__pose {
+    animation-duration: 6.5s;
+  }
+  .mood-pick__face {
+    animation: mood-hello 10s var(--ease-out) infinite;
+  }
+  .mood-pick:nth-child(2) .mood-pick__face {
+    animation-delay: 2.5s;
+  }
+  .mood-pick:nth-child(3) .mood-pick__face {
+    animation-delay: 5s;
+  }
+  .mood-pick:nth-child(4) .mood-pick__face {
+    animation-delay: 7.5s;
+  }
+  .mood-pick[aria-checked="true"] .mood-pick__face {
+    animation: mood-picked 520ms var(--ease-bounce);
+  }
+}
+/* Once every ten seconds, a small hop and a wobble, then a long rest. */
+@keyframes mood-hello {
+  0%, 10%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+  3% {
+    transform: translateY(-7px) rotate(-5deg);
+  }
+  6% {
+    transform: translateY(0) rotate(4deg);
+  }
+  8% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+}
+@keyframes mood-picked {
+  0% {
+    transform: scale(0.85);
+  }
+  45% {
+    transform: translateY(-8px) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
 }
 .mood-pick__label {
   font-size: var(--text-xs);

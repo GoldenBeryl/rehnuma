@@ -98,7 +98,7 @@ export function MoodCard() {
                   name={mascotForMood(m.id)}
                   size={38}
                   label=""
-                  bob={false}
+                  bob={!dozing}
                   squashOnTap
                   expression={dozing ? "sleepy" : moodExpression[m.id]}
                 />
