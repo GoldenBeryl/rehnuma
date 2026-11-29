@@ -20,6 +20,8 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 `npm run dev` / `npm test` / `npm run build`.
 
+- `src/site/Site.tsx`: the website around the prototype: header with **App** and **Presentation** (hash routes `#app`, `#presentation`, `#script`). `src/main.tsx` renders `Site`.
+- `src/presentation/`: the walkthrough. `slides.ts` is the content (bullets, speaker script, a `scene` per slide); `Director` (rendered by `App` when given `scene`) moves the live app to it; `Visuals.tsx` (swatches, type, heuristics table…); `ScriptView` is the printable script. `docs/presentation-script.md` is generated from `slides.ts`.
 - `src/theme/tokens.css`: every colour (including ink/white alpha steps and the phone-frame colours), font, space, radius, shadow, easing and the background pattern (`--pattern` / `--pattern-size`, small + and × marks; `.bg-pattern` in `global.css` overlays it). Use the variables; text on violet is `--ink`, lime only for active/selected. `src/theme/global.css` ends with the reduced-motion safety net: a deliberate reduce fade needs `!important` to survive it.
 - `src/clock/clock.tsx`: read time only via `useNow()` / `useClock()`, never `new Date()`.
 - `src/data/`: demo data, one file per concern, re-exported from `src/data/index.ts`.

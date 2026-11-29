@@ -51,6 +51,10 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Profile (`src/screens/profile/`): circles, Text size (root font scale), Reduce motion (app-level safety net, `data-motion` on <html>), notification prefs (prototype only), help + Dr. Sana's hours, Delete all my questions. Settings in `src/settings/`.
 - Accessibility: `src/test/a11y.test.tsx` (axe-core on every screen and overlay, contrast disabled there) and `src/test/contrast.test.ts` (WCAG ratios from tokens). Intro traps focus; Text size takes arrow keys. 241 tests.
 
+## Presentation (done, merged 2026-11-29)
+- Site header with App / Presentation. Presentation: 16 slides beside the live app; each slide's `scene` drives the phone (tab, question, map, Ask, offline). ← / → / dots to move, S for the script, "Full script" (#script) prints.
+- Script also in `docs/presentation-script.md` (about 12 minutes read aloud), generated from `src/presentation/slides.ts` with esbuild + node.
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.
