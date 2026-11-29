@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { MoodCard } from "./mood/MoodCard";
 import { UpNext } from "./UpNext";
 import { ForYouSection } from "./ForYouSection";
+import { CampusPeekSection } from "./campus-peek/CampusPeekSection";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -20,4 +21,5 @@ export const homeSections: HomeSection[] = [
   { id: "mood", Component: MoodCard },
   { id: "up-next", Component: UpNext },
   { id: "for-you", Component: ForYouSection },
+  { id: "campus-peek", Component: CampusPeekSection },
 ];
