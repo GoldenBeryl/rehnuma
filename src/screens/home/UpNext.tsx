@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useNow } from "../../clock/clock";
 import { timetable } from "../../data";
+import { selectionForRoom } from "../../campus/mapLink";
 import { useNav } from "../../nav/NavProvider";
 import { formatClassTime, upNext, type UpcomingClass } from "../../schedule/schedule";
 import "./up-next.css";
@@ -68,7 +69,7 @@ function ClassRow({ item }: { item: UpcomingClass }) {
         type="button"
         className="room-chip"
         aria-label={`Room ${entry.room}, ${entry.block}-Block`}
-        onClick={() => dispatch({ type: "openMap", select: { roomId: entry.room } })}
+        onClick={() => dispatch({ type: "openMap", select: selectionForRoom(entry.room) })}
       >
         <span className="room-chip__room">{entry.room}</span>
         <span className="room-chip__block">{entry.block}-Block</span>
