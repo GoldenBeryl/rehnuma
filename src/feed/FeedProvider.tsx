@@ -27,6 +27,10 @@ export interface Feed {
   reactionsFor(questionId: string): ReactionTally[];
   /** Add or take back the student's reaction. */
   toggleReaction(questionId: string, reaction: ReactionId): void;
+  /** Teacher side: a teacher opened the question (and, with `writing`, has an answer in progress). */
+  markSeen(questionId: string, teacherId: string, writing: boolean): void;
+  /** Teacher side: post a verified answer. It replaces any activity, and the asker is notified. */
+  answer(questionId: string, teacherId: string, text: string): void;
   /** Whether the student has thanked the teacher for this answer. */
   thanked(questionId: string): boolean;
   sendThanks(questionId: string): void;
@@ -100,6 +104,29 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       setQuestions((qs) => qs.map((q) => (q.id === id && q.mine ? { ...q, title: title.trim(), body: body.trim() } : q))),
     [],
   );
+  const markSeen = useCallback(
+    (questionId: string, teacherId: string, writing: boolean) =>
+      setQuestions((qs) =>
+        qs.map((q) => {
+          if (q.id !== questionId || q.answer) return q;
+          const seenAt = q.activity?.seenBy === teacherId ? q.activity.seenAt : toLocalIso(clock());
+          return { ...q, activity: { seenBy: teacherId, seenAt, ...(writing ? { writing: true } : {}) } };
+        }),
+      ),
+    [clock],
+  );
+  const answer = useCallback(
+    (questionId: string, teacherId: string, text: string) =>
+      setQuestions((qs) =>
+        qs.map((q) => {
+          if (q.id !== questionId) return q;
+          // The answer ends the writing; who saw it, and when, stays.
+          const activity = q.activity ? { seenBy: q.activity.seenBy, seenAt: q.activity.seenAt } : undefined;
+          return { ...q, activity, answer: { teacherId, text: text.trim(), answeredAt: toLocalIso(clock()) } };
+        }),
+      ),
+    [clock],
+  );
   const [nudges, setNudges] = useState<ReadonlySet<string>>(() => new Set());
   const nudge = useCallback((questionId: string) => setNudges((n) => new Set(n).add(questionId)), []);
   // Read through a ref so the count is right even before the state update lands.
@@ -139,10 +166,12 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
           return { ...r, count: (seedReactions[questionId]?.[r.id] ?? 0) + (isMine ? 1 : 0), mine: isMine };
         }),
       toggleReaction,
+      markSeen,
+      answer,
       thanked: (questionId) => thanks.has(questionId),
       sendThanks,
     }),
-    [questions, post, remove, edit, nudges, nudge, sendPending, readAnswers, markAnswerRead, mine, thanks, toggleReaction, sendThanks],
+    [questions, post, remove, edit, nudges, nudge, sendPending, readAnswers, markAnswerRead, mine, thanks, toggleReaction, sendThanks, markSeen, answer],
   );
   return <FeedContext.Provider value={value}>{children}</FeedContext.Provider>;
 }

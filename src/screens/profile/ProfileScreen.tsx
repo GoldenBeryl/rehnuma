@@ -7,6 +7,7 @@ import { useFeed } from "../../feed/FeedProvider";
 import { useIntro } from "../../intro/IntroProvider";
 import { useSettings, type Settings } from "../../settings/SettingsProvider";
 import { useToast } from "../../toast/ToastProvider";
+import { useNav } from "../../nav/NavProvider";
 import { OfficeHours } from "../question/TeacherBits";
 import "../question/teacher-bits.css";
 import "./profile.css";
@@ -35,6 +36,7 @@ export function ProfileScreen() {
       <Appearance />
       <Notifications />
       <Help />
+      <TeacherSide />
       <YourQuestions />
     </div>
   );
@@ -160,6 +162,35 @@ function Help() {
     </Group>
   );
 }
+
+/**
+ * Prototype only: step into a teacher's shoes and answer a waiting question.
+ * Prefers the student's own question a teacher has already seen, so the demo
+ * shows their tracker move from Seen to Writing to Answered.
+ */
+function TeacherSide() {
+  const { questions } = useFeed();
+  const { dispatch } = useNav();
+  const waiting = questions.filter((q) => !q.answer && !q.pending);
+  const pick = waiting.find((q) => q.mine && q.activity) ?? waiting.find((q) => q.activity) ?? waiting[0];
+  if (!pick) return null;
+  const teacher = teacherById(pick.activity?.seenBy ?? levelTeacher(pick.level));
+  return (
+    <Group title="Teacher side">
+      <p className="profile-row__hint">
+        Prototype: see how a verified teacher answers. {pick.mine ? "Your question is" : "A question is"} waiting for {teacher.shortName}.
+      </p>
+      <button type="button" className="profile-link" onClick={() => dispatch({ type: "openAnswer", questionId: pick.id, teacherId: teacher.id })}>
+        Answer as {teacher.shortName} ({teacher.role})
+        <Chevron />
+      </button>
+    </Group>
+  );
+}
+
+/** Someone who answers at a level, for questions nobody has opened yet. */
+const levelTeacher = (level: string): string =>
+  ({ advisory: "sana-iqbal", panel: "kamran-saeed", class: "usman-raza", room: "mahnoor-ali" })[level] ?? "sana-iqbal";
 
 function YourQuestions() {
   const { questions, remove } = useFeed();

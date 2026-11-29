@@ -14,30 +14,40 @@ async function expectPostedMessage(text: string) {
 }
 
 describe("Ask sheet", () => {
-  it("keeps Post disabled until a level is chosen and a question is written", async () => {
+  it("Post is never a dead button: pressed too early, it says what's missing and moves focus there", async () => {
     const { user, sheet } = await openAsk();
     const post = within(sheet).getByRole("button", { name: "Post" });
-    expect(post).toBeDisabled();
+    expect(post).toBeEnabled();
+    expect(within(sheet).getByText("Next: pick who should answer")).toBeInTheDocument();
+
+    await user.click(post);
+    const alerts = within(sheet).getAllByRole("alert");
+    expect(alerts.map((a) => a.textContent)).toEqual([expect.stringMatching(/pick who should answer/i), expect.stringMatching(/write your question first/i)]);
+    expect(within(sheet).getByRole("radio", { name: /advisory/i })).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: /ask a question/i })).toBeInTheDocument();
 
     await user.click(within(sheet).getByRole("radio", { name: /class/i }));
-    expect(post).toBeDisabled();
+    expect(within(sheet).getByText("Next: write your question")).toBeInTheDocument();
+    await user.click(post);
+    const box = within(sheet).getByRole("textbox", { name: /your question/i });
+    expect(within(sheet).getByRole("alert")).toHaveTextContent(/write your question first/i);
+    expect(box).toHaveFocus();
+    expect(box).toHaveAttribute("aria-invalid", "true");
 
-    await user.type(within(sheet).getByRole("textbox", { name: /your question/i }), "   ");
-    expect(post).toBeDisabled();
-
-    await user.type(within(sheet).getByRole("textbox", { name: /your question/i }), "Is the OS quiz moved?");
-    expect(post).toBeEnabled();
-
-    await user.clear(within(sheet).getByRole("textbox", { name: /your question/i }));
-    expect(post).toBeDisabled();
+    await user.type(box, "Is the OS quiz moved?");
+    expect(within(sheet).queryByRole("alert")).not.toBeInTheDocument();
+    expect(within(sheet).queryByText(/^Next:/)).not.toBeInTheDocument();
   });
 
-  it("text without a level still keeps Post disabled", async () => {
+  it("whitespace alone doesn't count as a question", async () => {
     const { user, sheet } = await openAsk();
+    await user.click(within(sheet).getByRole("radio", { name: /class/i }));
+    await user.type(within(sheet).getByRole("textbox", { name: /your question/i }), "   ");
 
-    await user.type(within(sheet).getByRole("textbox", { name: /your question/i }), "Where is CS-12?");
+    await user.click(within(sheet).getByRole("button", { name: "Post" }));
 
-    expect(within(sheet).getByRole("button", { name: "Post" })).toBeDisabled();
+    expect(within(sheet).getByRole("alert")).toHaveTextContent(/write your question first/i);
+    expect(screen.getByRole("dialog", { name: /ask a question/i })).toBeInTheDocument();
   });
 
   it("posting closes the sheet, says where it went, and puts the question first in the feed as Unanswered", async () => {

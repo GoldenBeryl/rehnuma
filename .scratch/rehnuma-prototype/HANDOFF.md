@@ -55,6 +55,14 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Site header with App / Presentation. Presentation: 16 slides beside the live app; each slide's `scene` drives the phone (tab, question, map, Ask, offline). ← / → / dots to move, S for the script, "Full script" (#script) prints.
 - Script also in `docs/presentation-script.md` (about 12 minutes read aloud), generated from `src/presentation/slides.ts` with esbuild + node.
 
+## Round 7 (rubric gaps, 2026-11-29)
+- Up next is a grid of tiles (day, time, course, room) right under the mood picker (urgency first; was below the quote and support note).
+- Your own question: Sent → Seen → Writing → Answered tracker (`QuestionProgress`).
+- Notifications: bell top-right on the mood stage (lime count), overlay screen with New / Earlier, Mark all as read; derived from the feed + next class.
+- Teacher side (prototype): Profile → Teacher side → "Answer this question" as Ms. Mahnoor on the student's own CS-12 question; Seen/Writing/Answered flow through to the student's tracker and the bell. New slide 11.
+- Post (Ask) and Post answer are never disabled: pressing early shows what's missing beside the field and focuses it; footer says "Next: …".
+- 257 tests. Presentation is 17 slides; script regenerated.
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.

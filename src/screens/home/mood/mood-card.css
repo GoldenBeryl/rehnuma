@@ -242,6 +242,12 @@
 .mood-card__foot {
   padding: var(--space-4) var(--group-pad) 0;
 }
+.mood-card__below {
+  padding: var(--space-4) var(--group-pad) 0;
+}
+.mood-card__below + .mood-card__foot {
+  padding-top: var(--space-5);
+}
 .mood-card__invite {
   color: var(--ink-muted);
   font-size: var(--text-sm);
@@ -390,8 +396,9 @@
 /* Overwhelmed: the breathing pacer */
 .breath {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 10px;
+  /* Clear of the notifications bell in the top-right corner. */
+  right: 64px;
   display: grid;
   place-items: center;
   width: 104px;
@@ -531,4 +538,15 @@
 .mood-pick__says .speech-bubble {
   display: block;
   padding: 5px 10px 6px;
+}
+
+/* The notifications bell sits in the stage's top-right corner, above the mood scene. */
+.mood-card__stage .bell {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+}
+.mood-card__head-text {
+  display: contents;
 }

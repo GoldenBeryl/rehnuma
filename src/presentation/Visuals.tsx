@@ -10,11 +10,11 @@ const SWATCHES = [
 ];
 
 const HEURISTICS = [
-  ["Visibility of status", "Seen / writing, Posting…, loading placeholders, new-answer dot"],
+  ["Visibility of status", "Sent → Seen → Writing → Answered tracker, bell with new count, Posting…"],
   ["Match the real world", "Roman Urdu search, Jumu'ah, real FAST rooms and blocks"],
   ["User control", "Undo, edit and take back, Back everywhere, Escape closes"],
   ["Consistency", "Lime only for selected; one token file for every colour"],
-  ["Error prevention", "Already asked?, privacy warning, confirm before discarding"],
+  ["Error prevention", "Already asked?, privacy warning, Post says what's missing, confirm before discarding"],
   ["Recognition, not recall", "Mascots for levels, visible level descriptions, recent searches"],
   ["Flexibility and efficiency", "Recent searches, room chips open the map, keyboard arrows"],
   ["Minimalist design", "Three groups on Home, details tucked behind a link"],

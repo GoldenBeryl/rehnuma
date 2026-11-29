@@ -14,6 +14,7 @@ import { ConnectivityProvider } from "./connectivity/ConnectivityProvider";
 import { SettingsProvider } from "./settings/SettingsProvider";
 import { Director, type Scene } from "./presentation/Director";
 import { OfflineBanner } from "./connectivity/OfflineBanner";
+import { NotificationsProvider } from "./notifications/NotificationsProvider";
 
 export interface AppProps {
   /** Where the app reads "now" from. Tests pass a fixed clock. */
@@ -35,6 +36,7 @@ export function App({ now = systemClock, nav = initialNavState, latencyMs = 500,
         <ClockProvider clock={now}>
           <NavProvider initial={nav}>
             <FeedProvider>
+             <NotificationsProvider>
               <SessionProvider latencyMs={latencyMs}>
                 <IntroProvider initial={intro}>
                   <PhoneFrame>
@@ -51,6 +53,7 @@ export function App({ now = systemClock, nav = initialNavState, latencyMs = 500,
                   </PhoneFrame>
                 </IntroProvider>
               </SessionProvider>
+             </NotificationsProvider>
             </FeedProvider>
           </NavProvider>
         </ClockProvider>

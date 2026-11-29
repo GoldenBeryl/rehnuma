@@ -1,0 +1,103 @@
+/* Your question: Sent → Seen → Writing → Answered */
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+.progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.progress__count {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress__steps {
+  --dot: 22px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* The track runs from the first dot's centre to the last; the filled part follows the steps done. */
+.progress__steps::before,
+.progress__steps::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--dot) / 2 - 1.5px);
+  left: 12.5%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+}
+.progress__steps::before {
+  right: 12.5%;
+  background: var(--ink-a12);
+}
+.progress__steps::after {
+  width: calc(75% * var(--done, 0));
+  background: var(--ink);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.progress__step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+.progress__dot {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  margin-bottom: var(--space-1);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--ink-a20);
+  color: var(--surface);
+}
+.progress__step[data-done] .progress__dot {
+  background: var(--ink);
+  box-shadow: none;
+}
+/* The step happening now: a lime ring (lime = current), gently pulsing. */
+.progress__step[data-active] .progress__dot {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px var(--lime);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress__step[data-active] .progress__dot {
+    animation: progress-pulse 2.2s var(--ease-gentle) infinite;
+  }
+}
+@keyframes progress-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px var(--lime); }
+  50% { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 7px var(--lime); }
+}
+
+.progress__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.progress__step[data-done] .progress__label,
+.progress__step[data-active] .progress__label {
+  color: var(--ink);
+}
+.progress__detail {
+  max-width: 100%;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}

@@ -6,7 +6,13 @@ export type TabId = "home" | "ask" | "discover" | "journey" | "profile";
 export type ScreenTabId = Exclude<TabId, "ask">;
 
 /** A screen pushed on top of the current tab, closed with Back. */
-export type Overlay = { screen: "question"; questionId: string } | { screen: "map" };
+export type Overlay =
+  | { screen: "question"; questionId: string }
+  | { screen: "map" }
+  /** Teacher side (prototype): a verified teacher answering one question. */
+  | { screen: "answer"; questionId: string; teacherId: string }
+  /** Everything that happened to the student's questions, plus reminders. */
+  | { screen: "notifications" };
 
 /** What the Campus Map should show selected. All optional: an empty map is north-up, nothing chosen. */
 export interface MapSelection {
@@ -43,6 +49,9 @@ export type NavAction =
   | { type: "openMap"; select?: Partial<MapSelection> }
   | { type: "selectOnMap"; select: Partial<MapSelection> }
   | { type: "openQuestion"; questionId: string }
+  /** Teacher side (prototype): open the answer screen for a question, as that teacher. */
+  | { type: "openAnswer"; questionId: string; teacherId: string }
+  | { type: "openNotifications" }
   | { type: "back" };
 
 const emptyMap: MapSelection = { blockId: null, floor: null, roomId: null };
@@ -91,6 +100,14 @@ export function navReducer(state: NavState, action: NavAction): NavState {
       return { ...state, map: { ...state.map, ...action.select } };
     case "openQuestion":
       return { ...state, askOpen: false, stack: [...state.stack, { screen: "question", questionId: action.questionId }] };
+    case "openAnswer":
+      return {
+        ...state,
+        askOpen: false,
+        stack: [...state.stack, { screen: "answer", questionId: action.questionId, teacherId: action.teacherId }],
+      };
+    case "openNotifications":
+      return { ...state, askOpen: false, stack: [...state.stack.filter((o) => o.screen !== "notifications"), { screen: "notifications" }] };
     case "back":
       return { ...state, stack: state.stack.slice(0, -1) };
   }

@@ -7,7 +7,7 @@ const ordered = [...homeSections].sort((a, b) => homeSectionOrder.indexOf(a.id) 
 
 /** Home is three soft tinted groups. A section not listed here joins the last group. */
 const groups: readonly { id: "today" | "people" | "campus"; sections: readonly HomeSection["id"][] }[] = [
-  { id: "today", sections: ["mood", "answer", "up-next"] },
+  { id: "today", sections: ["mood", "answer"] },
   { id: "people", sections: ["circles", "for-you"] },
   { id: "campus", sections: ["campus-peek"] },
 ];

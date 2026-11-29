@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useClock, useNow } from "../../../clock/clock";
 import { levelById, moodSuggestions, moods, student, type MascotName, type MoodId } from "../../../data";
 import { SpeechBubble } from "../../../components/SpeechBubble";
@@ -7,6 +7,7 @@ import { MoodScene } from "./MoodScene";
 import { Mascot, type MascotExpression } from "../../../components/Mascot";
 import { dayKey, loadMood, moodOfDay, overwhelmedStreak, saveMood, timeOfDay } from "./moodOfDay";
 import { SafetyNet } from "./SafetyNet";
+import { Bell } from "../../notifications/Bell";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
 
@@ -14,8 +15,10 @@ import "./mood-card.css";
  * Home's mood card: a compact violet stage (greeting, "How's today feeling?",
  * four moods, a quiet scene for the chosen mood and a mascot at play) over a quote and a
  * suggestion for the day. The pick is remembered until local midnight.
+ * `belowStage` sits straight under the picker, before the quote: Home puts Up next there,
+ * so the day's most time-sensitive thing is never below the fold.
  */
-export function MoodCard() {
+export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
   const clock = useClock();
   const now = useNow();
   const reduced = usePrefersReducedMotion();
@@ -70,12 +73,15 @@ export function MoodCard() {
 
 
         <div className="mood-card__head">
-          <h1 className="mood-card__hello">
-            {greeting(now)}, {student.firstName}
-          </h1>
-          <p className="mood-card__ask" id="mood-ask">
-            How's today feeling?
-          </p>
+          <div className="mood-card__head-text">
+            <h1 className="mood-card__hello">
+              {greeting(now)}, {student.firstName}
+            </h1>
+            <p className="mood-card__ask" id="mood-ask">
+              How's today feeling?
+            </p>
+          </div>
+          <Bell />
         </div>
 
         <div className="mood-card__moods" role="radiogroup" aria-labelledby="mood-ask">
@@ -113,6 +119,8 @@ export function MoodCard() {
           )}
         </div>
       </div>
+
+      {belowStage && <div className="mood-card__below">{belowStage}</div>}
 
       <div className="mood-card__foot">
         {today ? (

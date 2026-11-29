@@ -1,0 +1,123 @@
+/* Teacher side: Answer this question */
+
+.answer-screen {
+  gap: var(--space-4);
+}
+
+.answer-screen__as {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--group-campus);
+}
+.answer-screen__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.answer-screen__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 650;
+}
+.answer-screen__role {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.answer-screen__question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.answer-screen__topic {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.answer-screen__title {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+.answer-screen__body {
+  color: var(--ink);
+}
+.answer-screen__meta {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.answer-screen__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.answer-screen__form .ask__legend {
+  margin-bottom: 0;
+}
+
+/* Starters: a scrollable row of quiet chips. */
+.answer-screen__starters {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.answer-screen__starters::-webkit-scrollbar {
+  display: none;
+}
+.answer-screen__starter {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.answer-screen__starter:hover {
+  background: var(--violet-wash);
+}
+
+.answer-screen__text {
+  min-height: 160px;
+}
+
+.answer-screen__hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.answer-screen__signoff {
+  font-style: italic;
+  color: var(--ink);
+}
+
+.answer-screen__footer {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: var(--space-2);
+  background: var(--bg);
+}
+
+.answer-screen__done {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--violet-wash);
+  font-weight: 600;
+}

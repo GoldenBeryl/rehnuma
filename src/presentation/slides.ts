@@ -66,14 +66,15 @@ export const slides: readonly Slide[] = [
     section: "Home",
     title: "Three groups, not twelve floating cards",
     bullets: [
-      "Today: mood check-in, a new answer, Up next",
+      "Today: mood check-in, then Up next as tiles (day, time, course, room), then any new answer",
       "Your people: circles and answers for your section",
       "Campus: a mini-map and Find a room",
       "Earlier, every section floated as its own card; feedback called it disjointed",
       "Grouping by shared background (Gestalt common region) reads as one page",
+      "Ordering: the most time-sensitive thing, your next class, sits right under the greeting; a bell holds the rest",
     ],
     script:
-      "Home went through the most change. Our first version had every section as its own floating white card with a shadow, and in feedback it felt disjointed, like twelve separate things. We prototyped three alternatives side by side in the real app and chose tinted groups. Home is now three soft blocks: Today, with your mood check-in, any new answer and your next classes; Your people, with your circles and answers from your section; and Campus, with a mini-map and room search. This uses the Gestalt principle of common region: things that share a background read as belonging together, so the page reads as three ideas instead of twelve boxes.",
+      "Home went through the most change. Our first version had every section as its own floating white card with a shadow, and in feedback it felt disjointed, like twelve separate things. We prototyped three alternatives side by side in the real app and chose tinted groups. Home is now three soft blocks: Today, with your mood check-in and, right under it, your next classes as three tiles showing day, time, course and room, then any new answer; Your people, with your circles and answers from your section; and Campus, with a mini-map and room search. This uses the Gestalt principle of common region: things that share a background read as belonging together, so the page reads as three ideas instead of twelve boxes. We also reordered by urgency: in an earlier version Up next sat below the quote and a support note, so the one thing you need at 8 am was below the fold. Now it's the first thing after the greeting, each tile opens its room on the map, and a bell in the corner holds everything else that happened.",
     scene: { tab: "home" },
   },
   {
@@ -147,10 +148,11 @@ export const slides: readonly Slide[] = [
       "Not sure? 'Help me choose': Sage asks two questions and picks for you",
       "'Already asked?' shows matching questions as you type; your draft is kept",
       "Ask anonymously, with a warning if the post could still identify you",
+      "Post never greys out: pressed early, it says what's missing and moves you there",
       "Posting… then 'Posted to Class' with Undo; closing a draft asks first",
     ],
     script:
-      "The Ask sheet is where we put the most care into preventing errors. You pick who should answer by mascot, and the chosen level's description shows right under it, so you never have to remember what Panel means. If you're not sure, Help me choose has Sage ask two quick questions and pick the level for you. As you type, Already asked shows matching questions, which often answers you instantly and cuts duplicates; if you open one, your draft is waiting when you come back. You can post anonymously, and if your question mentions a roll number, phone number, email or your own name, we warn you before it goes out. After posting there's an Undo, and closing a half-written question asks before throwing it away.",
+      "The Ask sheet is where we put the most care into preventing errors. You pick who should answer by mascot, and the chosen level's description shows right under it, so you never have to remember what Panel means. If you're not sure, Help me choose has Sage ask two quick questions and pick the level for you. As you type, Already asked shows matching questions, which often answers you instantly and cuts duplicates; if you open one, your draft is waiting when you come back. You can post anonymously, and if your question mentions a roll number, phone number, email or your own name, we warn you before it goes out. The Post button is never a dead grey button: if you press it before picking a level or writing a question, it tells you which one is missing, right beside it, and moves you there. After posting there's an Undo, and closing a half-written question asks before throwing it away.",
     scene: { tab: "home", ask: true },
   },
   {
@@ -161,12 +163,28 @@ export const slides: readonly Slide[] = [
       "Every answer shows the teacher: avatar, office hours, room on the map",
       "Reactions: 🙏 helped · 💡 learned · 😅 same here · ❤️ thanks",
       "'Send thanks', and '11 students in 4B wondered the same'",
-      "While waiting: 'Seen by Mr. Usman', 'Mr. Usman is writing an answer'",
+      "Your own question shows a step tracker: Sent → Seen → Writing → Answered",
+      "The bell on Home lists answers, replies and your next class; New first",
       "Your own question can be nudged once after a day",
     ],
     script:
-      "Answers are deliberately about people. Every verified answer shows the teacher with a friendly avatar, their office hours, and their room as a button that opens the campus map. Students can react with a small fixed set: helped, learned something, same here, and thanks. They can send a thank-you, and a line like '11 students in 4B wondered the same' reminds them they're not alone. Waiting is the most anxious moment in any Q&A app, so we show who has seen your question and when a teacher is writing an answer. And if your own question has waited more than a day, you can send one gentle nudge.",
-    scene: { tab: "discover", question: "q-db-project-groups" },
+      "Answers are deliberately about people. Every verified answer shows the teacher with a friendly avatar, their office hours, and their room as a button that opens the campus map. Students can react with a small fixed set: helped, learned something, same here, and thanks. They can send a thank-you, and a line like '11 students in 4B wondered the same' reminds them they're not alone. Waiting is the most anxious moment in any Q&A app, so your own question has a step tracker: Sent, Seen, Writing, Answered, with the current step marked and who saw it. The bell on Home collects these moments, answers, replies and a reminder of your next class, with what's new on top. And if your own question has waited more than a day, you can send one gentle nudge.",
+    scene: { tab: "discover", question: "q-lab-seat-swap" },
+  },
+  {
+    id: "teacher",
+    section: "Teacher side",
+    title: "The other half: teachers answering",
+    bullets: [
+      "Profile → Teacher side opens 'Answer this question' as Ms. Mahnoor, Lab TA",
+      "Opening it marks the question Seen; typing marks it Writing",
+      "Starter chips for common openings; preview of sign-off and office hours",
+      "Too short? It says why, beside the field; leaving a draft asks first",
+      "Post → Posting… → the student's tracker completes and the bell lights up",
+    ],
+    script:
+      "Rehnuma has two kinds of users, and the teacher side matters as much as the student side. In the prototype you reach it from Profile: Teacher side opens the answer screen as Ms. Mahnoor, the CS-12 lab TA, on a question Abdullah asked anonymously. Opening it is what marks the question as Seen, and as soon as she types, the student sees Writing. Starter chips speed up common openings, and a preview shows exactly what students will see under the answer: her sign-off and office hours with the room on the map. If she presses Post with nothing or too little written, the screen says why next to the field instead of greying out the button, and leaving with a draft asks first. When she posts, the student's tracker moves to Answered and a new notification appears on the bell.",
+    scene: { tab: "profile", answer: { questionId: "q-lab-seat-swap", teacherId: "mahnoor-ali" } },
   },
   {
     id: "campus",
@@ -251,11 +269,11 @@ export const slides: readonly Slide[] = [
     bullets: [
       "Six feedback rounds, each changed on real screens, not mock-ups",
       "Alternatives compared side by side in the live app (layouts, colours, fonts)",
-      "Test-first: 241 automated tests through roles and names, like a user",
+      "Test-first: 257 automated tests through roles and names, like a user",
       "Thank you · Questions?",
     ],
     script:
-      "We built Rehnuma in six feedback rounds. Each round changed the real app rather than mock-ups, so feedback was always on something people could use. When we weren't sure, we built alternatives side by side in the live app and chose by looking: three layouts for Home, different fonts for the moods, and different colour assignments for Discover. The app is covered by 241 automated tests that find things by role and name, the same way a screen reader user would, which also keeps it accessible as it changes. Thank you; we're happy to take questions, and feel free to try the app on the right.",
+      "We built Rehnuma in six feedback rounds. Each round changed the real app rather than mock-ups, so feedback was always on something people could use. When we weren't sure, we built alternatives side by side in the live app and chose by looking: three layouts for Home, different fonts for the moods, and different colour assignments for Discover. The app is covered by 257 automated tests that find things by role and name, the same way a screen reader user would, which also keeps it accessible as it changes. Thank you; we're happy to take questions, and feel free to try the app on the right.",
     scene: { tab: "home" },
   },
 ];

@@ -1,0 +1,167 @@
+/* Notifications */
+
+.notifications {
+  gap: var(--space-5);
+}
+.notifications__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.notifications__title:focus {
+  outline: none;
+}
+
+.notifications__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.notifications__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.notifications__list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.notification {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.notification:hover {
+  background: var(--violet-wash);
+}
+.notification[data-unread] {
+  background: color-mix(in srgb, var(--group-today) 70%, var(--surface));
+}
+.notification[data-unread]:hover {
+  background: var(--violet-wash);
+}
+
+.notification__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.notification__title {
+  font-weight: 500;
+  line-height: 1.3;
+}
+.notification[data-unread] .notification__title {
+  font-weight: 650;
+}
+.notification__detail {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.notification__time {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.notification__dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--lime);
+}
+
+.notification__glyph {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--group-campus);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.notifications__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+.notifications__empty[data-compact] {
+  align-items: flex-start;
+  padding: 0;
+  text-align: left;
+}
+.notifications__empty-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.notifications__empty[data-compact] .notifications__empty-title {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.notifications__empty-body {
+  max-width: 30ch;
+  color: var(--ink-muted);
+}
+
+/* ---------- The bell on Home's mood stage ---------- */
+
+.bell {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+  color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.bell:hover {
+  background: rgb(255 255 255 / 0.8);
+}
+.bell:active {
+  transform: scale(0.94);
+}
+.bell__count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  box-shadow: 0 0 0 2px var(--violet);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}

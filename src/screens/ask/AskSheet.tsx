@@ -152,6 +152,12 @@ export function AskSheet({
   useEffect(() => () => clearTimeout(postTimer.current), []);
 
   const canPost = level !== null && text.trim().length > 0;
+  // Post is never disabled: pressing it too early says what's missing, beside the thing that's missing.
+  const [tried, setTried] = useState(false);
+  const levelMissing = tried && level === null;
+  const textMissing = tried && text.trim().length === 0;
+  const levelErrorId = useId();
+  const textErrorId = useId();
   const dirty = text.trim().length > 0 || body.trim().length > 0;
 
   // The Sheet re-binds its listeners when onClose changes, so keep one stable callback that reads the latest state.
@@ -177,7 +183,14 @@ export function AskSheet({
           className="ask"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!canPost || posting) return;
+            if (posting) return;
+            if (!canPost) {
+              setTried(true);
+              // Take them to the first thing missing.
+              if (level === null) document.querySelector<HTMLInputElement>(".ask__level-input")?.focus();
+              else textRef.current?.focus();
+              return;
+            }
             const found = anonymous ? identifyingDetails(`${text}\n${body}`) : [];
             if (found.length > 0) {
               setIdentifying(found);
@@ -186,7 +199,7 @@ export function AskSheet({
             submit();
           }}
         >
-          <fieldset className="ask__levels">
+          <fieldset className="ask__levels" aria-describedby={levelMissing ? levelErrorId : undefined}>
             <legend id={levelLabelId} className="ask__legend">
               Who should answer?
             </legend>
@@ -210,6 +223,11 @@ export function AskSheet({
                 </label>
               ))}
             </div>
+            {levelMissing && (
+              <p id={levelErrorId} className="ask__error" role="alert">
+                Pick who should answer: tap a mascot.
+              </p>
+            )}
             {helping ? (
               <WhoToAsk
                 onPick={(picked) => {
@@ -250,6 +268,8 @@ export function AskSheet({
               value={text}
               onChange={(e) => setText(e.target.value)}
               onFocus={markTouched}
+              aria-invalid={textMissing || undefined}
+              aria-describedby={textMissing ? textErrorId : undefined}
             />
             <span className="ask__emoji">
               <EmojiButton
@@ -258,6 +278,11 @@ export function AskSheet({
               />
             </span>
           </div>
+          {textMissing && (
+            <p id={textErrorId} className="ask__error" role="alert">
+              Write your question first.
+            </p>
+          )}
           <CharsLeft value={text} max={TITLE_MAX} warnAt={40} full="That's the limit. Details can hold the rest." />
 
           {initialDraft && (
@@ -345,8 +370,11 @@ export function AskSheet({
           <div className="ask__footer">
             <span className="ask__as" aria-live="polite">
               Posting as {anonymous ? ANONYMOUS_NAME : student.fullName}
+              {!canPost && !posting && (
+                <span className="ask__next">{level === null ? "Next: pick who should answer" : "Next: write your question"}</span>
+              )}
             </span>
-            <button type="submit" className="ask__post" disabled={!canPost || posting} aria-busy={posting || undefined}>
+            <button type="submit" className="ask__post" data-ready={canPost} disabled={posting} aria-busy={posting || undefined}>
               {posting ? (
                 <>
                   <span className="ask__spinner" aria-hidden="true" />

@@ -14,6 +14,7 @@ import { backToCard } from "../../motion/viewTransition";
 import { useConnectivity } from "../../connectivity/ConnectivityProvider";
 import { useHasScrolled, useScrolledPast } from "../../hooks/useScrolledPast";
 import { OfficeHours, TeacherAvatar } from "./TeacherBits";
+import { QuestionProgress } from "./QuestionProgress";
 import "./question.css";
 import "./teacher-bits.css";
 
@@ -83,6 +84,8 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
         <WonderedSame question={question} />
       </header>
 
+      {question.mine && <QuestionProgress question={question} />}
+
       {question.answer ? (
         <Answer
           questionId={question.id}
@@ -91,7 +94,7 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
           ago={formatAgo(question.answer.answeredAt, now)}
         />
       ) : (
-<Waiting question={question} />
+        <Waiting question={question} />
       )}
 
       <section className="replies" aria-labelledby="replies-title">

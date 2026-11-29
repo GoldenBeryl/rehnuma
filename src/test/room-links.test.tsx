@@ -7,7 +7,7 @@ describe("rooms on Home link to the Campus Map", () => {
     const { user } = renderApp({ now: new Date(2026, 2, 2, 8, 0) }); // Monday 08:00, first class in CS-12
 
     const upNext = screen.getByRole("region", { name: "Up next" });
-    await user.click(within(upNext).getByRole("button", { name: "Room CS-12, C-Block" }));
+    await user.click(within(upNext).getByRole("button", { name: /Room CS-12, C-Block$/ }));
 
     expect(screen.getByRole("heading", { name: "Campus Map" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^c-block/i })).toHaveAttribute("aria-pressed", "true");

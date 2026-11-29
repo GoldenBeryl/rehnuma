@@ -8,7 +8,10 @@ import { Mascot } from "../../components/Mascot";
 import { SpeechBubble } from "../../components/SpeechBubble";
 import "./up-next.css";
 
-/** Home's "Up next": the next two or three classes, rolling forward to the next teaching day. */
+/**
+ * Home's "Up next": the next two or three classes as a row of tiles (day, time, course, room),
+ * rolling forward to the next teaching day. A tile opens its room on the map.
+ */
 export function UpNext() {
   const now = useNow();
   const headingId = useId();
@@ -41,7 +44,7 @@ export function UpNext() {
         </div>
       )}
 
-      <ol className="up-next__list">
+      <ol className="up-next__grid" data-count={before.length + after.length + (jumuah ? 1 : 0)}>
         {before.map((c) => (
           <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
         ))}
@@ -57,61 +60,68 @@ export function UpNext() {
 function ClassRow({ item }: { item: UpcomingClass }) {
   const { dispatch } = useNav();
   const { entry } = item;
+  const [time, meridiem] = splitTime(item.startsAt);
+  const when = item.isNow ? "Now" : item.dayLabel;
   return (
-    <li className="up-next__row">
-      <div className="up-next__time">
-        <span className="up-next__start">{formatClassTime(item.startsAt)}</span>
-        <span className="up-next__day" data-now={item.isNow || undefined}>
-          {item.isNow ? (
-            <>
-              <span className="up-next__live-dot" aria-hidden="true" />
-              Now<span className="visually-hidden">, {item.dayLabel}</span>
-            </>
-          ) : (
-            item.dayLabel
-          )}
-        </span>
-      </div>
-      <div className="up-next__course">
-        <span className="up-next__name">{entry.course}</span>
-        <span className="up-next__meta">
-          Until {formatClassTime(item.endsAt)}
-        </span>
-      </div>
+    <li className="class-tile" data-now={item.isNow || undefined}>
       <button
         type="button"
-        className="room-chip"
-        aria-label={`Room ${entry.room}, ${entry.block}-Block`}
+        className="class-tile__button"
+        aria-label={`${entry.course}, ${when} ${formatClassTime(item.startsAt)} until ${formatClassTime(item.endsAt)}. Room ${entry.room}, ${entry.block}-Block`}
         onClick={() => dispatch({ type: "openMap", select: selectionForRoom(entry.room) })}
       >
-        <span className="room-chip__room">{entry.room}</span>
-        <span className="room-chip__block">{entry.block}-Block</span>
+        <span className="class-tile__day">
+          {item.isNow && <span className="up-next__live-dot" aria-hidden="true" />}
+          {when}
+          {item.isNow && <span className="visually-hidden">, {item.dayLabel}</span>}
+        </span>
+        <span className="class-tile__time">
+          {time}
+          <span className="class-tile__meridiem"> {meridiem}</span>
+        </span>
+        <span className="class-tile__course">{entry.course}</span>
+        <span className="class-tile__room">
+          <PinIcon />
+          {entry.room}
+          <span className="class-tile__block"> · {entry.block}-Block</span>
+        </span>
       </button>
     </li>
   );
 }
 
-/** Friday's prayer break, quieter than a class: no room chip, just where it is. */
+/** Friday's prayer break, quieter than a class: a dashed tile with no room to open. */
 function JumuahRow({ item }: { item: JumuahBreak }) {
+  const [time, meridiem] = splitTime(item.startsAt);
   return (
-    <li className="up-next__row up-next__row--break">
-      <div className="up-next__time">
-        <span className="up-next__start">{formatClassTime(item.startsAt)}</span>
-        <span className="up-next__day">{item.dayLabel}</span>
-      </div>
-      <div className="up-next__course">
-        <span className="up-next__name">Jumu'ah break</span>
-        <span className="up-next__meta">
+    <li className="class-tile class-tile--break">
+      <div className="class-tile__button">
+        <span className="class-tile__day">{item.dayLabel}</span>
+        <span className="class-tile__time">
+          {time}
+          <span className="class-tile__meridiem"> {meridiem}</span>
+        </span>
+        <span className="class-tile__course">Jumu'ah break</span>
+        <span className="class-tile__room">
           Until {formatClassTime(item.endsAt)} · {item.place}
         </span>
       </div>
-      <span className="up-next__break-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 20h16M6 20v-7a6 6 0 0 1 12 0v7M12 7V4M10.5 4.5h3" />
-          <path d="M10 20v-3a2 2 0 0 1 4 0v3" />
-        </svg>
-      </span>
     </li>
+  );
+}
+
+/** "8:30 AM" → ["8:30", "AM"], so the hour can be big and the AM small. */
+function splitTime(date: Date): [string, string] {
+  const [time, meridiem = ""] = formatClassTime(date).split(" ");
+  return [time, meridiem];
+}
+
+function PinIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="8" cy="6.5" r="1.6" fill="currentColor" />
+    </svg>
   );
 }
 

@@ -7,6 +7,8 @@ import { QuestionDetailScreen } from "../screens/question/QuestionDetailScreen";
 import { MapScreen } from "../screens/map/MapScreen";
 import { ProfileScreen } from "../screens/profile/ProfileScreen";
 import { JourneyScreen } from "../screens/journey/JourneyScreen";
+import { AnswerScreen } from "../screens/answer/AnswerScreen";
+import { NotificationsScreen } from "../screens/notifications/NotificationsScreen";
 
 /** One component per tab. */
 export const tabScreens: Record<ScreenTabId, ComponentType> = {
@@ -24,6 +26,8 @@ export const tabScreens: Record<ScreenTabId, ComponentType> = {
 export const overlayScreens: Record<Overlay["screen"], ComponentType> = {
   question: QuestionDetailScreen,
   map: MapScreen,
+  answer: AnswerScreen,
+  notifications: NotificationsScreen,
 };
 
 /** The visible screen: the top overlay if any, otherwise the current tab. */

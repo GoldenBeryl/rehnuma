@@ -33,6 +33,22 @@ describe("accessibility (axe)", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("notifications, your question's tracker and the teacher answer screen have no violations", async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole("button", { name: /^notifications/i }));
+    expect(await violations()).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await user.click(screen.getByRole("button", { name: /swap lab machines/i }));
+    expect(await violations()).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: /answer as mahnoor/i }));
+    await user.click(screen.getByRole("button", { name: "Post answer" }));
+    expect(await violations()).toEqual([]);
+  });
+
   it("the campus map has no violations", async () => {
     const { user } = renderApp();
     await user.click(screen.getByRole("button", { name: /open campus map/i }));

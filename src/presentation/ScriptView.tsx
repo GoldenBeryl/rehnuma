@@ -9,7 +9,7 @@ export function ScriptView() {
         <p className="deck__section">Rehnuma · Presentation script</p>
         <h1 className="deck__title">Speaker script</h1>
         <p className="script-view__meta">
-          {slides.length} slides · about 12 minutes ·{" "}
+          {slides.length} slides · about 13 minutes ·{" "}
           <a href="#presentation">Back to the presentation</a> ·{" "}
           <button type="button" className="script-view__print" onClick={() => window.print()}>
             Print

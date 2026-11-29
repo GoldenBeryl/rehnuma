@@ -19,7 +19,7 @@ describe("Up next on Home", () => {
 
     expect(rows[0]).toHaveTextContent("Operating Systems");
     expect(rows[0]).toHaveTextContent("8:30 AM");
-    expect(within(rows[0]).getByRole("button", { name: "Room CS-12, C-Block" })).toBeInTheDocument();
+    expect(within(rows[0]).getByRole("button", { name: /Room CS-12, C-Block$/ })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("Database Systems");
     expect(rows[2]).toHaveTextContent("Theory of Automata");
     expect(within(region).queryByText(/done for today/i)).not.toBeInTheDocument();
