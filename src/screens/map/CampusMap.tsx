@@ -22,8 +22,10 @@ const box = (r: Rect): CSSProperties => ({
 export interface CampusMapProps {
   selectedBlockId: string | null;
   onSelectBlock: (block: Block) => void;
-  /** Extra things drawn on the plane (ticket 08's "you are here" dot), in plane px. */
+  /** Extra things drawn on the plane (the "you are here" dot), in plane px. */
   children?: ReactNode;
+  /** Fixed controls over the map's top-left corner (the compass and direction readout). */
+  overlay?: ReactNode;
 }
 
 /**
@@ -31,7 +33,7 @@ export interface CampusMapProps {
  * Enter selects); landmarks are labelled but not interactive. Drag to pan,
  * pinch or scroll to zoom, or use the zoom buttons.
  */
-export function CampusMap({ selectedBlockId, onSelectBlock, children }: CampusMapProps) {
+export function CampusMap({ selectedBlockId, onSelectBlock, children, overlay }: CampusMapProps) {
   const { view, dragging, setView, zoomBy, viewportRef, handlers } = usePanZoom({ x: PLANE_W / 2, y: PLANE_H / 2 });
 
   // Bring the selected block into the upper part of the view (the floor sheet covers the bottom).
@@ -84,10 +86,12 @@ export function CampusMap({ selectedBlockId, onSelectBlock, children }: CampusMa
             {children}
           </div>
         </div>
+      </div>
+      {overlay ?? (
         <span className="campus-map__north" aria-hidden="true">
           N
         </span>
-      </div>
+      )}
       <div className="campus-map__zoom" role="group" aria-label="Zoom">
         <button type="button" className="campus-map__zoom-btn" aria-label="Zoom in" onClick={() => zoomBy(1.3)}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

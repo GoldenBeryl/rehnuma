@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Unit tests: known point pairs give the expected 8-point label and roughly expected metres, including N/S/E/W edge cases
-- [ ] Selecting a block shows the readout (app-level test)
-- [ ] Dragging the dot changes the readout
-- [ ] No DeviceOrientation support → no button errors, north-up
-- [ ] Looks right inside the iPhone frame
+- [x] Unit tests: known point pairs give the expected 8-point label and roughly expected metres, including N/S/E/W edge cases
+- [x] Selecting a block shows the readout (app-level test)
+- [x] Dragging the dot changes the readout
+- [x] No DeviceOrientation support → no button errors, north-up
+- [x] Looks right inside the iPhone frame

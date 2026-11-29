@@ -1,8 +1,22 @@
 import { useCallback, useId, useRef, useState, type FormEvent } from "react";
-import { defaultFloor, getBlock, searchCampus, type Block } from "../../campus/geometry";
+import {
+  approxMetres,
+  defaultFloor,
+  directionToBlock,
+  findRoomById,
+  getBlock,
+  METRES_PER_UNIT,
+  searchCampus,
+  START_POINT,
+  type Block,
+  type Point,
+} from "../../campus/geometry";
 import { useNav } from "../../nav/NavProvider";
 import { BlockSheet } from "./BlockSheet";
 import { CampusMap } from "./CampusMap";
+import { Compass } from "./Compass";
+import { useDeviceHeading } from "./useDeviceHeading";
+import { YouAreHere } from "./YouAreHere";
 import "./map.css";
 
 /**
@@ -13,13 +27,23 @@ import "./map.css";
  */
 export function MapScreen() {
   const { state, dispatch } = useNav();
-  const { blockId, floor, roomId } = state.map;
-  const block = getBlock(blockId);
+  const { blockId, roomId } = state.map;
+  // A deep link may name just a room (Up next does): its block and floor follow from it.
+  const roomMatch = roomId ? findRoomById(roomId) : null;
+  const block = getBlock(blockId) ?? roomMatch?.block;
+  const floor = state.map.floor ?? (roomMatch && roomMatch.block === block ? roomMatch.floor.level : null);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [sheetTakesFocus, setSheetTakesFocus] = useState(false);
   const lastBlockButton = useRef<HTMLElement | null>(null);
   const inputId = useId();
+  const [you, setYou] = useState<Point>(START_POINT);
+  const compass = useDeviceHeading();
+
+  const room = roomMatch?.block === block ? roomMatch?.room : undefined;
+  const placeName = block ? (room ? `${room.name}, ${block.name}` : block.name) : null;
+  const direction = block ? directionToBlock(you, block) : null;
+  const atStart = you.x === START_POINT.x && you.y === START_POINT.y;
 
   const selectBlock = (b: Block) => {
     lastBlockButton.current = document.activeElement as HTMLElement | null;
@@ -94,7 +118,41 @@ export function MapScreen() {
         </p>
       </header>
 
-      <CampusMap selectedBlockId={block?.id ?? null} onSelectBlock={selectBlock} />
+      <CampusMap
+        selectedBlockId={block?.id ?? null}
+        onSelectBlock={selectBlock}
+        overlay={
+          <div className="map-overlay">
+            <Compass
+              heading={compass.heading}
+              target={direction && placeName && !direction.inside ? { bearing: direction.bearing, label: direction.label, name: placeName } : null}
+              status={compass.status}
+              onEnable={compass.enable}
+            />
+            {direction && placeName && (
+              <section className="map-readout" aria-label="Directions" aria-live="polite">
+                {direction.inside ? (
+                  <p className="map-readout__text">You’re at {placeName}</p>
+                ) : (
+                  <p className="map-readout__text">
+                    <span className="map-readout__place">{placeName}</span>
+                    <span className="map-readout__sep"> · </span>
+                    <span className="map-readout__way">{`~${approxMetres(direction.metres)} m · ${direction.label}`}</span>
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
+        }
+      >
+        <YouAreHere
+          at={you}
+          placeName={atStart ? "Gate 5" : null}
+          toward={direction && !direction.inside ? { bearing: direction.bearing, units: direction.metres / METRES_PER_UNIT } : null}
+          heading={compass.heading}
+          onMove={setYou}
+        />
+      </CampusMap>
 
       {!block && (
         <p className="map-screen__hint" aria-hidden="true">

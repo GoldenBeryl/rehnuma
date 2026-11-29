@@ -238,3 +238,50 @@ export function findRoomById(roomId: string): Extract<CampusMatch, { kind: "room
     }
   return null;
 }
+
+// ---------- Distance and direction ----------
+
+export type CompassPoint = "north" | "north-east" | "east" | "south-east" | "south" | "south-west" | "west" | "north-west";
+const COMPASS_POINTS: CompassPoint[] = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+
+export interface Direction {
+  /** Straight-line distance in metres. */
+  metres: number;
+  /** Degrees clockwise from north, 0 ≤ bearing < 360. */
+  bearing: number;
+  /** The nearest of the eight compass points. */
+  label: CompassPoint;
+}
+
+/** Distance and direction from one map point to another. */
+export function directionTo(from: Point, to: Point): Direction {
+  const east = to.x - from.x;
+  const north = from.y - to.y; // y grows south
+  const metres = Math.hypot(east, north) * METRES_PER_UNIT;
+  const bearing = ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  return { metres, bearing, label: COMPASS_POINTS[Math.round(bearing / 45) % 8] };
+}
+
+/**
+ * Distance and direction from a point to a block's centre. `inside` is true
+ * when the point is within the block's footprint (you're already there).
+ */
+export function directionToBlock(from: Point, block: Block): Direction & { inside: boolean } {
+  const { x, y, w, h } = block.footprint;
+  const inside = from.x >= x && from.x <= x + w && from.y >= y && from.y <= y + h;
+  return { ...directionTo(from, blockCentre(block)), inside };
+}
+
+/** Round metres the way you'd say them: nearest 5 under 50 m, else nearest 10. */
+export function approxMetres(metres: number): number {
+  const step = metres < 50 ? 5 : 10;
+  return Math.round(metres / step) * step;
+}
+
+/** Keep a point on the campus plane. */
+export function clampToCampus(p: Point): Point {
+  return {
+    x: Math.min(CAMPUS_SIZE.width, Math.max(0, p.x)),
+    y: Math.min(CAMPUS_SIZE.height, Math.max(0, p.y)),
+  };
+}

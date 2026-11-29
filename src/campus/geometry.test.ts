@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { timetable } from "../data";
-import { blocks, CAMPUS_SIZE, landmarks, METRES_PER_UNIT, START_POINT, searchCampus } from "./geometry";
+import { approxMetres, blocks, CAMPUS_SIZE, directionTo, directionToBlock, getBlock, landmarks, METRES_PER_UNIT, START_POINT, searchCampus } from "./geometry";
 
 describe("searchCampus: rooms", () => {
   it("finds CS-12 on the 2nd floor of C-Block", () => {
@@ -90,5 +90,69 @@ describe("campus layout", () => {
   it("gives every room a unique id", () => {
     const ids = blocks.flatMap((b) => b.floors.flatMap((f) => f.rooms.map((r) => r.id)));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("directionTo: distance, bearing and 8-point label", () => {
+  const from = { x: 100, y: 100 };
+
+  it.each([
+    [{ x: 100, y: 0 }, 0, "north"],
+    [{ x: 200, y: 100 }, 90, "east"],
+    [{ x: 100, y: 200 }, 180, "south"],
+    [{ x: 0, y: 100 }, 270, "west"],
+  ])("straight lines: towards %j is %i° %s, 100 m away", (to, bearing, label) => {
+    expect(directionTo(from, to)).toEqual({ metres: 100, bearing, label });
+  });
+
+  it.each([
+    [{ x: 150, y: 50 }, "north-east"],
+    [{ x: 150, y: 150 }, "south-east"],
+    [{ x: 50, y: 150 }, "south-west"],
+    [{ x: 50, y: 50 }, "north-west"],
+  ])("diagonals: towards %j is %s, about 71 m", (to, label) => {
+    const d = directionTo(from, to);
+    expect(d.label).toBe(label);
+    expect(d.metres).toBeCloseTo(70.7, 0);
+  });
+
+  it("snaps to the nearest point either side of a boundary, and wraps just west of north back to north", () => {
+    expect(directionTo(from, { x: 120, y: 0 }).label).toBe("north"); // ~11°
+    expect(directionTo(from, { x: 150, y: 0 }).label).toBe("north-east"); // ~27°
+    expect(directionTo(from, { x: 200, y: 80 }).label).toBe("east"); // ~79°
+    expect(directionTo(from, { x: 99, y: 0 }).label).toBe("north"); // ~359°
+    expect(directionTo(from, { x: 99, y: 0 }).bearing).toBeCloseTo(359.4, 1);
+  });
+});
+
+describe("directionToBlock", () => {
+  it("from Gate 5, C-Block is about 100 m north-east", () => {
+    const d = directionToBlock(START_POINT, getBlock("C")!);
+    expect(d.label).toBe("north-east");
+    expect(d.metres).toBeGreaterThan(90);
+    expect(d.metres).toBeLessThan(115);
+    expect(d.inside).toBe(false);
+  });
+
+  it("from Gate 5, B-Block (Civil, far west) is west-ish and F-Block (far north-west) is north-west", () => {
+    expect(directionToBlock(START_POINT, getBlock("B")!).label).toBe("west");
+    expect(directionToBlock(START_POINT, getBlock("F")!).label).toBe("north-west");
+  });
+
+  it("knows when you are already standing in the block", () => {
+    expect(directionToBlock({ x: 230, y: 120 }, getBlock("C")!).inside).toBe(true);
+  });
+});
+
+describe("approxMetres", () => {
+  it.each([
+    [0, 0],
+    [3, 5],
+    [12, 10],
+    [103.9, 100],
+    [126, 130],
+    [341, 340],
+  ])("rounds %d m to a friendly %d m", (m, expected) => {
+    expect(approxMetres(m)).toBe(expected);
   });
 });
