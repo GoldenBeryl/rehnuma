@@ -81,7 +81,6 @@ function ClassRow({ item }: { item: UpcomingClass }) {
         </span>
         <span className="class-tile__course">{entry.course}</span>
         <span className="class-tile__room">
-          <PinIcon />
           {entry.room}
           <span className="class-tile__block"> · {entry.block}-Block</span>
         </span>
@@ -114,15 +113,6 @@ function JumuahRow({ item }: { item: JumuahBreak }) {
 function splitTime(date: Date): [string, string] {
   const [time, meridiem = ""] = formatClassTime(date).split(" ");
   return [time, meridiem];
-}
-
-function PinIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="8" cy="6.5" r="1.6" fill="currentColor" />
-    </svg>
-  );
 }
 
 /** A short "when" line beside the heading, e.g. "Monday" when rolling past the weekend. */
