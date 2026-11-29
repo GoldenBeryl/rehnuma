@@ -20,7 +20,8 @@ export function Sheet({ title, onClose, children }: SheetProps) {
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
+    // preventScroll: the sheet starts below the screen (slide-up), and scrolling to it would shift the whole app.
+    panelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };

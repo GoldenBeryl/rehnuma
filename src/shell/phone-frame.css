@@ -36,7 +36,13 @@
   height: var(--screen-h);
   min-height: 600px;
   border-radius: 48px;
+  /*
+   * clip, not just hidden: a hidden box can still be scrolled by focus(), and a
+   * sheet sliding up from below once scrolled the whole app, leaving a light
+   * strip under the bottom nav.
+   */
   overflow: hidden;
+  overflow: clip;
   background: var(--bg);
   /* Leave room above the home indicator. */
   --nav-bottom-pad: 22px;

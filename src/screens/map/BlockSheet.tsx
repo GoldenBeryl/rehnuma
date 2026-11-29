@@ -23,7 +23,7 @@ export function BlockSheet({ block, floor, roomId, takeFocus, onSelectFloor, onC
   const current = block.floors.find((f) => f.level === floor) ?? block.floors[0];
 
   useEffect(() => {
-    if (takeFocus) sheetRef.current?.focus();
+    if (takeFocus) sheetRef.current?.focus({ preventScroll: true });
     // Focus only when a different block opens.
   }, [block.id]);
 

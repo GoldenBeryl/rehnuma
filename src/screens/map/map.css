@@ -19,6 +19,7 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
+  overflow: clip; /* the floor sheet slides up from below; never let focus() scroll this box */
 }
 
 .map-screen__header {
