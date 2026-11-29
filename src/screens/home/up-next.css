@@ -1,0 +1,148 @@
+/* Home · Up next */
+
+.up-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.up-next__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-1);
+}
+.up-next__title {
+  font-size: var(--text-xl);
+}
+.up-next__when {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.up-next__done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--violet-wash);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.up-next__done strong {
+  font-weight: 650;
+}
+.up-next__done-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.up-next__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+}
+
+.up-next__row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.up-next__row + .up-next__row {
+  border-top: 1px solid var(--line);
+}
+
+.up-next__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.up-next__start {
+  font-size: var(--text-md);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.up-next__live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .up-next__live-dot {
+    animation: up-next-pulse 2.4s var(--ease-gentle) infinite;
+  }
+}
+@keyframes up-next-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.up-next__course {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.up-next__name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.up-next__meta {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room chip: a pill that will open the Campus Map (ticket 10). */
+.room-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--violet-wash);
+  border: 1px solid var(--line);
+  line-height: 1.15;
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.room-chip:hover {
+  background: var(--violet-soft);
+}
+.room-chip:active {
+  transform: scale(0.96);
+}
+.room-chip__room {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.room-chip__block {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.up-next .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
