@@ -40,19 +40,18 @@ export interface MoodSuggestion {
 export const quotesByMood: Record<MoodId, readonly Quote[]> = {
   calm: [
     {
+      text: "We suffer more often in imagination than in reality.",
+      author: "Seneca",
+      source: "Letters to Lucilius, 13",
+    },
+    {
+      text: "Nothing in life is to be feared, it is only to be understood.",
+      author: "Marie Curie",
+    },
+    {
       urdu: "اپنے من میں ڈوب کر پا جا سراغِ زندگی\nتو اگر میرا نہیں بنتا نہ بن، اپنا تو بن",
       text: "Dive deep into your own heart and find the trace of life. If you won't be mine, at least be your own.",
       author: "Allama Iqbal",
-    },
-    {
-      text: "Verily, in the remembrance of Allah do hearts find rest.",
-      author: "Qur'an",
-      source: "13:28",
-    },
-    {
-      text: "Be patient. Surely Allah is with those who are patient.",
-      author: "Qur'an",
-      source: "8:46",
     },
     {
       text: "Rest is not idleness.",
@@ -107,6 +106,16 @@ export const quotesByMood: Record<MoodId, readonly Quote[]> = {
   ],
   curious: [
     {
+      text: "We can only see a short distance ahead, but we can see plenty there that needs to be done.",
+      author: "Alan Turing",
+      source: "Computing Machinery and Intelligence, 1950",
+    },
+    {
+      text: "The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.",
+      author: "Ada Lovelace",
+      source: "Notes on the Analytical Engine, 1843",
+    },
+    {
       urdu: "ستاروں سے آگے جہاں اور بھی ہیں\nابھی عشق کے امتحاں اور بھی ہیں",
       text: "Beyond the stars there are other worlds still. Love has more trials yet to face.",
       author: "Allama Iqbal",
@@ -117,16 +126,6 @@ export const quotesByMood: Record<MoodId, readonly Quote[]> = {
       text: "May my life be like the moth's, O Lord. May I love the candle of knowledge, O Lord.",
       author: "Allama Iqbal",
       source: "Bang-e-Dara",
-    },
-    {
-      text: "My Lord, increase me in knowledge.",
-      author: "Qur'an",
-      source: "20:114",
-    },
-    {
-      text: "Read! In the name of your Lord who created.",
-      author: "Qur'an",
-      source: "96:1",
     },
     {
       text: "The important thing is not to stop questioning. Curiosity has its own reason for existing.",
@@ -150,6 +149,17 @@ export const quotesByMood: Record<MoodId, readonly Quote[]> = {
   ],
   overwhelmed: [
     {
+      urdu: "رنج سے خوگر ہوا انساں تو مٹ جاتا ہے رنج\nمشکلیں مجھ پر پڑیں اتنی کہ آساں ہو گئیں",
+      text: "When we grow used to sorrow, sorrow fades away. So many hardships fell on me that they became easy.",
+      author: "Mirza Ghalib",
+      source: "Diwan-e-Ghalib",
+    },
+    {
+      text: "Although the world is full of suffering, it is also full of the overcoming of it.",
+      author: "Helen Keller",
+      source: "Optimism, 1903",
+    },
+    {
       urdu: "دلِ ناامید تو نہیں، ناکام ہی تو ہے\nلمبی ہے غم کی شام مگر شام ہی تو ہے",
       text: "The heart hasn't lost hope, it has only failed for now. The evening of sorrow is long, but it is only an evening.",
       author: "Faiz Ahmed Faiz",
@@ -160,16 +170,6 @@ export const quotesByMood: Record<MoodId, readonly Quote[]> = {
       text: "Iqbal does not despair of his barren field. With a little moisture, this soil is very fertile.",
       author: "Allama Iqbal",
       source: "Bal-e-Jibril",
-    },
-    {
-      text: "So, surely with hardship comes ease.",
-      author: "Qur'an",
-      source: "94:5",
-    },
-    {
-      text: "Allah does not burden a soul beyond what it can bear.",
-      author: "Qur'an",
-      source: "2:286",
     },
     {
       text: "I'm not afraid of storms, for I'm learning how to sail my ship.",
