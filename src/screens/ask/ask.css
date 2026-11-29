@@ -107,6 +107,8 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-2) 0;
+  /* The switch's enlarged touch target pokes past the sheet edge; clip it sideways (no scroll container) so the sheet never scrolls left. */
+  overflow-x: clip;
 }
 
 .ask__anon-label {

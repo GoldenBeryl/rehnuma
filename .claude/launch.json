@@ -13,6 +13,15 @@
         "--strictPort"
       ],
       "port": 5173
+    },
+    {
+      "name": "rehnuma-artifact",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-c",
+        "import http.server as h,functools as f\nclass H(h.SimpleHTTPRequestHandler):\n extensions_map={**h.SimpleHTTPRequestHandler.extensions_map,'.html':'text/html; charset=utf-8'}\nh.ThreadingHTTPServer(('127.0.0.1',5180),f.partial(H,directory='artifact')).serve_forever()"
+      ],
+      "port": 5180
     }
   ]
 }

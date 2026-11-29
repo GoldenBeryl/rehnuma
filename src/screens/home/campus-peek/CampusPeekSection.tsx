@@ -1,5 +1,12 @@
 import { useId, useState, type CSSProperties, type FormEvent } from "react";
-import { blocks, CAMPUS_SIZE, landmarks, storeys, searchCampus, type Rect } from "../../../campus/geometry";
+import {
+  blocks,
+  CAMPUS_SIZE,
+  landmarks,
+  storeys,
+  searchCampus,
+  type Rect,
+} from "../../../campus/geometry";
 import { selectionForMatch } from "../../../campus/mapLink";
 import { useNow } from "../../../clock/clock";
 import { timetable } from "../../../data";
@@ -28,7 +35,9 @@ export function CampusPeekSection() {
     if (!q) return;
     const match = searchCampus(q);
     if (!match) {
-      setMessage(`No room called “${q}”. Try a room like CS-12 or a block like Library.`);
+      setMessage(
+        `No room called “${q}”. Try a room like CS-12 or a block like Library.`,
+      );
       return;
     }
     setMessage("");
@@ -46,55 +55,95 @@ export function CampusPeekSection() {
         </div>
       </div>
 
-      <div className="campus-peek__card card">
+      <div className="campus-peek__wrap">
         <PeekingMascot name="buddy" className="campus-peek__peek" />
-        <button type="button" className="campus-peek__map" onClick={() => dispatch({ type: "openMap" })}>
-          <MiniMap highlight={nextBlockId} />
-          <span className="campus-peek__open">
-            Open campus map
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          {next && (
-            <span className="campus-peek__next">
-              <span className="campus-peek__next-dot" aria-hidden="true" />
-              Next class in {next.entry.block}-Block
+        <div className="campus-peek__card card">
+          <button
+            type="button"
+            className="campus-peek__map"
+            onClick={() => dispatch({ type: "openMap" })}
+          >
+            <MiniMap highlight={nextBlockId} />
+            <span className="campus-peek__open">
+              Open campus map
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 3.5 10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </span>
-          )}
-        </button>
-
-        <DoodleArrow>lost? try any room</DoodleArrow>
-        <form className="map-search campus-peek__search" role="search" onSubmit={onSearch}>
-          <label htmlFor={inputId} className="visually-hidden">
-            Find a room
-          </label>
-          <svg className="map-search__icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-            <path d="m12 12 3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          </svg>
-          <input
-            id={inputId}
-            className="map-search__input"
-            type="search"
-            placeholder="Find a room, e.g. CS-12"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              if (message) setMessage("");
-            }}
-          />
-          <button type="submit" className="map-search__go">
-            Find
+            {next && (
+              <span className="campus-peek__next">
+                <span className="campus-peek__next-dot" aria-hidden="true" />
+                Next class in {next.entry.block}-Block
+              </span>
+            )}
           </button>
-        </form>
-        {message && (
-          <p className="campus-peek__status" role="alert">
-            {message}
-          </p>
-        )}
+
+          <DoodleArrow>lost? try any room</DoodleArrow>
+          <form
+            className="map-search campus-peek__search"
+            role="search"
+            onSubmit={onSearch}
+          >
+            <label htmlFor={inputId} className="visually-hidden">
+              Find a room
+            </label>
+            <svg
+              className="map-search__icon"
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+            >
+              <circle
+                cx="8"
+                cy="8"
+                r="5.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              />
+              <path
+                d="m12 12 3.5 3.5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              id={inputId}
+              className="map-search__input"
+              type="search"
+              placeholder="Find a room, e.g. CS-12"
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (message) setMessage("");
+              }}
+            />
+            <button type="submit" className="map-search__go">
+              Find
+            </button>
+          </form>
+          {message && (
+            <p className="campus-peek__status" role="alert">
+              {message}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -112,16 +161,31 @@ const pct = (r: Rect): CSSProperties => ({
 function MiniMap({ highlight }: { highlight: string | null }) {
   return (
     <span className="mini-map" aria-hidden="true">
-      <span className="mini-map__plane" style={{ "--tilt": `${TILT_DEG}deg` } as CSSProperties}>
+      <span
+        className="mini-map__plane"
+        style={{ "--tilt": `${TILT_DEG}deg` } as CSSProperties}
+      >
         {landmarks.map(
-          (l) => l.footprint && <span key={l.id} className={`mini-map__landmark mini-map__landmark--${l.kind}`} style={pct(l.footprint)} />,
+          (l) =>
+            l.footprint && (
+              <span
+                key={l.id}
+                className={`mini-map__landmark mini-map__landmark--${l.kind}`}
+                style={pct(l.footprint)}
+              />
+            ),
         )}
         {blocks.map((b) => (
           <span
             key={b.id}
             className="mini-map__block"
             data-highlight={b.id === highlight || undefined}
-            style={{ ...pct(b.footprint), "--h": `${storeys(b) * 2}px` } as CSSProperties}
+            style={
+              {
+                ...pct(b.footprint),
+                "--h": `${storeys(b) * 2}px`,
+              } as CSSProperties
+            }
           >
             <span className="mini-map__letter">{b.id}</span>
           </span>

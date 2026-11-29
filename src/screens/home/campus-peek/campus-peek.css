@@ -1,7 +1,9 @@
 /* Home · Campus peek */
 
-.campus-peek__card {
+.campus-peek__wrap {
   position: relative;
+}
+.campus-peek__card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -147,5 +149,9 @@
 }
 
 .campus-peek__peek {
-  right: var(--space-6);
+  top: 0;
+  bottom: auto;
+  right: 56px;
+  height: 34px;
+  transform: translateY(-100%);
 }

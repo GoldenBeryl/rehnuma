@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import "./dialog.css";
 
 export interface DialogProps {
@@ -19,7 +20,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textar
 /**
  * A small centred modal over everything (sheets included). Focus moves in on
  * open, Tab stays inside, Escape dismisses without reaching the sheet below,
- * and focus goes back to whatever had it on close.
+ * and focus goes back to whatever had it on close. It renders into the app root
+ * (`.app`), so it covers the whole screen wherever it is used.
  */
 export function Dialog({ title, description, role = "dialog", onDismiss, initialFocus, children }: DialogProps) {
   const titleId = useId();
@@ -56,7 +58,7 @@ export function Dialog({ title, description, role = "dialog", onDismiss, initial
     }
   };
 
-  return (
+  return createPortal(
     <div className="dialog-layer">
       <div className="dialog-scrim" aria-hidden="true" onClick={onDismiss} />
       <div
@@ -79,6 +81,7 @@ export function Dialog({ title, description, role = "dialog", onDismiss, initial
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.querySelector(".app") ?? document.body,
   );
 }
