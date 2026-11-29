@@ -1,3 +1,4 @@
+import { Sticker } from "../../components/HandDrawn";
 import { useId } from "react";
 import { levels, mascotDisplayName } from "../../data";
 import { LevelMascot, levelMascotLabel, useOpenLevel } from "../circles/LevelMascotButton";
@@ -17,6 +18,9 @@ export function YourCircles() {
           </h2>
           <p className="section-head__sub">Tap a circle to browse its questions</p>
         </div>
+        <span aria-hidden="true">
+          <Sticker tint="blue">your people</Sticker>
+        </span>
       </div>
       <ul className="circles-row">
         {levels.map((level) => (

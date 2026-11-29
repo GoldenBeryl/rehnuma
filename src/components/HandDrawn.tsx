@@ -51,3 +51,21 @@ export function WaveDivider() {
     </svg>
   );
 }
+
+/** A small tilted sticker label. Decorative unless you give it real words that matter. */
+export function Sticker({ children, tint = "pink" }: { children: ReactNode; tint?: "pink" | "blue" }) {
+  return <span className={`sticker${tint === "blue" ? " sticker--blue" : ""}`}>{children}</span>;
+}
+
+/** A handwritten note with a looping arrow pointing down at the control below it. Decorative. */
+export function DoodleArrow({ children }: { children: ReactNode }) {
+  return (
+    <span className="doodle" aria-hidden="true">
+      {children}
+      <svg className="doodle__arrow" viewBox="0 0 34 30">
+        <path d="M2 4c9-3 18 0 17 7-1 6-9 5-8-1 1-5 9-5 12 1 2 4 2 9 0 14" />
+        <path d="M18.5 20.5 22.6 25l3.6-5" />
+      </svg>
+    </span>
+  );
+}

@@ -1,0 +1,22 @@
+/* Home: staggered section arrival. Off under reduced motion (and the global safety net). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-section {
+    animation: home-section-in var(--dur-enter) var(--ease-spring-soft) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .screen--home .wave-divider {
+    animation: home-section-in var(--dur-enter) var(--ease-out) both;
+    animation-delay: 240ms;
+  }
+}
+@keyframes home-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The answer banner is empty when there's nothing to say; don't leave a gap for it. */
+.home-section:empty {
+  display: none;
+}

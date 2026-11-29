@@ -1,3 +1,4 @@
+import { HandUnderline } from "../../components/HandDrawn";
 import { useId } from "react";
 import { student } from "../../data";
 import { useNav } from "../../nav/NavProvider";
@@ -25,7 +26,7 @@ export function ForYouSection() {
       <div className="section-head">
         <div>
           <h2 id={titleId} className="section-head__title">
-            For you
+            <HandUnderline>For you</HandUnderline>
           </h2>
           <p className="section-head__sub">Answered in your {student.section} classes</p>
         </div>
