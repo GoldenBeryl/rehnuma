@@ -1,13 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Mascot } from "../../components/Mascot";
-import { levelById, mascotDisplayName, teacherById, type Question, type Teacher } from "../../data";
+import { Dialog } from "../../components/Dialog";
+import { levelById, mascotDisplayName, seedWonderedSame, teacherById, type Question, type Teacher } from "../../data";
 import { useNow } from "../../clock/clock";
 import { useNav } from "../../nav/NavProvider";
 import { topOverlay } from "../../nav/navigation";
 import { useFeed } from "../../feed/FeedProvider";
 import { formatAgo } from "../../feed/time";
+import { useToast } from "../../toast/ToastProvider";
 import { VerifiedBadge } from "./VerifiedBadge";
+import { OfficeHours, TeacherAvatar } from "./TeacherBits";
 import "./question.css";
+import "./teacher-bits.css";
 
 /** The shared question detail overlay: question, level mascot, verified answer (or waiting note) and replies. */
 export function QuestionDetailScreen() {
@@ -26,6 +30,7 @@ export function QuestionDetailScreen() {
           </svg>
           Back
         </button>
+        {question && <MoreMenu />}
       </div>
       {question ? <QuestionBody question={question} /> : <Missing />}
     </div>
@@ -57,10 +62,16 @@ function QuestionBody({ question }: { question: Question }) {
         <p className="question-hero__by">
           {question.author} · {formatAgo(question.askedAt, now)}
         </p>
+        <WonderedSame question={question} />
       </header>
 
       {question.answer ? (
-        <Answer teacher={teacherById(question.answer.teacherId)} text={question.answer.text} ago={formatAgo(question.answer.answeredAt, now)} />
+        <Answer
+          questionId={question.id}
+          teacher={teacherById(question.answer.teacherId)}
+          text={question.answer.text}
+          ago={formatAgo(question.answer.answeredAt, now)}
+        />
       ) : (
         <section className="card waiting" aria-label="Answer">
           <span className="label label--pink">Waiting for an answer</span>
@@ -100,16 +111,14 @@ function QuestionBody({ question }: { question: Question }) {
   );
 }
 
-function Answer({ teacher, text, ago }: { teacher: Teacher; text: string; ago: string }) {
+function Answer({ questionId, teacher, text, ago }: { questionId: string; teacher: Teacher; text: string; ago: string }) {
   return (
     <section className="card answer" aria-labelledby="answer-title">
       <h2 id="answer-title" className="eyebrow">
         Answer
       </h2>
       <div className="answer__who">
-        <span className="avatar avatar--teacher" aria-hidden="true">
-          {initials(teacher.name)}
-        </span>
+        <TeacherAvatar teacher={teacher} />
         <div>
           <p className="answer__name">{teacher.name}</p>
           <p className="answer__role">
@@ -119,7 +128,192 @@ function Answer({ teacher, text, ago }: { teacher: Teacher; text: string; ago: s
       </div>
       <VerifiedBadge />
       <p className="answer__text">{text}</p>
+      <p className="answer__signoff">{teacher.signOff}</p>
+      <OfficeHours teacher={teacher} />
+      <Reactions questionId={questionId} />
+      <div className="answer__actions">
+        <span className="office-hours">{teacher.replyTime}</span>
+        <SendThanks questionId={questionId} teacher={teacher} />
+      </div>
     </section>
+  );
+}
+
+/** The fixed set of reactions on an answer, with counts. Tapping one adds or takes back yours. */
+function Reactions({ questionId }: { questionId: string }) {
+  const { reactionsFor, toggleReaction } = useFeed();
+  return (
+    <div className="reactions" role="group" aria-label="Reactions">
+      {reactionsFor(questionId).map((r) => (
+        <button
+          key={r.id}
+          type="button"
+          className="reaction"
+          aria-pressed={r.mine}
+          aria-label={`${r.label}, ${r.count} people${r.mine ? ". You reacted." : ""}`}
+          onClick={() => toggleReaction(questionId, r.id)}
+        >
+          <span className="reaction__emoji" aria-hidden="true">
+            {r.emoji}
+          </span>
+          <span aria-hidden="true">{r.count}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SendThanks({ questionId, teacher }: { questionId: string; teacher: Teacher }) {
+  const { thanked, sendThanks } = useFeed();
+  const toast = useToast();
+  const sent = thanked(questionId);
+  return (
+    <button
+      type="button"
+      className="thanks-button"
+      aria-disabled={sent}
+      onClick={() => {
+        if (sent) return;
+        sendThanks(questionId);
+        toast.show({ title: `${teacher.shortName} will see your thanks 💜` });
+      }}
+    >
+      <span aria-hidden="true">{sent ? "💜" : "🙏"}</span>
+      {sent ? "Thanks sent" : "Send thanks"}
+    </button>
+  );
+}
+
+/** "11 students in 4B wondered the same": a quiet reminder you're not the only one. */
+function WonderedSame({ question }: { question: Question }) {
+  const n = seedWonderedSame[question.id];
+  if (!n) return null;
+  const where = question.section ? ` in ${question.section}` : "";
+  return (
+    <p className="wondered">
+      <span className="wondered__dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      {`${n} students${where} wondered the same`}
+    </p>
+  );
+}
+
+const REPORT_REASONS = [
+  { value: "harassment", label: "Harassment or bullying" },
+  { value: "misinformation", label: "Misinformation" },
+  { value: "not-appropriate", label: "Not appropriate for Rehnuma" },
+  { value: "other", label: "Something else" },
+] as const;
+
+/** The top bar's More button: a small menu with Report, which opens the report form. */
+function MoreMenu() {
+  const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const firstItemRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) firstItemRef.current?.focus();
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const onMenuKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape" || e.key === "Tab") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      close();
+    }
+  };
+
+  return (
+    <div className="more">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="icon-button"
+        aria-label="More"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="4.5" cy="10" r="1.6" fill="currentColor" />
+          <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+          <circle cx="15.5" cy="10" r="1.6" fill="currentColor" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="more__menu" role="menu" aria-label="More" onKeyDown={onMenuKey}>
+          <li role="none">
+            <button
+              ref={firstItemRef}
+              type="button"
+              role="menuitem"
+              className="more__item"
+              onClick={() => {
+                // Focus goes back to More first, so the report form returns it there when it closes.
+                close();
+                setReporting(true);
+              }}
+            >
+              <span aria-hidden="true">🚩</span>
+              Report question
+            </button>
+          </li>
+        </ul>
+      )}
+      {reporting && <ReportDialog onClose={() => setReporting(false)} />}
+    </div>
+  );
+}
+
+function ReportDialog({ onClose }: { onClose: () => void }) {
+  const [reason, setReason] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const toast = useToast();
+
+  return (
+    <Dialog title="Report this question" description="Only the Rehnuma moderators will see this." onDismiss={onClose}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!reason) return;
+          onClose();
+          toast.show({ title: "Report sent. Thanks for keeping Rehnuma kind." });
+        }}
+      >
+        <fieldset className="report__reasons" role="radiogroup" aria-label="What's wrong?">
+          <legend>What's wrong?</legend>
+          {REPORT_REASONS.map((r) => (
+            <label key={r.value} className="report__reason">
+              <input type="radio" name="report-reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} />
+              {r.label}
+            </label>
+          ))}
+        </fieldset>
+        <label className="report__note">
+          Anything else? (optional)
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+        </label>
+        <div className="dialog__actions">
+          <button type="button" className="dialog__button" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="dialog__button dialog__button--primary" disabled={!reason}>
+            Send report
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

@@ -50,9 +50,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toast-region" role="status" aria-live="polite">
+      <div className="toast-region" aria-live="polite">
         {toast && (
-          <div key={toast.key} className="toast" data-has-action={toast.action ? true : undefined}>
+          <div key={toast.key} className="toast" role="status" data-has-action={toast.action ? true : undefined}>
             {toast.mascot ? (
               <span className="toast__mascot" aria-hidden="true">
                 <Mascot name={toast.mascot} size={30} label="" bob={false} squashOnTap={false} />
