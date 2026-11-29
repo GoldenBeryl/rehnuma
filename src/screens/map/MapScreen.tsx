@@ -19,6 +19,8 @@ import { useDeviceHeading } from "./useDeviceHeading";
 import { YouAreHere } from "./YouAreHere";
 import { MascotSays } from "../../components/MascotSays";
 import "./map.css";
+import { useRecentSearches } from "../../search/recent";
+import { RecentSearches } from "../../search/RecentSearches";
 
 /**
  * Campus Map overlay: a tilted 3D drawing of FAST Lahore with room search.
@@ -34,6 +36,7 @@ export function MapScreen() {
   const block = getBlock(blockId) ?? roomMatch?.block;
   const floor = state.map.floor ?? (roomMatch && roomMatch.block === block ? roomMatch.floor.level : null);
   const [query, setQuery] = useState("");
+  const recent = useRecentSearches("map");
   const [message, setMessage] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [sheetTakesFocus, setSheetTakesFocus] = useState(false);
@@ -62,7 +65,11 @@ export function MapScreen() {
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
-    const q = query.trim();
+    runSearch(query);
+  };
+
+  const runSearch = (raw: string) => {
+    const q = raw.trim();
     if (!q) return;
     const match = searchCampus(q);
     setSheetTakesFocus(false);
@@ -71,6 +78,7 @@ export function MapScreen() {
       setMessage(`No room called “${q}”. Try a room like CS-12 or a block like Library.`);
       return;
     }
+    recent.add(q);
     if (match.kind === "room") {
       dispatch({ type: "selectOnMap", select: { blockId: match.block.id, floor: match.floor.level, roomId: match.room.id } });
       setMessage(`${match.room.name} is in ${match.block.name}, ${match.floor.name}.`);
@@ -116,6 +124,16 @@ export function MapScreen() {
             Find
           </button>
         </form>
+        {!query && !message && (
+          <RecentSearches
+            items={recent.items}
+            onPick={(q) => {
+              setQuery(q);
+              runSearch(q);
+            }}
+            onClear={recent.clear}
+          />
+        )}
         <div className="map-screen__status" role="status" data-not-found={(notFound && message) || undefined}>
           {notFound && message ? (
             <>

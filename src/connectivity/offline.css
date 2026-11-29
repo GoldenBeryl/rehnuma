@@ -1,0 +1,40 @@
+.offline-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.offline-banner svg {
+  flex: none;
+  margin-top: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offline-banner {
+    animation: offline-in var(--dur-med) var(--ease-spring-soft);
+  }
+}
+@keyframes offline-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* The status bar's Wi-Fi icon is the prototype's offline switch. */
+.status-bar__wifi {
+  display: inline-grid;
+  place-items: center;
+  margin: -10px -6px;
+  padding: 10px 6px;
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+.status-bar__wifi[aria-pressed="true"] {
+  opacity: 0.35;
+}

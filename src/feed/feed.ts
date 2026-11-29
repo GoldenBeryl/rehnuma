@@ -20,6 +20,8 @@ export interface NewQuestion {
   /** Optional extra detail under the title. */
   body?: string;
   anonymous: boolean;
+  /** Asked while offline: keep it on the phone until the connection is back. */
+  pending?: boolean;
 }
 
 /** Name shown instead of the student's when they ask anonymously. */

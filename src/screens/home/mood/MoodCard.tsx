@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useClock, useNow } from "../../../clock/clock";
-import { levelById, moods, student, type MoodId } from "../../../data";
+import { levelById, moodSuggestions, moods, student, type MascotName, type MoodId } from "../../../data";
+import { SpeechBubble } from "../../../components/SpeechBubble";
 import { useNav } from "../../../nav/NavProvider";
 import { MoodScene } from "./MoodScene";
-import { LINE_MS, MoodMascot } from "./MoodMascot";
+import { Mascot, type MascotExpression } from "../../../components/Mascot";
 import { dayKey, loadMood, moodOfDay, overwhelmedStreak, saveMood, timeOfDay } from "./moodOfDay";
 import { SafetyNet } from "./SafetyNet";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
@@ -25,10 +26,7 @@ export function MoodCard() {
   });
   const [announcement, setAnnouncement] = useState("");
   const [line, setLine] = useState<{ text: string; key: number } | null>(null);
-  const [woken, setWoken] = useState(false);
-  const asleep = isSleepyHour(now) && !woken;
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
-  const head = useRef<HTMLDivElement>(null);
 
   // A pick from yesterday doesn't count today, even if the app stayed open overnight.
   const mood = pick.day === dayKey(now) ? pick.mood : null;
@@ -61,6 +59,8 @@ export function MoodCard() {
   };
 
   const focusable = mood ?? moods[0].id;
+  // Late at night, before a pick, the four doze; picking one wakes the card.
+  const dozing = isSleepyHour(now) && !mood;
 
   return (
     <div className="mood-card" data-mood={mood ?? "none"}>
@@ -68,9 +68,8 @@ export function MoodCard() {
         <div className="mood-card__tint" aria-hidden="true" />
         <MoodScene key={mood ?? "none"} mood={mood} reduced={reduced} />
 
-        <MoodMascot mood={mood} reduced={reduced} avoid={head} asleep={asleep} onWake={() => setWoken(true)} line={line} />
 
-        <div className="mood-card__head" ref={head}>
+        <div className="mood-card__head">
           <h1 className="mood-card__hello">
             {greeting(now)}, {student.firstName}
           </h1>
@@ -90,16 +89,28 @@ export function MoodCard() {
               role="radio"
               aria-checked={mood === m.id}
               tabIndex={m.id === focusable ? 0 : -1}
-              className="mood-word"
+              className="mood-pick"
               onClick={() => choose(m.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
             >
-              <svg className="mood-word__mark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 13.5C18 9.5 46 10 98 11.5l-1.5 13.5C70 27.5 34 26.5 3.5 28Z" />
-              </svg>
-              <span className="mood-word__text">{m.name}</span>
+              <span className="mood-pick__face" aria-hidden="true">
+                <Mascot
+                  name={mascotForMood(m.id)}
+                  size={38}
+                  label=""
+                  bob={false}
+                  squashOnTap
+                  expression={dozing ? "sleepy" : moodExpression[m.id]}
+                />
+              </span>
+              <span className="mood-pick__label">{m.name}</span>
             </button>
           ))}
+          {line && mood && (
+            <span className="mood-pick__says" data-at={moods.findIndex((m) => m.id === mood)} key={line.key} aria-hidden="true">
+              <SpeechBubble tail="bottom">{line.text}</SpeechBubble>
+            </span>
+          )}
         </div>
       </div>
 
@@ -150,6 +161,22 @@ export function MoodCard() {
     </div>
   );
 }
+
+/** How long the picked mascot's line stays up. */
+const LINE_MS = 3800;
+
+/** The mascot for a mood: its suggested circle's mascot (Calm → Sprout, Motivated → Spark, Curious → Buddy, Overwhelmed → Sage). */
+export function mascotForMood(mood: MoodId): MascotName {
+  return levelById(moodSuggestions[mood].level).mascot;
+}
+
+/** How each mood's mascot acts it out in the picker. */
+const moodExpression: Record<MoodId, MascotExpression> = {
+  calm: "calm",
+  motivated: "happy",
+  curious: "curious",
+  overwhelmed: "sad",
+};
 
 /** What the mascot says right after a pick: a few warm words, no advice. */
 const moodLines: Record<MoodId, string> = {

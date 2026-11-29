@@ -49,6 +49,8 @@ export interface Question {
   activity?: QuestionActivity;
   /** The demo student asked this (also when they asked anonymously). */
   mine?: boolean;
+  /** Asked while offline: saved on the phone, not sent yet. */
+  pending?: boolean;
 }
 
 /**

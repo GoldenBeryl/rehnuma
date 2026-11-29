@@ -354,3 +354,61 @@ label.ask__legend {
 .ask__coach-close {
   flex: none;
 }
+
+/* ---------- Level description, and "Help me choose" ---------- */
+
+.ask__level-hint {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.ask__level-hint strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.who-to-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--group-today);
+}
+.who-to-ask__mascot {
+  flex: none;
+}
+.who-to-ask__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.who-to-ask__q {
+  font-weight: 600;
+}
+.who-to-ask__answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.who-to-ask__cancel {
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ask__count {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: right;
+}
+.ask__count[data-none] {
+  color: var(--ink);
+}

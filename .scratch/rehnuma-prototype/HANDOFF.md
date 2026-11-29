@@ -36,6 +36,16 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Mood words back in Inter (upright), keeping the highlighter. Circles' level names are plain text, not pills.
 - Tapping a tab (not Ask) sends a random mascot to lean on the nav bar beside it for 1.7s (`src/shell/NavLean.tsx`).
 
+## Round 5 (done, merged 2026-11-29): heuristics
+- Mood picker: the four mascots act out their moods (Sprout calm, Spark happy hop, Buddy curious tilt + "?", Sage droop), lime halo on the pick; the picked one says the line; they doze at night. The roaming mood mascot is gone (it duplicated a picker mascot).
+- H10 help: first-run intro (3 screens, `src/intro/`, shown once per device; "How Rehnuma works" on Profile reopens it); Ask's "Help me choose" (Sage asks two questions, picks the level).
+- H9 errors: offline banner, questions asked offline saved as "Not sent yet" and sent on reconnect, Retry; the status bar's Wi-Fi icon simulates offline (`src/connectivity/`).
+- H5 prevention: privacy guard on anonymous posts (roll number, phone, email, own name → "This might identify you"), character counter near the limit.
+- H1 status: dot on the Home tab for an unread answer from the last two days.
+- H6 recognition: the chosen level's description shows under the level picker.
+- H7 efficiency: recent searches in Discover and the map.
+- Tests pass `intro: false` by default (renderApp); 209 tests.
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.

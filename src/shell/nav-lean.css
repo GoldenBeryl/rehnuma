@@ -81,3 +81,28 @@
     transform: rotate(4deg) scaleX(-1);
   }
 }
+
+/* New answer: a small dot on the Home tab until it's read. */
+.bottom-nav__pill {
+  position: relative;
+}
+.bottom-nav__dot {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bottom-nav__dot {
+    animation: dot-pop var(--dur-med) var(--ease-bounce);
+  }
+}
+@keyframes dot-pop {
+  from {
+    transform: scale(0);
+  }
+}

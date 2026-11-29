@@ -2,6 +2,8 @@ import { useRef, useState, type ReactNode } from "react";
 import { NavLean, pickMascot, type Lean } from "./NavLean";
 import "./nav-lean.css";
 import { useNav } from "../nav/NavProvider";
+import { useFeed } from "../feed/FeedProvider";
+import { useNow } from "../clock/clock";
 import type { TabId } from "../nav/navigation";
 
 interface TabDef {
@@ -70,6 +72,8 @@ export function BottomNav() {
   const { state, dispatch } = useNav();
   const [lean, setLean] = useState<Lean | null>(null);
   const leans = useRef(0);
+  const now = useNow();
+  const unread = useFeed().unreadAnswers(now).length;
 
   const sendMascot = (index: number) => {
     setLean((previous) => ({
@@ -84,6 +88,11 @@ export function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Main">
       {lean && <NavLean key={lean.key} lean={lean} onDone={() => setLean(null)} />}
+      {unread > 0 && (
+        <span id="home-unread" hidden>
+          {unread === 1 ? "1 new answer to your question" : `${unread} new answers to your questions`}
+        </span>
+      )}
       {tabs.map((tab, index) => {
         const isAsk = tab.id === "ask";
         const current = !isAsk && state.tab === tab.id && state.stack.length === 0;
@@ -95,6 +104,7 @@ export function BottomNav() {
             aria-current={current ? "page" : undefined}
             aria-haspopup={isAsk ? "dialog" : undefined}
             aria-expanded={isAsk ? state.askOpen : undefined}
+            aria-describedby={tab.id === "home" && unread > 0 ? "home-unread" : undefined}
             onClick={() => {
               if (tab.id === "ask") {
                 dispatch({ type: "openAsk" });
@@ -108,6 +118,7 @@ export function BottomNav() {
               <svg width="24" height="24" viewBox="0 0 24 24">
                 {tab.icon}
               </svg>
+              {tab.id === "home" && unread > 0 && <span className="bottom-nav__dot" />}
             </span>
             <span className="bottom-nav__label">{tab.label}</span>
           </button>

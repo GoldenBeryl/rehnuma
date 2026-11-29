@@ -11,6 +11,7 @@ import { useToast } from "../../toast/ToastProvider";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { TypingDots } from "./TypingDots";
 import { backToCard } from "../../motion/viewTransition";
+import { useConnectivity } from "../../connectivity/ConnectivityProvider";
 import { useHasScrolled, useScrolledPast } from "../../hooks/useScrolledPast";
 import { OfficeHours, TeacherAvatar } from "./TeacherBits";
 import "./question.css";
@@ -56,6 +57,11 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
 
   // Move focus to the title so screen readers start at the question.
   useEffect(() => heroRef.current?.focus({ preventScroll: true }), [heroRef]);
+  // Opening your own answered question counts as reading the answer.
+  const { markAnswerRead } = useFeed();
+  useEffect(() => {
+    if (question.mine && question.answer) markAnswerRead(question.id);
+  }, [question.id, question.mine, question.answer, markAnswerRead]);
 
   return (
     <>
@@ -433,6 +439,40 @@ const NUDGE_AFTER_HOURS = 24;
  * your own question after a day, one gentle nudge.
  */
 function Waiting({ question }: { question: Question }) {
+  if (question.pending) return <NotSentYet />;
+  return <WaitingForAnswer question={question} />;
+}
+
+/** Asked while offline: say plainly what happened and offer Retry. */
+function NotSentYet() {
+  const { online } = useConnectivity();
+  const { sendPending } = useFeed();
+  const toast = useToast();
+  return (
+    <section className="card waiting" aria-label="Answer">
+      <span className="label">Not sent yet</span>
+      <p className="waiting__body">
+        You were offline when you asked, so it's saved on your phone. It posts by itself as soon as you're back online.
+      </p>
+      <button
+        type="button"
+        className="pill-button pill-button--primary waiting__retry"
+        onClick={() => {
+          if (!online) {
+            toast.show({ title: "Still offline", detail: "We'll keep it safe and try again when you're connected." });
+            return;
+          }
+          sendPending();
+          toast.show({ title: "Posted", detail: "Teachers can see it now." });
+        }}
+      >
+        Retry now
+      </button>
+    </section>
+  );
+}
+
+function WaitingForAnswer({ question }: { question: Question }) {
   const now = useNow();
   const { nudged, nudge } = useFeed();
   const toast = useToast();
