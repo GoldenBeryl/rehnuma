@@ -7,7 +7,8 @@ import { EmojiButton } from "../../components/EmojiPicker";
 import { useNav } from "../../nav/NavProvider";
 import { levelById, levels, student, type LevelId, type Question } from "../../data";
 import { useFeed } from "../../feed/FeedProvider";
-import { ANONYMOUS_NAME } from "../../feed/feed";
+import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
+import { useOncePerSession } from "../../session/SessionProvider";
 import { useToast } from "../../toast/ToastProvider";
 import "./ask.css";
 
@@ -26,8 +27,11 @@ export function AskFlow() {
   const { remove } = useFeed();
   const toast = useToast();
   const postedBefore = useRef(false);
+  // A draft set aside to look at a similar question comes back when Ask opens again.
+  const draft = useRef<Draft | null>(null);
 
   const onPosted = (question: Question) => {
+    draft.current = null;
     const level = levelById(question.level);
     const first = !postedBefore.current;
     postedBefore.current = true;
@@ -50,23 +54,64 @@ export function AskFlow() {
     );
   };
 
-  return state.askOpen ? <AskSheet onPosted={onPosted} /> : null;
+  return state.askOpen ? (
+    <AskSheet
+      onPosted={onPosted}
+      initialDraft={draft.current}
+      onKeepDraft={(d) => (draft.current = d)}
+      onDiscard={() => (draft.current = null)}
+    />
+  ) : null;
 }
+
+/** Everything typed and picked in the sheet, kept while the student peeks at a similar question. */
+export interface Draft {
+  level: LevelId | null;
+  text: string;
+  body: string;
+  anonymous: boolean;
+}
+
+/** Characters typed before "Already asked?" starts looking, and before the details tip shows. */
+const SIMILAR_FROM = 12;
+const COACH_FROM = 20;
 
 /**
  * The Ask sheet: pick a level by mascot, write the question (optional details
  * and emoji), optionally ask anonymously, Post. Closing with something written
  * asks before throwing it away.
  */
-export function AskSheet({ onPosted }: { onPosted: (question: Question) => void }) {
+export function AskSheet({
+  onPosted,
+  initialDraft = null,
+  onKeepDraft = () => {},
+  onDiscard = () => {},
+}: {
+  onPosted: (question: Question) => void;
+  initialDraft?: Draft | null;
+  onKeepDraft?: (draft: Draft) => void;
+  onDiscard?: () => void;
+}) {
   const { dispatch } = useNav();
-  const { post } = useFeed();
+  const { post, questions } = useFeed();
   const close = useCallback(() => dispatch({ type: "closeAsk" }), [dispatch]);
-  const [level, setLevel] = useState<LevelId | null>(null);
-  const [text, setText] = useState("");
-  const [body, setBody] = useState("");
-  const [showDetails, setShowDetails] = useState(false);
-  const [anonymous, setAnonymous] = useState(false);
+  const [level, setLevel] = useState<LevelId | null>(initialDraft?.level ?? null);
+  const [text, setText] = useState(initialDraft?.text ?? "");
+  const [body, setBody] = useState(initialDraft?.body ?? "");
+  const [showDetails, setShowDetails] = useState(Boolean(initialDraft?.body));
+  const [anonymous, setAnonymous] = useState(initialDraft?.anonymous ?? false);
+  const [coachOpen, finishCoach] = useOncePerSession("ask-coach");
+  const similar = text.trim().length >= SIMILAR_FROM ? similarQuestions(text, questions) : [];
+  const showCoach = coachOpen && !showDetails && text.trim().length >= COACH_FROM;
+  const openDetails = () => {
+    finishCoach();
+    flushSync(() => setShowDetails(true));
+    bodyRef.current?.focus();
+  };
+  const peek = (questionId: string) => {
+    onKeepDraft({ level, text, body, anonymous });
+    dispatch({ type: "openQuestion", questionId });
+  };
   const [posting, setPosting] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const anonId = useId();
@@ -95,6 +140,7 @@ export function AskSheet({ onPosted }: { onPosted: (question: Question) => void 
   const discard = () => {
     // Let the dialog hand focus back before the sheet closes, so focus lands on the Ask tab.
     flushSync(() => setConfirmDiscard(false));
+    onDiscard();
     close();
   };
 
@@ -107,6 +153,7 @@ export function AskSheet({ onPosted }: { onPosted: (question: Question) => void 
             e.preventDefault();
             if (!canPost || posting) return;
             setPosting(true);
+            finishCoach();
             postTimer.current = setTimeout(() => {
               const question = post({ level, text, body, anonymous });
               onPosted(question);
@@ -160,6 +207,45 @@ export function AskSheet({ onPosted }: { onPosted: (question: Question) => void 
             </span>
           </div>
 
+          {initialDraft && (
+            <p className="ask__resume" role="status">
+              Your draft is still here.
+            </p>
+          )}
+
+          {similar.length > 0 && (
+            <div className="ask__similar" role="region" aria-label="Already asked?">
+              <p className="ask__similar-title">Already asked? These might help</p>
+              <ul className="ask__similar-list">
+                {similar.map((q) => (
+                  <li key={q.id}>
+                    <button type="button" className="ask__similar-item" onClick={() => peek(q.id)}>
+                      <span className="ask__similar-q">{q.title}</span>
+                      <span className="ask__similar-meta">{isAnswered(q) ? "Answered" : "Waiting for an answer"}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {showCoach && (
+            <div className="ask__coach" role="note" aria-label="Tip">
+              <span aria-hidden="true">💡</span>
+              <p>
+                Mentioning which lab, lecture or section helps teachers answer faster.{" "}
+                <button type="button" className="ask__coach-link" onClick={openDetails}>
+                  Add details
+                </button>
+              </p>
+              <button type="button" className="icon-button ask__coach-close" aria-label="Dismiss tip" onClick={finishCoach}>
+                <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          )}
+
           {showDetails ? (
             <>
               <label htmlFor={bodyId} className="ask__legend">
@@ -187,10 +273,7 @@ export function AskSheet({ onPosted }: { onPosted: (question: Question) => void 
               type="button"
               className="ask__add-details"
               aria-expanded={false}
-              onClick={() => {
-                flushSync(() => setShowDetails(true));
-                bodyRef.current?.focus();
-              }}
+              onClick={openDetails}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

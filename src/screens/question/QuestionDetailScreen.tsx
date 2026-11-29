@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Mascot } from "../../components/Mascot";
 import { Dialog } from "../../components/Dialog";
 import { levelById, mascotDisplayName, seedWonderedSame, teacherById, type Question, type Teacher } from "../../data";
@@ -31,7 +31,7 @@ export function QuestionDetailScreen() {
           </svg>
           Back
         </button>
-        {question && <MoreMenu />}
+        {question && <MoreMenu question={question} />}
       </div>
       {question ? <QuestionBody question={question} /> : <Missing />}
     </div>
@@ -204,16 +204,33 @@ const REPORT_REASONS = [
   { value: "other", label: "Something else" },
 ] as const;
 
-/** The top bar's More button: a small menu with Report, which opens the report form. */
-function MoreMenu() {
+type MenuAction = "report" | "edit" | "take-back";
+
+/**
+ * The top bar's More button: a small menu. Your own unanswered question can be
+ * edited or taken back; anyone else's can be reported. Your answered question
+ * has nothing to change, so no menu.
+ */
+function MoreMenu({ question }: { question: Question }) {
   const [open, setOpen] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  const [dialog, setDialog] = useState<MenuAction | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const firstItemRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+
+  const items: { action: MenuAction; icon: string; label: string }[] = question.mine
+    ? question.answer
+      ? []
+      : [
+          { action: "edit", icon: "✏️", label: "Edit question" },
+          { action: "take-back", icon: "↩️", label: "Take back question" },
+        ]
+    : [{ action: "report", icon: "🚩", label: "Report question" }];
 
   useEffect(() => {
-    if (open) firstItemRef.current?.focus();
+    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, [open]);
+
+  if (items.length === 0) return null;
 
   const close = () => {
     setOpen(false);
@@ -221,6 +238,13 @@ function MoreMenu() {
   };
 
   const onMenuKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const all = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+      return;
+    }
     if (e.key === "Escape" || e.key === "Tab") {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -248,27 +272,104 @@ function MoreMenu() {
         </svg>
       </button>
       {open && (
-        <ul className="more__menu" role="menu" aria-label="More" onKeyDown={onMenuKey}>
-          <li role="none">
-            <button
-              ref={firstItemRef}
-              type="button"
-              role="menuitem"
-              className="more__item"
-              onClick={() => {
-                // Focus goes back to More first, so the report form returns it there when it closes.
-                close();
-                setReporting(true);
-              }}
-            >
-              <span aria-hidden="true">🚩</span>
-              Report question
-            </button>
-          </li>
+        <ul ref={menuRef} className="more__menu" role="menu" aria-label="More" onKeyDown={onMenuKey}>
+          {items.map((item) => (
+            <li key={item.action} role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="more__item"
+                onClick={() => {
+                  // Focus goes back to More first, so the dialog returns it there when it closes.
+                  close();
+                  setDialog(item.action);
+                }}
+              >
+                <span aria-hidden="true">{item.icon}</span>
+                {item.label}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
-      {reporting && <ReportDialog onClose={() => setReporting(false)} />}
+      {dialog === "report" && <ReportDialog onClose={() => setDialog(null)} />}
+      {dialog === "edit" && <EditDialog question={question} onClose={() => setDialog(null)} />}
+      {dialog === "take-back" && <TakeBackDialog question={question} onClose={() => setDialog(null)} />}
     </div>
+  );
+}
+
+function EditDialog({ question, onClose }: { question: Question; onClose: () => void }) {
+  const { edit } = useFeed();
+  const toast = useToast();
+  const [title, setTitle] = useState(question.title);
+  const [body, setBody] = useState(question.body);
+  const titleId = useId();
+  const bodyId = useId();
+  return (
+    <Dialog title="Edit your question" description="Teachers see the new wording straight away." onDismiss={onClose}>
+      <form
+        className="edit-question"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!title.trim()) return;
+          edit(question.id, { title, body });
+          onClose();
+          toast.show({ title: "Question updated" });
+        }}
+      >
+        <label htmlFor={titleId} className="edit-question__label">
+          Your question
+        </label>
+        <textarea id={titleId} rows={3} maxLength={280} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label htmlFor={bodyId} className="edit-question__label">
+          Details (optional)
+        </label>
+        <textarea id={bodyId} rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <div className="dialog__actions">
+          <button type="button" className="dialog__button" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="dialog__button dialog__button--primary" disabled={!title.trim()}>
+            Save
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function TakeBackDialog({ question, onClose }: { question: Question; onClose: () => void }) {
+  const { remove } = useFeed();
+  const { dispatch } = useNav();
+  const toast = useToast();
+  const keepRef = useRef<HTMLButtonElement>(null);
+  return (
+    <Dialog
+      role="alertdialog"
+      title="Take back your question?"
+      description="It will be removed for everyone, along with any replies."
+      onDismiss={onClose}
+      initialFocus={keepRef}
+    >
+      <div className="dialog__actions">
+        <button ref={keepRef} type="button" className="dialog__button" onClick={onClose}>
+          Keep it
+        </button>
+        <button
+          type="button"
+          className="dialog__button dialog__button--primary"
+          onClick={() => {
+            onClose();
+            dispatch({ type: "back" });
+            remove(question.id);
+            toast.show({ title: "Your question is taken back" });
+          }}
+        >
+          Take back
+        </button>
+      </div>
+    </Dialog>
   );
 }
 

@@ -279,3 +279,78 @@
 label.ask__legend {
   margin-bottom: calc(-1 * var(--space-1));
 }
+
+/* ---------- Already asked? and the one-time tip ---------- */
+
+.ask__resume {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.ask__similar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--group-today);
+}
+.ask__similar-title {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.ask__similar-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ask__similar-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.ask__similar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.ask__similar-item:hover {
+  background: var(--white-a72);
+}
+.ask__similar-q {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ask__similar-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.ask__coach {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.ask__coach p {
+  flex: 1;
+  padding-top: 6px;
+}
+.ask__coach-link {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--violet);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.ask__coach-close {
+  flex: none;
+}
