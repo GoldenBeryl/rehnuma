@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { CAMPUS_SIZE, clampToCampus, type Point } from "../../campus/geometry";
-import { PX_PER_UNIT, TILT_DEG } from "./CampusMap";
+import { clampToCampus, type Point } from "../../campus/geometry";
+import { PX_PER_UNIT, type PlaneScale } from "./CampusMap";
 
 export interface YouAreHereProps {
   at: Point;
@@ -11,6 +11,8 @@ export interface YouAreHereProps {
   /** Live device heading in degrees from north, or null when north-up. */
   heading: number | null;
   onMove: (p: Point) => void;
+  /** From CampusMap: map units per screen px, so a drag follows the finger at any zoom. */
+  unitsPerScreenPx: PlaneScale["unitsPerScreenPx"];
 }
 
 /** Arrow keys move the dot this many metres; with Shift, the larger step. */
@@ -22,23 +24,14 @@ const BIG_STEP = 20;
  * (it doesn't pan the map) or focus it and use the arrow keys to say where
  * you are. When a place is selected, a dashed route and an arrow point to it.
  */
-export function YouAreHere({ at, placeName, toward, heading, onMove }: YouAreHereProps) {
+export function YouAreHere({ at, placeName, toward, heading, onMove, unitsPerScreenPx }: YouAreHereProps) {
   const drag = useRef<{ id: number; x: number; y: number; from: Point; scale: { x: number; y: number } } | null>(null);
-
-  /** Map units per screen px, measured from the drawn ground (falls back to the unzoomed scale). */
-  const measureScale = (el: HTMLElement) => {
-    const ground = el.closest(".campus-plane")?.querySelector(".campus-plane__ground")?.getBoundingClientRect();
-    if (ground && ground.width > 0 && ground.height > 0)
-      return { x: CAMPUS_SIZE.width / ground.width, y: CAMPUS_SIZE.height / ground.height };
-    const lean = Math.cos((TILT_DEG * Math.PI) / 180);
-    return { x: 1 / PX_PER_UNIT, y: 1 / (PX_PER_UNIT * lean) };
-  };
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.stopPropagation(); // dragging the dot never pans the map
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: at, scale: measureScale(e.currentTarget) };
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: at, scale: unitsPerScreenPx() };
   };
 
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {

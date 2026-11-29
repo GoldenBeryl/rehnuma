@@ -1,3 +1,4 @@
+import { normaliseQuery } from "../search/normalise";
 /**
  * Campus geometry for FAST Lahore: the layout (blocks, floors, rooms, landmarks)
  * and room/block search. Pure data and functions, no React.
@@ -201,18 +202,16 @@ export type CampusMatch =
   | { kind: "room"; block: Block; floor: Floor; room: Room }
   | { kind: "block"; block: Block };
 
-/** Lower-case and drop everything but letters and digits: "CS - 12" → "cs12". */
-const normalise = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const roomIndex = new Map<string, Extract<CampusMatch, { kind: "room" }>>();
 for (const block of blocks)
   for (const fl of block.floors)
-    for (const room of fl.rooms) roomIndex.set(normalise(room.name), { kind: "room", block, floor: fl, room });
+    for (const room of fl.rooms) roomIndex.set(normaliseQuery(room.name), { kind: "room", block, floor: fl, room });
 
 const blockIndex = new Map<string, Block>();
 for (const block of blocks) {
   const id = block.id.toLowerCase();
-  for (const key of [`${id}block`, `block${id}`, normalise(block.known)]) blockIndex.set(key, block);
+  for (const key of [`${id}block`, `block${id}`, normaliseQuery(block.known)]) blockIndex.set(key, block);
 }
 
 /**
@@ -221,7 +220,7 @@ for (const block of blocks) {
  * "library" find blocks). Returns null when nothing matches.
  */
 export function searchCampus(query: string): CampusMatch | null {
-  const key = normalise(query);
+  const key = normaliseQuery(query);
   if (!key) return null;
   const room = roomIndex.get(key);
   if (room) return room;

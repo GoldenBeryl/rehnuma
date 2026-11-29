@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { blockCentre, blocks, CAMPUS_SIZE, landmarks, storeys, type Block, type Landmark, type Rect } from "../../campus/geometry";
 import { usePanZoom } from "./usePanZoom";
 
@@ -19,11 +19,19 @@ const box = (r: Rect): CSSProperties => ({
   height: r.h * PX_PER_UNIT,
 });
 
+export interface PlaneScale {
+  /** Map units per screen px right now (after zoom and tilt), measured from the drawn ground. */
+  unitsPerScreenPx: () => { x: number; y: number };
+}
+
 export interface CampusMapProps {
   selectedBlockId: string | null;
   onSelectBlock: (block: Block) => void;
-  /** Extra things drawn on the plane (the "you are here" dot), in plane px. */
-  children?: ReactNode;
+  /**
+   * Extra things drawn on the plane (the "you are here" dot), in plane px. Gets
+   * the plane's live scale so draggable things can turn screen px into map units.
+   */
+  children?: (plane: PlaneScale) => ReactNode;
   /** Fixed controls over the map's top-left corner (the compass and direction readout). */
   overlay?: ReactNode;
 }
@@ -35,6 +43,20 @@ export interface CampusMapProps {
  */
 export function CampusMap({ selectedBlockId, onSelectBlock, children, overlay }: CampusMapProps) {
   const { view, dragging, setView, zoomBy, viewportRef, handlers } = usePanZoom({ x: PLANE_W / 2, y: PLANE_H / 2 });
+  const groundRef = useRef<HTMLDivElement>(null);
+  const plane = useMemo<PlaneScale>(
+    () => ({
+      unitsPerScreenPx: () => {
+        const ground = groundRef.current?.getBoundingClientRect();
+        if (ground && ground.width > 0 && ground.height > 0)
+          return { x: CAMPUS_SIZE.width / ground.width, y: CAMPUS_SIZE.height / ground.height };
+        // Not laid out (tests): fall back to the unzoomed scale.
+        const lean = Math.cos((TILT_DEG * Math.PI) / 180);
+        return { x: 1 / PX_PER_UNIT, y: 1 / (PX_PER_UNIT * lean) };
+      },
+    }),
+    [],
+  );
 
   // Bring the selected block into the upper part of the view (the floor sheet covers the bottom).
   const lastCentred = useRef<string | null>(null);
@@ -73,7 +95,7 @@ export function CampusMap({ selectedBlockId, onSelectBlock, children, overlay }:
         >
           <div className="campus-plane" style={{ "--tilt": `${TILT_DEG}deg` } as CSSProperties}>
             <div className="campus-plane__shadow" aria-hidden="true" />
-            <div className="campus-plane__ground" aria-hidden="true">
+            <div ref={groundRef} className="campus-plane__ground" aria-hidden="true">
               <span className="campus-plane__edge campus-plane__edge--s" />
               <span className="campus-plane__edge campus-plane__edge--e" />
             </div>
@@ -83,7 +105,7 @@ export function CampusMap({ selectedBlockId, onSelectBlock, children, overlay }:
             {blocks.map((b) => (
               <BlockButton key={b.id} block={b} selected={b.id === selectedBlockId} onSelect={onSelectBlock} />
             ))}
-            {children}
+            {children?.(plane)}
           </div>
         </div>
       </div>

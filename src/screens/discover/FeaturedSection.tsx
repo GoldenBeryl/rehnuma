@@ -3,7 +3,7 @@ import { Mascot } from "../../components/Mascot";
 import { levelById, teacherById, type Question } from "../../data";
 import { useFeed } from "../../feed/FeedProvider";
 import { useNav } from "../../nav/NavProvider";
-import { usePrefersReducedMotion } from "../home/mood/usePrefersReducedMotion";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { VerifiedBadge } from "../question/VerifiedBadge";
 import { featuredQuestions } from "./featured";
 import "../question/question.css";

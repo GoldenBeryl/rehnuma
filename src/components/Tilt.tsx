@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { usePrefersReducedMotion } from "../screens/home/mood/usePrefersReducedMotion";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import "./tilt.css";
 
 const MAX_DEG = 9;

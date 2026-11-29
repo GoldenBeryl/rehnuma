@@ -3,7 +3,9 @@ import { selectionForMatch } from "../../campus/mapLink";
 import { useFeed } from "../../feed/FeedProvider";
 import { useNav } from "../../nav/NavProvider";
 import { QuestionCard } from "../question/QuestionCard";
-import { MIN_QUERY, searchDiscover, type PlaceResult } from "./search";
+import { normaliseQuery } from "../../search/normalise";
+import type { CampusMatch } from "../../campus/geometry";
+import { MIN_QUERY, searchDiscover } from "./search";
 import { TeacherCard } from "./TeacherCard";
 import "../question/question.css";
 import "./discover.css";
@@ -16,10 +18,10 @@ export function SearchSection() {
   const inputId = useId();
   const trimmed = query.trim();
   const results = useMemo(() => searchDiscover(trimmed, questions), [trimmed, questions]);
-  const searching = trimmed.replace(/[^a-z0-9]/gi, "").length >= MIN_QUERY;
+  const searching = normaliseQuery(trimmed).length >= MIN_QUERY;
   const total = results.questions.length + results.teachers.length + results.places.length;
 
-  const openPlace = (p: PlaceResult) => dispatch({ type: "openMap", select: selectionForMatch(p) });
+  const openPlace = (p: CampusMatch) => dispatch({ type: "openMap", select: selectionForMatch(p) });
 
   return (
     <div className="discover-search">
@@ -129,7 +131,7 @@ function ResultGroup({ title, children }: { title: string; children: (listLabel:
   );
 }
 
-function PlaceButton({ place, onOpen }: { place: PlaceResult; onOpen: () => void }) {
+function PlaceButton({ place, onOpen }: { place: CampusMatch; onOpen: () => void }) {
   const title = place.kind === "room" ? place.room.name : place.block.name;
   const where = place.kind === "room" ? `${place.block.name}, ${place.floor.name}` : place.block.known;
   return (

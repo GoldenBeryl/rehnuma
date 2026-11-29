@@ -145,13 +145,16 @@ export function MapScreen() {
           </div>
         }
       >
-        <YouAreHere
-          at={you}
-          placeName={atStart ? "Gate 5" : null}
-          toward={direction && !direction.inside ? { bearing: direction.bearing, units: direction.metres / METRES_PER_UNIT } : null}
-          heading={compass.heading}
-          onMove={setYou}
-        />
+        {(plane) => (
+          <YouAreHere
+            at={you}
+            placeName={atStart ? "Gate 5" : null}
+            toward={direction && !direction.inside ? { bearing: direction.bearing, units: direction.metres / METRES_PER_UNIT } : null}
+            heading={compass.heading}
+            onMove={setYou}
+            unitsPerScreenPx={plane.unitsPerScreenPx}
+          />
+        )}
       </CampusMap>
 
       {!block && (

@@ -4,7 +4,7 @@ import { levelById, moods, student, type MoodId } from "../../../data";
 import { useNav } from "../../../nav/NavProvider";
 import { MoodScene } from "./MoodScene";
 import { dayKey, loadMood, moodOfDay, saveMood, timeOfDay } from "./moodOfDay";
-import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
+import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
 
 /**
