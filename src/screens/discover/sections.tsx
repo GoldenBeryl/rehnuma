@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { FeedSection } from "./FeedSection";
 
 /**
  * Discover's sections, top to bottom. Later tickets fill these in, each with its
@@ -10,4 +11,7 @@ export interface DiscoverSection {
   Component: ComponentType;
 }
 
-export const discoverSections: DiscoverSection[] = [];
+/** Spec order, top to bottom. Discover renders sections in this order whatever order entries are listed in. */
+export const discoverSectionOrder: readonly DiscoverSection["id"][] = ["search", "featured", "browse-levels", "teachers", "feed"];
+
+export const discoverSections: DiscoverSection[] = [{ id: "feed", Component: FeedSection }];

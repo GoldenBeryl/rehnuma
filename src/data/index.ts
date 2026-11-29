@@ -7,3 +7,5 @@ export * from "./student";
 export * from "./levels";
 export * from "./moods";
 export * from "./timetable";
+export * from "./teachers";
+export * from "./questions";

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { MoodCard } from "./mood/MoodCard";
 import { UpNext } from "./UpNext";
+import { ForYouSection } from "./ForYouSection";
 
 /**
  * Home's sections, top to bottom. Each later ticket adds or replaces one entry
@@ -12,7 +13,11 @@ export interface HomeSection {
   Component: ComponentType;
 }
 
+/** Spec order, top to bottom. Home renders sections in this order whatever order entries are listed in. */
+export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "up-next", "circles", "for-you", "campus-peek"];
+
 export const homeSections: HomeSection[] = [
   { id: "mood", Component: MoodCard },
   { id: "up-next", Component: UpNext },
+  { id: "for-you", Component: ForYouSection },
 ];
