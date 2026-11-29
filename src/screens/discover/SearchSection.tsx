@@ -8,6 +8,8 @@ import type { CampusMatch } from "../../campus/geometry";
 import { MIN_QUERY, searchDiscover } from "./search";
 import { TeacherCard } from "./TeacherCard";
 import { MascotSays } from "../../components/MascotSays";
+import { useRecentSearches } from "../../search/recent";
+import { RecentSearches } from "../../search/RecentSearches";
 import "../question/question.css";
 import "./discover.css";
 
@@ -16,6 +18,7 @@ export function SearchSection() {
   const { dispatch } = useNav();
   const { questions } = useFeed();
   const [query, setQuery] = useState("");
+  const recent = useRecentSearches("discover");
   const inputId = useId();
   const trimmed = query.trim();
   const results = useMemo(() => searchDiscover(trimmed, questions), [trimmed, questions]);
@@ -56,12 +59,14 @@ export function SearchSection() {
         )}
       </form>
 
+      {!query && <RecentSearches items={recent.items} onPick={setQuery} onClear={recent.clear} />}
+
       <p className="visually-hidden" aria-live="polite">
         {searching ? (total === 0 ? `No matches for ${trimmed}` : `${total} ${total === 1 ? "result" : "results"}`) : ""}
       </p>
 
       {searching && (
-        <section className="search-results" aria-label="Search results">
+        <section className="search-results" aria-label="Search results" onClickCapture={() => recent.add(trimmed)}>
           {total === 0 ? (
             <div className="empty-state">
               <MascotSays name="spark" line="I looked everywhere!" />
