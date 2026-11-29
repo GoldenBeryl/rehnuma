@@ -483,3 +483,6 @@
   font-weight: 500;
   color: var(--ink-muted);
 }
+.waiting__retry {
+  align-self: flex-start;
+}

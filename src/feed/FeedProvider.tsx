@@ -17,6 +17,8 @@ export interface Feed {
   nudged(questionId: string): boolean;
   /** Send one quiet reminder about an unanswered question. Once per question. */
   nudge(questionId: string): void;
+  /** Send everything asked while offline. Returns how many went. */
+  sendPending(): number;
   /** The reactions on a question's answer: every reaction in order, with its count and whether the student added it. */
   reactionsFor(questionId: string): ReactionTally[];
   /** Add or take back the student's reaction. */
@@ -51,7 +53,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
   const nextId = useRef(1);
 
   const post = useCallback(
-    ({ level, text, body = "", anonymous }: NewQuestion): Question => {
+    ({ level, text, body = "", anonymous, pending = false }: NewQuestion): Question => {
       const question: Question = {
         id: `q-posted-${nextId.current++}`,
         level,
@@ -64,6 +66,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
         answer: null,
         replies: [],
         mine: true,
+        ...(pending ? { pending: true } : {}),
       };
       setQuestions((qs) => [question, ...qs]);
       return question;
@@ -92,6 +95,14 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
   );
   const [nudges, setNudges] = useState<ReadonlySet<string>>(() => new Set());
   const nudge = useCallback((questionId: string) => setNudges((n) => new Set(n).add(questionId)), []);
+  // Read through a ref so the count is right even before the state update lands.
+  const latest = useRef(questions);
+  latest.current = questions;
+  const sendPending = useCallback(() => {
+    const count = latest.current.filter((q) => q.pending).length;
+    if (count > 0) setQuestions((qs) => qs.map((q) => (q.pending ? { ...q, pending: false } : q)));
+    return count;
+  }, []);
 
   const value = useMemo<Feed>(
     () => ({
@@ -101,6 +112,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       edit,
       nudged: (questionId) => nudges.has(questionId),
       nudge,
+      sendPending,
       getQuestion: (id) => questions.find((q) => q.id === id),
       reactionsFor: (questionId) =>
         reactions.map((r) => {
@@ -111,7 +123,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       thanked: (questionId) => thanks.has(questionId),
       sendThanks,
     }),
-    [questions, post, remove, edit, nudges, nudge, mine, thanks, toggleReaction, sendThanks],
+    [questions, post, remove, edit, nudges, nudge, sendPending, mine, thanks, toggleReaction, sendThanks],
   );
   return <FeedContext.Provider value={value}>{children}</FeedContext.Provider>;
 }

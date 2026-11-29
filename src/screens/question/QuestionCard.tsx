@@ -58,7 +58,11 @@ export function QuestionCard({ question }: { question: Question }) {
           </>
         ) : (
           <>
-            <span className="question-card__waiting label label--pink">Waiting for an answer</span>
+            {question.pending ? (
+              <span className="question-card__waiting label">Not sent yet</span>
+            ) : (
+              <span className="question-card__waiting label label--pink">Waiting for an answer</span>
+            )}
             {question.activity?.writing && (
               <span className="question-card__writing">
                 <TypingDots /> {teacherById(question.activity.seenBy).shortName} is writing…

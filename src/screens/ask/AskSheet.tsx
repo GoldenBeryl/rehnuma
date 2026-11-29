@@ -11,6 +11,7 @@ import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
 import { useOncePerSession } from "../../session/SessionProvider";
 import { useToast } from "../../toast/ToastProvider";
 import { WhoToAsk } from "./WhoToAsk";
+import { useConnectivity } from "../../connectivity/ConnectivityProvider";
 import "./ask.css";
 
 /** How long "Posting…" shows before the question lands. Long enough to read, short enough not to wait. */
@@ -43,6 +44,10 @@ export function AskFlow() {
         toast.show({ title: "Okay, your question is taken back" });
       },
     };
+    if (question.pending) {
+      toast.show({ title: "Saved on your phone", detail: "It'll post as soon as you're back online.", action: undo });
+      return;
+    }
     toast.show(
       first
         ? {
@@ -95,6 +100,7 @@ export function AskSheet({
 }) {
   const { dispatch } = useNav();
   const { post, questions } = useFeed();
+  const { online } = useConnectivity();
   const close = useCallback(() => dispatch({ type: "closeAsk" }), [dispatch]);
   const [level, setLevel] = useState<LevelId | null>(initialDraft?.level ?? null);
   const [text, setText] = useState(initialDraft?.text ?? "");
@@ -157,7 +163,7 @@ export function AskSheet({
             setPosting(true);
             finishCoach();
             postTimer.current = setTimeout(() => {
-              const question = post({ level, text, body, anonymous });
+              const question = post({ level, text, body, anonymous, pending: !online });
               onPosted(question);
               close();
             }, POSTING_MS);

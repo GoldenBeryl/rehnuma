@@ -10,6 +10,8 @@ import { Sheets } from "./shell/Sheets";
 import { ToastProvider } from "./toast/ToastProvider";
 import { IntroProvider } from "./intro/IntroProvider";
 import { Intro } from "./intro/Intro";
+import { ConnectivityProvider } from "./connectivity/ConnectivityProvider";
+import { OfflineBanner } from "./connectivity/OfflineBanner";
 
 export interface AppProps {
   /** Where the app reads "now" from. Tests pass a fixed clock. */
@@ -29,25 +31,28 @@ export function App({
   intro,
 }: AppProps) {
   return (
-    <ClockProvider clock={now}>
-      <NavProvider initial={nav}>
-        <FeedProvider>
-          <SessionProvider latencyMs={latencyMs}>
-            <IntroProvider initial={intro}>
-              <PhoneFrame>
-                <ToastProvider>
-                  <div className="app">
-                    <Screens />
-                    <BottomNav />
-                    <Sheets />
-                    <Intro />
-                  </div>
-                </ToastProvider>
-              </PhoneFrame>
-            </IntroProvider>
-          </SessionProvider>
-        </FeedProvider>
-      </NavProvider>
-    </ClockProvider>
+    <ConnectivityProvider>
+      <ClockProvider clock={now}>
+        <NavProvider initial={nav}>
+          <FeedProvider>
+            <SessionProvider latencyMs={latencyMs}>
+              <IntroProvider initial={intro}>
+                <PhoneFrame>
+                  <ToastProvider>
+                    <div className="app">
+                      <OfflineBanner />
+                      <Screens />
+                      <BottomNav />
+                      <Sheets />
+                      <Intro />
+                    </div>
+                  </ToastProvider>
+                </PhoneFrame>
+              </IntroProvider>
+            </SessionProvider>
+          </FeedProvider>
+        </NavProvider>
+      </ClockProvider>
+    </ConnectivityProvider>
   );
 }
