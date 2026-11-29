@@ -1,10 +1,8 @@
-import { blocks, defaultFloor, searchCampus, type Block, type Floor, type Room } from "../../campus/geometry";
+import { blocks, searchCampus, type CampusMatch } from "../../campus/geometry";
 import { teachers, type Question, type Teacher } from "../../data";
 
 /** A place result: a room (with its block and floor) or a whole block. */
-export type PlaceResult =
-  | { kind: "room"; block: Block; floor: Floor; room: Room }
-  | { kind: "block"; block: Block; floor: number };
+export type PlaceResult = CampusMatch;
 
 export interface DiscoverResults {
   questions: Question[];
@@ -36,9 +34,9 @@ export function searchDiscover(query: string, questions: readonly Question[]): D
 
   const places: PlaceResult[] = [];
   const exact = searchCampus(query);
-  if (exact?.kind === "block") places.push({ kind: "block", block: exact.block, floor: defaultFloor(exact.block) });
+  if (exact?.kind === "block") places.push(exact);
   for (const block of blocks) {
-    if (exact?.kind !== "block" && has(key, block.name, block.known)) places.push({ kind: "block", block, floor: defaultFloor(block) });
+    if (exact?.kind !== "block" && has(key, block.name, block.known)) places.push({ kind: "block", block });
     for (const floor of block.floors)
       for (const room of floor.rooms) if (has(key, room.name)) places.push({ kind: "room", block, floor, room });
   }

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { FeedSection } from "./FeedSection";
+import { BrowseLevels } from "./BrowseLevels";
 import { SearchSection } from "./SearchSection";
 import { FeaturedSection } from "./FeaturedSection";
 import { TeachersSection } from "./TeachersSection";
@@ -18,6 +19,7 @@ export interface DiscoverSection {
 export const discoverSectionOrder: readonly DiscoverSection["id"][] = ["search", "featured", "browse-levels", "teachers", "feed"];
 
 export const discoverSections: DiscoverSection[] = [
+  { id: "browse-levels", Component: BrowseLevels },
   { id: "feed", Component: FeedSection },
   { id: "search", Component: SearchSection },
   { id: "featured", Component: FeaturedSection },

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { selectionForMatch } from "../../campus/mapLink";
 import { useFeed } from "../../feed/FeedProvider";
 import { useNav } from "../../nav/NavProvider";
 import { QuestionCard } from "../question/QuestionCard";
@@ -18,14 +19,7 @@ export function SearchSection() {
   const searching = trimmed.replace(/[^a-z0-9]/gi, "").length >= MIN_QUERY;
   const total = results.questions.length + results.teachers.length + results.places.length;
 
-  const openPlace = (p: PlaceResult) =>
-    dispatch({
-      type: "openMap",
-      select:
-        p.kind === "room"
-          ? { blockId: p.block.id, floor: p.floor.level, roomId: p.room.id }
-          : { blockId: p.block.id, floor: p.floor, roomId: null },
-    });
+  const openPlace = (p: PlaceResult) => dispatch({ type: "openMap", select: selectionForMatch(p) });
 
   return (
     <div className="discover-search">
