@@ -10,6 +10,14 @@ async function openForkQuestion() {
   return app;
 }
 
+/** Someone else's question (only those can be reported). */
+async function openOthersQuestion() {
+  const app = renderApp();
+  await app.user.click(screen.getByRole("button", { name: "Discover" }));
+  await app.user.click(screen.getByRole("button", { name: /er diagram in assignment 2/i }));
+  return app;
+}
+
 const answer = () => screen.getByRole("region", { name: "Answer" });
 
 describe("the teacher behind an answer", () => {
@@ -83,7 +91,7 @@ describe("you're not alone", () => {
 
 describe("reporting a question", () => {
   it("More → Report opens a small form; sending it thanks you and closes", async () => {
-    const { user } = await openForkQuestion();
+    const { user } = await openOthersQuestion();
 
     const more = screen.getByRole("button", { name: "More" });
     expect(more).toHaveAttribute("aria-expanded", "false");
@@ -111,7 +119,7 @@ describe("reporting a question", () => {
   });
 
   it("Cancel closes the report without sending", async () => {
-    const { user } = await openForkQuestion();
+    const { user } = await openOthersQuestion();
     await user.click(screen.getByRole("button", { name: "More" }));
     await user.click(screen.getByRole("menuitem", { name: /report/i }));
 
@@ -122,7 +130,7 @@ describe("reporting a question", () => {
   });
 
   it("Escape closes the More menu and returns focus to its button", async () => {
-    const { user } = await openForkQuestion();
+    const { user } = await openOthersQuestion();
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByRole("menuitem", { name: /report/i })).toHaveFocus();
 

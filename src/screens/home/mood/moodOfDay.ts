@@ -1,4 +1,4 @@
-import { moodSuggestions, quotesByMood, type MoodId, type MoodSuggestion, type Quote } from "../../../data";
+import { moodSuggestions, quotesByMood, seedMoodHistory, type MoodId, type MoodSuggestion, type Quote } from "../../../data";
 
 /** Local calendar day, "2026-03-02". The mood and its quote are per day. */
 export function dayKey(date: Date): string {
@@ -46,7 +46,57 @@ export function loadMood(today: Date): MoodId | null {
 export function saveMood(mood: MoodId, today: Date): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ mood, day: dayKey(today) }));
+    const history = loadHistory();
+    history[dayKey(today)] = mood;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {
     // storage unavailable: the pick lasts for this session only
+  }
+}
+
+const HISTORY_KEY = "rehnuma.moodHistory";
+
+function loadHistory(): Record<string, MoodId> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "{}") as Record<string, string>;
+    return Object.fromEntries(Object.entries(saved).filter(([, m]) => moodIds.includes(m as MoodId))) as Record<string, MoodId>;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * How many days in a row, ending today, have been Overwhelmed: today's pick,
+ * then earlier days from storage, falling back to the demo seed.
+ */
+export function overwhelmedStreak(today: Date, todaysMood: MoodId | null): number {
+  if (todaysMood !== "overwhelmed") return 0;
+  const history = loadHistory();
+  let streak = 1;
+  for (let back = 1; back <= 14; back++) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    const mood = history[dayKey(day)] ?? seedMoodHistory.find((s) => s.daysAgo === back)?.mood;
+    if (mood !== "overwhelmed") break;
+    streak++;
+  }
+  return streak;
+}
+
+const DISMISS_KEY = "rehnuma.safetyNet.dismissed";
+
+/** The safety net was set aside today ("Not now"); it may come back another day. */
+export function safetyNetDismissed(today: Date): boolean {
+  try {
+    return localStorage.getItem(DISMISS_KEY) === dayKey(today);
+  } catch {
+    return false;
+  }
+}
+
+export function dismissSafetyNet(today: Date): void {
+  try {
+    localStorage.setItem(DISMISS_KEY, dayKey(today));
+  } catch {
+    // storage unavailable: it stays dismissed for this view only
   }
 }

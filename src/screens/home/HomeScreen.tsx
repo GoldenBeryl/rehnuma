@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { homeSectionOrder, homeSections, type HomeSection } from "./sections";
+import { PullToRefresh } from "./PullToRefresh";
 import "./home.css";
 
 const ordered = [...homeSections].sort((a, b) => homeSectionOrder.indexOf(a.id) - homeSectionOrder.indexOf(b.id));
@@ -22,6 +23,7 @@ export function HomeScreen() {
   let index = 0;
   return (
     <div className="screen screen--home">
+      <PullToRefresh />
       {groups.map((g, gi) => {
         const sections = ordered.filter((s) => g.sections.includes(s.id));
         if (gi === groups.length - 1) sections.push(...leftovers);

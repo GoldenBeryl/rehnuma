@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Mascot } from "../../components/Mascot";
 import { Dialog } from "../../components/Dialog";
 import { levelById, mascotDisplayName, seedWonderedSame, teacherById, type Question, type Teacher } from "../../data";
@@ -9,6 +9,9 @@ import { useFeed } from "../../feed/FeedProvider";
 import { formatAgo } from "../../feed/time";
 import { useToast } from "../../toast/ToastProvider";
 import { VerifiedBadge } from "./VerifiedBadge";
+import { TypingDots } from "./TypingDots";
+import { backToCard } from "../../motion/viewTransition";
+import { useHasScrolled, useScrolledPast } from "../../hooks/useScrolledPast";
 import { OfficeHours, TeacherAvatar } from "./TeacherBits";
 import "./question.css";
 import "./teacher-bits.css";
@@ -19,31 +22,40 @@ export function QuestionDetailScreen() {
   const { getQuestion } = useFeed();
   const overlay = topOverlay(state);
   const question = overlay?.screen === "question" ? getQuestion(overlay.questionId) : undefined;
-  const back = () => dispatch({ type: "back" });
+  const back = () => backToCard(question?.id ?? null, () => dispatch({ type: "back" }));
+  const heroRef = useRef<HTMLElement>(null);
+  const titlePassed = useScrolledPast(heroRef);
+  const barRef = useRef<HTMLDivElement>(null);
+  const scrolled = useHasScrolled(barRef);
 
   return (
     <div className="screen question-detail">
-      <div className="top-bar">
+      <div ref={barRef} className="top-bar top-bar--sticky" data-scrolled={scrolled || undefined} data-titled={titlePassed || undefined}>
         <button type="button" className="back-button" onClick={back}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Back
         </button>
-        {question && <MoreMenu />}
+        {question && (
+          <span className="top-bar__title" aria-hidden="true">
+            {question.title}
+          </span>
+        )}
+        {question && <MoreMenu question={question} />}
       </div>
-      {question ? <QuestionBody question={question} /> : <Missing />}
+      {question ? <QuestionBody question={question} heroRef={heroRef} /> : <Missing />}
     </div>
   );
 }
 
-function QuestionBody({ question }: { question: Question }) {
+/** `heroRef` is the question title: it takes focus on open, and the top bar shows a compact title once it scrolls away. */
+function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefObject<HTMLElement | null> }) {
   const now = useNow();
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const level = levelById(question.level);
+    const level = levelById(question.level);
 
   // Move focus to the title so screen readers start at the question.
-  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => heroRef.current?.focus({ preventScroll: true }), [heroRef]);
 
   return (
     <>
@@ -55,7 +67,7 @@ function QuestionBody({ question }: { question: Question }) {
           <span className="label">{level.name}</span>
           {question.topic && <span className="question-hero__topic">{question.topic}</span>}
         </div>
-        <h1 ref={titleRef} tabIndex={-1} className="question-hero__title">
+        <h1 ref={heroRef as RefObject<HTMLHeadingElement>} tabIndex={-1} className="question-hero__title">
           {question.title}
         </h1>
         {question.body && <p className="question-hero__body">{question.body}</p>}
@@ -73,12 +85,7 @@ function QuestionBody({ question }: { question: Question }) {
           ago={formatAgo(question.answer.answeredAt, now)}
         />
       ) : (
-        <section className="card waiting" aria-label="Answer">
-          <span className="label label--pink">Waiting for an answer</span>
-          <p className="waiting__body">
-            {level.name} teachers usually reply within a day. We'll show their answer here, marked with a verified badge.
-          </p>
-        </section>
+<Waiting question={question} />
       )}
 
       <section className="replies" aria-labelledby="replies-title">
@@ -208,16 +215,33 @@ const REPORT_REASONS = [
   { value: "other", label: "Something else" },
 ] as const;
 
-/** The top bar's More button: a small menu with Report, which opens the report form. */
-function MoreMenu() {
+type MenuAction = "report" | "edit" | "take-back";
+
+/**
+ * The top bar's More button: a small menu. Your own unanswered question can be
+ * edited or taken back; anyone else's can be reported. Your answered question
+ * has nothing to change, so no menu.
+ */
+function MoreMenu({ question }: { question: Question }) {
   const [open, setOpen] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  const [dialog, setDialog] = useState<MenuAction | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const firstItemRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+
+  const items: { action: MenuAction; icon: string; label: string }[] = question.mine
+    ? question.answer
+      ? []
+      : [
+          { action: "edit", icon: "✏️", label: "Edit question" },
+          { action: "take-back", icon: "↩️", label: "Take back question" },
+        ]
+    : [{ action: "report", icon: "🚩", label: "Report question" }];
 
   useEffect(() => {
-    if (open) firstItemRef.current?.focus();
+    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, [open]);
+
+  if (items.length === 0) return null;
 
   const close = () => {
     setOpen(false);
@@ -225,6 +249,13 @@ function MoreMenu() {
   };
 
   const onMenuKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const all = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      all[(at + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+      return;
+    }
     if (e.key === "Escape" || e.key === "Tab") {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -252,27 +283,104 @@ function MoreMenu() {
         </svg>
       </button>
       {open && (
-        <ul className="more__menu" role="menu" aria-label="More" onKeyDown={onMenuKey}>
-          <li role="none">
-            <button
-              ref={firstItemRef}
-              type="button"
-              role="menuitem"
-              className="more__item"
-              onClick={() => {
-                // Focus goes back to More first, so the report form returns it there when it closes.
-                close();
-                setReporting(true);
-              }}
-            >
-              <span aria-hidden="true">🚩</span>
-              Report question
-            </button>
-          </li>
+        <ul ref={menuRef} className="more__menu" role="menu" aria-label="More" onKeyDown={onMenuKey}>
+          {items.map((item) => (
+            <li key={item.action} role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="more__item"
+                onClick={() => {
+                  // Focus goes back to More first, so the dialog returns it there when it closes.
+                  close();
+                  setDialog(item.action);
+                }}
+              >
+                <span aria-hidden="true">{item.icon}</span>
+                {item.label}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
-      {reporting && <ReportDialog onClose={() => setReporting(false)} />}
+      {dialog === "report" && <ReportDialog onClose={() => setDialog(null)} />}
+      {dialog === "edit" && <EditDialog question={question} onClose={() => setDialog(null)} />}
+      {dialog === "take-back" && <TakeBackDialog question={question} onClose={() => setDialog(null)} />}
     </div>
+  );
+}
+
+function EditDialog({ question, onClose }: { question: Question; onClose: () => void }) {
+  const { edit } = useFeed();
+  const toast = useToast();
+  const [title, setTitle] = useState(question.title);
+  const [body, setBody] = useState(question.body);
+  const titleId = useId();
+  const bodyId = useId();
+  return (
+    <Dialog title="Edit your question" description="Teachers see the new wording straight away." onDismiss={onClose}>
+      <form
+        className="edit-question"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!title.trim()) return;
+          edit(question.id, { title, body });
+          onClose();
+          toast.show({ title: "Question updated" });
+        }}
+      >
+        <label htmlFor={titleId} className="edit-question__label">
+          Your question
+        </label>
+        <textarea id={titleId} rows={3} maxLength={280} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label htmlFor={bodyId} className="edit-question__label">
+          Details (optional)
+        </label>
+        <textarea id={bodyId} rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <div className="dialog__actions">
+          <button type="button" className="dialog__button" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="dialog__button dialog__button--primary" disabled={!title.trim()}>
+            Save
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function TakeBackDialog({ question, onClose }: { question: Question; onClose: () => void }) {
+  const { remove } = useFeed();
+  const { dispatch } = useNav();
+  const toast = useToast();
+  const keepRef = useRef<HTMLButtonElement>(null);
+  return (
+    <Dialog
+      role="alertdialog"
+      title="Take back your question?"
+      description="It will be removed for everyone, along with any replies."
+      onDismiss={onClose}
+      initialFocus={keepRef}
+    >
+      <div className="dialog__actions">
+        <button ref={keepRef} type="button" className="dialog__button" onClick={onClose}>
+          Keep it
+        </button>
+        <button
+          type="button"
+          className="dialog__button dialog__button--primary"
+          onClick={() => {
+            onClose();
+            dispatch({ type: "back" });
+            remove(question.id);
+            toast.show({ title: "Your question is taken back" });
+          }}
+        >
+          Take back
+        </button>
+      </div>
+    </Dialog>
   );
 }
 
@@ -314,6 +422,81 @@ function ReportDialog({ onClose }: { onClose: () => void }) {
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Hours before the asker may send one gentle nudge. */
+const NUDGE_AFTER_HOURS = 24;
+
+/**
+ * An unanswered question: who has seen it, whether they're writing, and, for
+ * your own question after a day, one gentle nudge.
+ */
+function Waiting({ question }: { question: Question }) {
+  const now = useNow();
+  const { nudged, nudge } = useFeed();
+  const toast = useToast();
+  const level = levelById(question.level);
+  const activity = question.activity;
+  const seer = activity ? teacherById(activity.seenBy) : null;
+  const hoursWaiting = (now.getTime() - new Date(question.askedAt).getTime()) / 3_600_000;
+  const canNudge = question.mine && hoursWaiting >= NUDGE_AFTER_HOURS;
+  const sent = nudged(question.id);
+
+  return (
+    <section className="card waiting" aria-label="Answer">
+      <span className="label label--pink">Waiting for an answer</span>
+      {seer && activity ? (
+        <div className="waiting__presence">
+          <p className="waiting__seen">
+            <EyeIcon />
+            Seen by {seer.name} · {formatAgo(activity.seenAt, now)}
+          </p>
+          {activity.writing && (
+            <p className="waiting__writing">
+              <TypingDots />
+              {`${seer.shortName} is writing an answer`}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="waiting__seen">
+          <EyeIcon />
+          Not seen yet
+        </p>
+      )}
+      <p className="waiting__body">
+        {level.name} teachers usually reply within a day. We'll show their answer here, marked with a verified badge.
+      </p>
+      {canNudge && (
+        <div className="waiting__nudge">
+          <p className="waiting__nudge-text">
+            <strong>Still stuck?</strong> Send {level.name} teachers one quiet reminder. Nobody sees who nudged.
+          </p>
+          <button
+            type="button"
+            className="pill-button"
+            aria-disabled={sent}
+            onClick={() => {
+              if (sent) return;
+              nudge(question.id);
+              toast.show({ title: `We'll send ${level.name} teachers one quiet reminder.` });
+            }}
+          >
+            {sent ? "Nudged · we'll let you know" : "Nudge gently"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" fill="currentColor" />
+    </svg>
   );
 }
 

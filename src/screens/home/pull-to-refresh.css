@@ -1,0 +1,50 @@
+/* Pull to refresh: a gap that opens above Home with Spark in it. */
+.ptr {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: calc(-1 * var(--space-4));
+  flex: none;
+}
+.ptr:not([data-phase="pulling"]) {
+  transition: height var(--dur-med) var(--ease-spring-soft);
+}
+.ptr__inner {
+  position: absolute;
+  bottom: var(--space-2);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.ptr__mascot {
+  display: inline-flex;
+  transform-origin: 50% 100%;
+}
+.ptr__label {
+  padding-bottom: 6px;
+  font-family: var(--font-hand);
+  font-size: var(--text-hand);
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ptr[data-phase="refreshing"] .ptr__mascot {
+    animation: ptr-hop 450ms var(--ease-bounce) infinite alternate;
+  }
+}
+@keyframes ptr-hop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+  }
+}
+.screen--home {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.screen--home :is(input, textarea) {
+  user-select: text;
+}

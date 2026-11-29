@@ -24,6 +24,13 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - Home: three tinted groups (Today opens on the violet mood stage; Your people; Campus). `--group-*` tokens, `.home-group` in `home.css`.
 - Everywhere: no floating shadows. Question lists are one white panel of hairline rows (transparent inside a Home group); `.card`, search and teacher tiles are outlined, not lifted. Wave dividers removed.
 
+## Round 4 (done, merged 2026-11-29)
+- Waiting with company: "Seen by …", "… is writing an answer" (seed `activity` on questions); your own question can be nudged once after 24h. Edit / Take back your own unanswered question from More.
+- Mood picker is four words in the display serif with a lime highlighter stroke (no pills). Three Overwhelmed days in a row (seed history + today) shows a dismissible note with Dr. Sana's office hours.
+- Jumu'ah break in Up next on Fridays. Roman Urdu search and a time-of-day greeting (Subah / Salam / Shaam / Shab bakhair).
+- Ask: "Already asked?" suggestions (draft kept when you peek), a one-time details tip.
+- Shared-element card → question hero; Discover's large title shrinks into a compact bar; question top bar frosts on scroll and shows the title; pull to refresh on Home; paper grain on Home's groups.
+
 ## Conventions worth remembering
 - Lime only for active tab, Post, selected states. Text on violet is ink, never white.
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.

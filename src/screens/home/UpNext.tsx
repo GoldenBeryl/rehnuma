@@ -3,7 +3,7 @@ import { useNow } from "../../clock/clock";
 import { timetable } from "../../data";
 import { selectionForRoom } from "../../campus/mapLink";
 import { useNav } from "../../nav/NavProvider";
-import { formatClassTime, upNext, type UpcomingClass } from "../../schedule/schedule";
+import { formatClassTime, jumuahBreak, upNext, type JumuahBreak, type UpcomingClass } from "../../schedule/schedule";
 import { Mascot } from "../../components/Mascot";
 import { SpeechBubble } from "../../components/SpeechBubble";
 import "./up-next.css";
@@ -13,6 +13,10 @@ export function UpNext() {
   const now = useNow();
   const headingId = useId();
   const { classes, doneForToday } = upNext(timetable, now);
+  const jumuah = jumuahBreak(classes, now);
+  // The break slots in by time among the classes (after Friday's last class).
+  const before = jumuah ? classes.filter((c) => c.startsAt < jumuah.startsAt) : classes;
+  const after = jumuah ? classes.filter((c) => c.startsAt >= jumuah.startsAt) : [];
 
   return (
     <div role="region" aria-labelledby={headingId} className="up-next">
@@ -38,7 +42,11 @@ export function UpNext() {
       )}
 
       <ol className="up-next__list">
-        {classes.map((c) => (
+        {before.map((c) => (
+          <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
+        ))}
+        {jumuah && <JumuahRow item={jumuah} />}
+        {after.map((c) => (
           <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
         ))}
       </ol>
@@ -79,6 +87,30 @@ function ClassRow({ item }: { item: UpcomingClass }) {
         <span className="room-chip__room">{entry.room}</span>
         <span className="room-chip__block">{entry.block}-Block</span>
       </button>
+    </li>
+  );
+}
+
+/** Friday's prayer break, quieter than a class: no room chip, just where it is. */
+function JumuahRow({ item }: { item: JumuahBreak }) {
+  return (
+    <li className="up-next__row up-next__row--break">
+      <div className="up-next__time">
+        <span className="up-next__start">{formatClassTime(item.startsAt)}</span>
+        <span className="up-next__day">{item.dayLabel}</span>
+      </div>
+      <div className="up-next__course">
+        <span className="up-next__name">Jumu'ah break</span>
+        <span className="up-next__meta">
+          Until {formatClassTime(item.endsAt)} · {item.place}
+        </span>
+      </div>
+      <span className="up-next__break-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 20h16M6 20v-7a6 6 0 0 1 12 0v7M12 7V4M10.5 4.5h3" />
+          <path d="M10 20v-3a2 2 0 0 1 4 0v3" />
+        </svg>
+      </span>
     </li>
   );
 }

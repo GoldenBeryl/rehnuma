@@ -106,7 +106,7 @@ export function MapScreen() {
             id={inputId}
             className="map-search__input"
             type="search"
-            placeholder="Find a room, e.g. CS-12"
+            placeholder="CS-12, library, canteen kahan…"
             autoComplete="off"
             spellCheck={false}
             value={query}

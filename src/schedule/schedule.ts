@@ -1,4 +1,4 @@
-import type { TimetableClass } from "../data";
+import { jumuah, type TimetableClass } from "../data";
 
 /** How a class's day reads relative to "now": "Today", "Tomorrow" or a weekday name. */
 export type DayLabel = "Today" | "Tomorrow" | (string & {});
@@ -66,6 +66,31 @@ export function upNext(timetable: readonly TimetableClass[], now: Date, limit = 
   const hadClassesToday = timetable.some((c) => c.day === now.getDay());
   const doneForToday = hadClassesToday && !classes.some((c) => c.dayLabel === "Today");
   return { classes, doneForToday };
+}
+
+export interface JumuahBreak {
+  startsAt: Date;
+  endsAt: Date;
+  dayLabel: DayLabel;
+  place: string;
+}
+
+/**
+ * The Jumu'ah break to show alongside Up next: today's if it's Friday and the
+ * prayer hasn't finished, otherwise the Friday of any listed class. Null if
+ * none of the listed days is a Friday.
+ */
+export function jumuahBreak(classes: readonly UpcomingClass[], now: Date): JumuahBreak | null {
+  const today = startOfDay(now);
+  const days = [today, ...classes.map((c) => startOfDay(c.startsAt))];
+  for (const day of days) {
+    if (day.getDay() !== jumuah.day) continue;
+    const startsAt = at(day, jumuah.start);
+    const endsAt = at(day, jumuah.end);
+    if (endsAt <= now) continue;
+    return { startsAt, endsAt, dayLabel: dayLabel(day, today), place: jumuah.place };
+  }
+  return null;
 }
 
 /** "8:30 AM" style time. */

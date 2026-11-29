@@ -18,6 +18,16 @@ export interface Reply {
   at: string;
 }
 
+/** What has happened to an unanswered question so far: a teacher saw it, and may be writing. */
+export interface QuestionActivity {
+  /** The teacher (id in `teachers`) who opened it. */
+  seenBy: string;
+  /** ISO date-time. */
+  seenAt: string;
+  /** True while that teacher has an answer in progress. */
+  writing?: boolean;
+}
+
 export interface Question {
   id: string;
   level: LevelId;
@@ -35,6 +45,10 @@ export interface Question {
   askedAt: string;
   answer: Answer | null;
   replies: Reply[];
+  /** Set on unanswered questions a teacher has already opened. */
+  activity?: QuestionActivity;
+  /** The demo student asked this (also when they asked anonymously). */
+  mine?: boolean;
 }
 
 /**
@@ -165,6 +179,7 @@ export const seedQuestions: readonly Question[] = [
     topic: "Database Systems",
     askedAt: "2026-03-01T19:20:00",
     answer: null,
+    activity: { seenBy: "kamran-saeed", seenAt: "2026-03-02T07:15:00" },
     replies: [{ id: "r1", author: "Hassan Ahmed", text: "Upvoting this, would really help.", at: "2026-03-01T21:00:00" }],
   },
   {
@@ -248,6 +263,7 @@ export const seedQuestions: readonly Question[] = [
     topic: "Database Systems",
     askedAt: "2026-03-01T12:00:00",
     answer: null,
+    activity: { seenBy: "usman-raza", seenAt: "2026-03-02T07:40:00", writing: true },
     replies: [],
   },
 
@@ -295,9 +311,11 @@ export const seedQuestions: readonly Question[] = [
     anonymous: true,
     section: "4B",
     topic: "CS-12",
-    askedAt: "2026-03-01T10:40:00",
+    askedAt: "2026-02-28T10:40:00",
     answer: null,
     replies: [],
+    activity: { seenBy: "mahnoor-ali", seenAt: "2026-03-01T13:05:00" },
+    mine: true,
   },
   {
     id: "q-quiet-study-room",

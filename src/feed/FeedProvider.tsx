@@ -9,8 +9,14 @@ export interface Feed {
   getQuestion(id: string): Question | undefined;
   /** Post a question as the demo student. It goes to the top of the feed, unanswered. Session only. */
   post(input: NewQuestion): Question;
-  /** Take a question back out of the feed (Undo after posting). */
+  /** Take a question back out of the feed (Undo after posting, or "Take back" later). */
   remove(id: string): void;
+  /** Change the student's own question's title and details. */
+  edit(id: string, changes: { title: string; body: string }): void;
+  /** Whether the student has already nudged teachers about this question. */
+  nudged(questionId: string): boolean;
+  /** Send one quiet reminder about an unanswered question. Once per question. */
+  nudge(questionId: string): void;
   /** The reactions on a question's answer: every reaction in order, with its count and whether the student added it. */
   reactionsFor(questionId: string): ReactionTally[];
   /** Add or take back the student's reaction. */
@@ -38,7 +44,10 @@ const toLocalIso = (d: Date) => {
 /** In-memory question feed for the session, seeded with the demo questions. */
 export function FeedProvider({ children, seed = seedQuestions }: { children: ReactNode; seed?: readonly Question[] }) {
   const clock = useClock();
-  const [questions, setQuestions] = useState<readonly Question[]>(() => [...seed].sort(byNewest));
+  // The student's own seed questions are theirs whether they asked by name or anonymously.
+  const [questions, setQuestions] = useState<readonly Question[]>(() =>
+    [...seed].map((q) => (q.author === student.fullName ? { ...q, mine: true } : q)).sort(byNewest),
+  );
   const nextId = useRef(1);
 
   const post = useCallback(
@@ -54,6 +63,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
         askedAt: toLocalIso(clock()),
         answer: null,
         replies: [],
+        mine: true,
       };
       setQuestions((qs) => [question, ...qs]);
       return question;
@@ -75,12 +85,22 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
   const sendThanks = useCallback((questionId: string) => setThanks((t) => new Set(t).add(questionId)), []);
 
   const remove = useCallback((id: string) => setQuestions((qs) => qs.filter((q) => q.id !== id)), []);
+  const edit = useCallback(
+    (id: string, { title, body }: { title: string; body: string }) =>
+      setQuestions((qs) => qs.map((q) => (q.id === id && q.mine ? { ...q, title: title.trim(), body: body.trim() } : q))),
+    [],
+  );
+  const [nudges, setNudges] = useState<ReadonlySet<string>>(() => new Set());
+  const nudge = useCallback((questionId: string) => setNudges((n) => new Set(n).add(questionId)), []);
 
   const value = useMemo<Feed>(
     () => ({
       questions,
       post,
       remove,
+      edit,
+      nudged: (questionId) => nudges.has(questionId),
+      nudge,
       getQuestion: (id) => questions.find((q) => q.id === id),
       reactionsFor: (questionId) =>
         reactions.map((r) => {
@@ -91,7 +111,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
       thanked: (questionId) => thanks.has(questionId),
       sendThanks,
     }),
-    [questions, post, remove, mine, thanks, toggleReaction, sendThanks],
+    [questions, post, remove, edit, nudges, nudge, mine, thanks, toggleReaction, sendThanks],
   );
   return <FeedContext.Provider value={value}>{children}</FeedContext.Provider>;
 }

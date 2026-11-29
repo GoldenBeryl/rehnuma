@@ -40,7 +40,7 @@ describe("Home: For you", () => {
     expect(screen.getByRole("heading", { level: 1, name: /fork\(\) program/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /back/i }));
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
     expect(forYou()).toBeInTheDocument();
   });
 });

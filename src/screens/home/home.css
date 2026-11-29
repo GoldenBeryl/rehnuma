@@ -6,12 +6,26 @@
 
 .home-group {
   --group-pad: var(--space-4);
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--group-pad) var(--group-pad) var(--space-5);
   border-radius: var(--radius-xl);
   overflow: clip;
+}
+/* A light paper grain over the tint, under the content: card stock, not a flat fill. */
+.home-group::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: var(--grain-size) var(--grain-size);
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 .home-group[data-group="today"] {
   background: var(--group-today);

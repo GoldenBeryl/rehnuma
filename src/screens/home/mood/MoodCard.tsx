@@ -4,7 +4,8 @@ import { levelById, moods, student, type MoodId } from "../../../data";
 import { useNav } from "../../../nav/NavProvider";
 import { MoodScene } from "./MoodScene";
 import { LINE_MS, MoodMascot } from "./MoodMascot";
-import { dayKey, loadMood, moodOfDay, saveMood, timeOfDay } from "./moodOfDay";
+import { dayKey, loadMood, moodOfDay, overwhelmedStreak, saveMood, timeOfDay } from "./moodOfDay";
+import { SafetyNet } from "./SafetyNet";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
 
@@ -70,7 +71,9 @@ export function MoodCard() {
         <MoodMascot mood={mood} reduced={reduced} avoid={head} asleep={asleep} onWake={() => setWoken(true)} line={line} />
 
         <div className="mood-card__head" ref={head}>
-          <h1 className="mood-card__hello">Salam, {student.firstName}</h1>
+          <h1 className="mood-card__hello">
+            {greeting(now)}, {student.firstName}
+          </h1>
           <p className="mood-card__ask" id="mood-ask">
             How's today feeling?
           </p>
@@ -87,11 +90,14 @@ export function MoodCard() {
               role="radio"
               aria-checked={mood === m.id}
               tabIndex={m.id === focusable ? 0 : -1}
-              className="mood-chip"
+              className="mood-word"
               onClick={() => choose(m.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
             >
-              {m.name}
+              <svg className="mood-word__mark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 13.5C18 9.5 46 10 98 11.5l-1.5 13.5C70 27.5 34 26.5 3.5 28Z" />
+              </svg>
+              <span className="mood-word__text">{m.name}</span>
             </button>
           ))}
         </div>
@@ -129,6 +135,7 @@ export function MoodCard() {
                 <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
+            <SafetyNet streak={overwhelmedStreak(now, mood)} />
           </div>
         ) : (
           <p className="mood-card__invite">
@@ -151,6 +158,15 @@ const moodLines: Record<MoodId, string> = {
   curious: "Ooh, what shall we find?",
   overwhelmed: "Deep breath with me.",
 };
+
+/** The hello mixes languages the way students do: Roman Urdu by time of day. */
+export function greeting(now: Date): string {
+  const h = now.getHours();
+  if (h >= 5 && h < 12) return "Subah bakhair";
+  if (h >= 12 && h < 17) return "Salam";
+  if (h >= 17 && h < 21) return "Shaam bakhair";
+  return "Shab bakhair";
+}
 
 /** Late at night (23:00 to 05:00) the mascot dozes. */
 function isSleepyHour(now: Date): boolean {

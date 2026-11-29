@@ -1,0 +1,131 @@
+/* App-wide motion pieces: shared-element moves, compact title bars. */
+
+/* ---------- Shared element: question card ↔ question screen ---------- */
+
+.question-hero {
+  view-transition-name: q-shell;
+}
+.question-hero__title {
+  view-transition-name: q-title;
+}
+::view-transition-group(q-shell),
+::view-transition-group(q-title) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(q-title),
+::view-transition-new(q-title) {
+  /* Text scales with its box rather than stretching. */
+  height: 100%;
+  width: auto;
+  object-fit: none;
+  object-position: left top;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Large titles that shrink, and the compact bar that replaces them ---------- */
+
+.compact-bar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  height: 0;
+  margin-bottom: calc(-1 * var(--space-6));
+}
+.compact-bar__inner {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  display: grid;
+  place-items: center;
+  height: 48px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.compact-bar[data-shown] .compact-bar__inner {
+  opacity: 1;
+  transform: none;
+}
+
+/* The large title eases smaller and fainter as the page scrolls (where scroll timelines exist). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .screen-header__title--large {
+      transform-origin: left bottom;
+      animation: large-title-shrink linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 90px;
+    }
+  }
+}
+@keyframes large-title-shrink {
+  to {
+    transform: scale(0.82);
+    opacity: 0.35;
+  }
+}
+
+/* Question screen: the top bar sticks, and the question's title slides into it once the hero scrolls away. */
+.top-bar--sticky {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  gap: var(--space-2);
+  min-height: 48px;
+}
+.top-bar--sticky::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--gutter)) 0 calc(var(--space-2) - var(--gutter));
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.top-bar--sticky[data-scrolled]::before {
+  opacity: 1;
+}
+.top-bar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.top-bar--sticky[data-titled] .top-bar__title {
+  opacity: 1;
+  transform: none;
+}

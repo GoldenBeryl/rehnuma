@@ -50,7 +50,7 @@ describe("campus map", () => {
     expect(within(sheet).getByRole("tab", { name: /1st/i })).toHaveAttribute("aria-selected", "true");
 
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("heading", { name: /salam, abdullah/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /, abdullah$/i })).toBeInTheDocument();
   });
 
   it("is usable by keyboard: Tab to a block, Enter opens it, arrows change floor, Escape closes", async () => {
