@@ -11,6 +11,7 @@ import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
 import { useOncePerSession } from "../../session/SessionProvider";
 import { useToast } from "../../toast/ToastProvider";
 import { WhoToAsk } from "./WhoToAsk";
+import { identifyingDetails, listOf } from "../../feed/privacy";
 import { useConnectivity } from "../../connectivity/ConnectivityProvider";
 import "./ask.css";
 
@@ -45,7 +46,11 @@ export function AskFlow() {
       },
     };
     if (question.pending) {
-      toast.show({ title: "Saved on your phone", detail: "It'll post as soon as you're back online.", action: undo });
+      toast.show({
+        title: "Saved on your phone",
+        detail: "It'll post as soon as you're back online.",
+        action: undo,
+      });
       return;
     }
     toast.show(
@@ -122,6 +127,18 @@ export function AskSheet({
   };
   const [posting, setPosting] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // What in an anonymous question might identify the asker; non-null while asking "Post anyway?".
+  const [identifying, setIdentifying] = useState<string[] | null>(null);
+  const editItRef = useRef<HTMLButtonElement>(null);
+  const submit = () => {
+    setPosting(true);
+    finishCoach();
+    postTimer.current = setTimeout(() => {
+      const question = post({ level: level!, text, body, anonymous, pending: !online });
+      onPosted(question);
+      close();
+    }, POSTING_MS);
+  };
   const anonId = useId();
   const textId = useId();
   const bodyId = useId();
@@ -160,13 +177,12 @@ export function AskSheet({
           onSubmit={(e) => {
             e.preventDefault();
             if (!canPost || posting) return;
-            setPosting(true);
-            finishCoach();
-            postTimer.current = setTimeout(() => {
-              const question = post({ level, text, body, anonymous, pending: !online });
-              onPosted(question);
-              close();
-            }, POSTING_MS);
+            const found = anonymous ? identifyingDetails(`${text}\n${body}`) : [];
+            if (found.length > 0) {
+              setIdentifying(found);
+              return;
+            }
+            submit();
           }}
         >
           <fieldset className="ask__levels">
@@ -199,9 +215,7 @@ export function AskSheet({
                   setLevel(picked);
                   setHelping(false);
                   // Back to the form at the level the helper chose.
-                  requestAnimationFrame(() =>
-                    document.querySelector<HTMLInputElement>(`.ask__level-input[value="${picked}"]`)?.focus(),
-                  );
+                  requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`.ask__level-input[value="${picked}"]`)?.focus());
                 }}
                 onCancel={() => setHelping(false)}
               />
@@ -237,9 +251,13 @@ export function AskSheet({
               onFocus={markTouched}
             />
             <span className="ask__emoji">
-              <EmojiButton label="Add emoji to your question" onPick={(emoji) => insertAtCursor(textRef, text, setText, emoji, TITLE_MAX)} />
+              <EmojiButton
+                label="Add emoji to your question"
+                onPick={(emoji) => insertAtCursor(textRef, text, setText, emoji, TITLE_MAX)}
+              />
             </span>
           </div>
+          <CharsLeft value={text} max={TITLE_MAX} warnAt={40} full="That's the limit. Details can hold the rest." />
 
           {initialDraft && (
             <p className="ask__resume" role="status">
@@ -298,17 +316,16 @@ export function AskSheet({
                   onFocus={markTouched}
                 />
                 <span className="ask__emoji">
-                  <EmojiButton label="Add emoji to your details" onPick={(emoji) => insertAtCursor(bodyRef, body, setBody, emoji, BODY_MAX)} />
+                  <EmojiButton
+                    label="Add emoji to your details"
+                    onPick={(emoji) => insertAtCursor(bodyRef, body, setBody, emoji, BODY_MAX)}
+                  />
                 </span>
               </div>
+              <CharsLeft value={body} max={BODY_MAX} warnAt={100} full="That's the limit for details." />
             </>
           ) : (
-            <button
-              type="button"
-              className="ask__add-details"
-              aria-expanded={false}
-              onClick={openDetails}
-            >
+            <button type="button" className="ask__add-details" aria-expanded={false} onClick={openDetails}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
@@ -350,6 +367,39 @@ export function AskSheet({
           </div>
         </form>
       </Sheet>
+      {identifying && (
+        <Dialog
+          role="alertdialog"
+          title="This might identify you"
+          description={`You're asking anonymously, but it mentions ${listOf(identifying)}.`}
+          onDismiss={() => setIdentifying(null)}
+          initialFocus={editItRef}
+        >
+          <div className="dialog__actions">
+            <button
+              ref={editItRef}
+              type="button"
+              className="dialog__button"
+              onClick={() => {
+                flushSync(() => setIdentifying(null));
+                textRef.current?.focus();
+              }}
+            >
+              Edit it
+            </button>
+            <button
+              type="button"
+              className="dialog__button dialog__button--primary"
+              onClick={() => {
+                setIdentifying(null);
+                submit();
+              }}
+            >
+              Post anyway
+            </button>
+          </div>
+        </Dialog>
+      )}
       {confirmDiscard && (
         <Dialog
           role="alertdialog"
@@ -372,19 +422,24 @@ export function AskSheet({
   );
 }
 
+/** "12 characters left", shown only once the limit is close, so the field stays calm until it matters. */
+function CharsLeft({ value, max, warnAt, full }: { value: string; max: number; warnAt: number; full: string }) {
+  const left = max - value.length;
+  if (left > warnAt) return null;
+  return (
+    <p className="ask__count" data-none={left <= 0 || undefined} aria-live="polite">
+      {left <= 0 ? full : `${left} characters left`}
+    </p>
+  );
+}
+
 /** Remember that the field has had focus, so its caret position is real (an untouched field reports 0). */
 const markTouched = (e: { currentTarget: HTMLTextAreaElement }) => {
   e.currentTarget.dataset.touched = "true";
 };
 
 /** Put an emoji where the caret is (or at the end of a field never focused), then put the caret after it. */
-function insertAtCursor(
-  ref: RefObject<HTMLTextAreaElement | null>,
-  value: string,
-  set: (v: string) => void,
-  emoji: string,
-  max: number,
-) {
+function insertAtCursor(ref: RefObject<HTMLTextAreaElement | null>, value: string, set: (v: string) => void, emoji: string, max: number) {
   const el = ref.current;
   const hasCaret = el !== null && el.dataset.touched === "true";
   const start = hasCaret ? el.selectionStart : value.length;
