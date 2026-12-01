@@ -12,7 +12,9 @@ export type Overlay =
   /** Teacher side (prototype): a verified teacher answering one question. */
   | { screen: "answer"; questionId: string; teacherId: string }
   /** Everything that happened to the student's questions, plus reminders. */
-  | { screen: "notifications" };
+  | { screen: "notifications" }
+  /** Every question the student asked, with its answer and reactions. */
+  | { screen: "myQuestions" };
 
 /** What the Campus Map should show selected. All optional: an empty map is north-up, nothing chosen. */
 export interface MapSelection {
@@ -52,6 +54,7 @@ export type NavAction =
   /** Teacher side (prototype): open the answer screen for a question, as that teacher. */
   | { type: "openAnswer"; questionId: string; teacherId: string }
   | { type: "openNotifications" }
+  | { type: "openMyQuestions" }
   | { type: "back" };
 
 const emptyMap: MapSelection = { blockId: null, floor: null, roomId: null };
@@ -108,6 +111,8 @@ export function navReducer(state: NavState, action: NavAction): NavState {
       };
     case "openNotifications":
       return { ...state, askOpen: false, stack: [...state.stack.filter((o) => o.screen !== "notifications"), { screen: "notifications" }] };
+    case "openMyQuestions":
+      return { ...state, askOpen: false, stack: [...state.stack.filter((o) => o.screen !== "myQuestions"), { screen: "myQuestions" }] };
     case "back":
       return { ...state, stack: state.stack.slice(0, -1) };
   }

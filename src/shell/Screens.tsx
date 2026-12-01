@@ -9,6 +9,7 @@ import { ProfileScreen } from "../screens/profile/ProfileScreen";
 import { JourneyScreen } from "../screens/journey/JourneyScreen";
 import { AnswerScreen } from "../screens/answer/AnswerScreen";
 import { NotificationsScreen } from "../screens/notifications/NotificationsScreen";
+import { MyQuestionsScreen } from "../screens/profile/MyQuestionsScreen";
 import { useKeyboardShortcuts, useTabSwipe } from "../shortcuts/useShortcuts";
 
 /** One component per tab. */
@@ -29,6 +30,7 @@ export const overlayScreens: Record<Overlay["screen"], ComponentType> = {
   map: MapScreen,
   answer: AnswerScreen,
   notifications: NotificationsScreen,
+  myQuestions: MyQuestionsScreen,
 };
 
 /** The visible screen: the top overlay if any, otherwise the current tab. */

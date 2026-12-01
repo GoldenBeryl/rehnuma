@@ -1,0 +1,75 @@
+/* Profile → Your questions: rows on one outlined panel, how people responded under each. */
+.my-questions {
+  gap: var(--space-5);
+}
+.my-questions__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.my-questions__title:focus {
+  outline: none;
+}
+.my-questions__summary {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.my-questions__list {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.my-question {
+  padding-bottom: var(--space-4);
+}
+.my-question + .my-question {
+  border-top: 1px solid var(--line);
+}
+
+.my-question__responses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.my-question__reacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-question__reacts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--violet-wash);
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Your own reaction: an outline as well as the wash, never colour alone. */
+.my-question__reacts li[data-mine] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.my-question__thanks {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.my-questions__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+}

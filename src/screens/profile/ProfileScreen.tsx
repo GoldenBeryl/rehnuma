@@ -218,6 +218,7 @@ const levelTeacher = (level: string): string =>
 
 function YourQuestions() {
   const { questions, remove } = useFeed();
+  const { dispatch } = useNav();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -225,11 +226,16 @@ function YourQuestions() {
   return (
     <Group title="Your questions">
       <p className="profile-row__hint">
-        You've asked {mine.length} {mine.length === 1 ? "question" : "questions"}. You can edit or take back any unanswered one from its ⋯ menu.
+        You've asked {mine.length} {mine.length === 1 ? "question" : "questions"}. See their answers and reactions, or edit and take back an unanswered one from its ⋯ menu.
       </p>
-      <button type="button" className="profile-danger" disabled={mine.length === 0} onClick={() => setConfirm(true)}>
-        Delete all my questions
-      </button>
+      <div className="profile-actions">
+        <button type="button" className="profile-see" onClick={() => dispatch({ type: "openMyQuestions" })}>
+          See all your questions
+        </button>
+        <button type="button" className="profile-danger" disabled={mine.length === 0} onClick={() => setConfirm(true)}>
+          Delete all my questions
+        </button>
+      </div>
       {confirm && (
         <Dialog
           role="alertdialog"

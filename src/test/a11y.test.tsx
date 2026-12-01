@@ -22,6 +22,13 @@ describe("accessibility (axe)", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("Your questions (from Profile) has no violations", async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("button", { name: "See all your questions" }));
+    expect(await violations()).toEqual([]);
+  });
+
   it("a question, the map, and the Ask sheet have no violations", async () => {
     const { user } = renderApp();
     await openWholeFeed(user);
