@@ -149,18 +149,6 @@ export function Presentation() {
       </section>
 
       <div className="deck__live" data-showing={showElements ? "elements" : "phone"}>
-        {slide.elements?.length ? (
-          <div className="deck__switch" role="group" aria-label="Right side shows">
-            <button type="button" aria-pressed={showElements} onClick={() => setPhoneOnElements(false)}>
-              Elements
-            </button>
-            <button type="button" aria-pressed={!showElements} onClick={() => setPhoneOnElements(true)}>
-              Live app
-            </button>
-          </div>
-        ) : (
-          <p className="deck__live-label">Live app · tap around</p>
-        )}
         {showElements && <Specimens key={slide.id} ids={slide.elements!} />}
         {/* The app stays mounted under the elements, so its state carries through the talk. */}
         <div className="deck__phone" hidden={showElements} aria-label="Live app">

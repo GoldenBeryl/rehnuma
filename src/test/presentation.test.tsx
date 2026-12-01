@@ -57,7 +57,7 @@ describe("presentation", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Notifications" })).toBeInTheDocument();
   });
 
-  it("a why slide shows its philosophy, sources and the app's elements, with the phone one tap away", async () => {
+  it("a why slide shows its philosophy, sources and the app's elements by default, with no switch", async () => {
     window.location.hash = "#presentation";
     const user = userEvent.setup();
     render(<Site />);
@@ -66,10 +66,7 @@ describe("presentation", () => {
     expect(screen.getByText(/sources/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Interface elements from the app")).toBeInTheDocument();
     expect(screen.getByText("Question tracker")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Live app" }));
-    expect(screen.queryByLabelText("Interface elements from the app")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Live app")).toBeVisible();
+    expect(screen.queryByRole("group", { name: "Right side shows" })).not.toBeInTheDocument();
   });
 
   it("design rules and the evaluation are tables", async () => {
