@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { levelById, levels, type LevelId } from "../../data";
 import { MascotSays } from "../../components/MascotSays";
 import { useNav } from "../../nav/NavProvider";
@@ -8,6 +8,9 @@ import { QuestionCard } from "../question/QuestionCard";
 import { SkeletonCards } from "../../components/SkeletonCards";
 import { useFirstLoad } from "../../session/SessionProvider";
 import "../question/question.css";
+
+/** Questions shown per page of the feed. */
+const PAGE = 6;
 
 const statusChips: { status: AnswerStatus; label: string }[] = [
   { status: "answered", label: "Answered" },
@@ -25,6 +28,11 @@ export function FeedSection() {
   const status = state.discoverStatus;
   const shown = filterQuestions(questions, { level, status });
   const allSelected = level === null && status === null;
+  // A page at a time: the first few, then "Show more". Changing a filter starts again from the top.
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [level, status]);
+  const visible = shown.slice(0, limit);
+  const moreCount = shown.length - visible.length;
 
   useEffect(() => {
     if (state.discoverAnchor !== "feed") return;
@@ -76,13 +84,20 @@ export function FeedSection() {
         <SkeletonCards count={3} />
       ) : shown.length > 0 ? (
         <ul className="question-list" aria-label="Questions">
-          {shown.map((q) => (
+          {visible.map((q) => (
             <li key={q.id}>
               <QuestionCard question={q} />
             </li>
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {!loading && moreCount > 0 && (
+        <button type="button" className="pill-button feed__more" onClick={() => setLimit((n) => n + PAGE)}>
+          Show {Math.min(moreCount, PAGE)} more
+          <span className="feed__more-count"> of {moreCount} left</span>
+        </button>
+      )}
+      {loading || shown.length > 0 ? null : (
         <div className="empty-state" role="status">
           <MascotSays name={level ? levelById(level).mascot : "sprout"} line="Nobody's asked this yet." />
           <p className="empty-state__title">Nothing here yet</p>

@@ -12,6 +12,10 @@ import { VerifiedBadge } from "../question/VerifiedBadge";
 import { OfficeHours, TeacherAvatar } from "../question/TeacherBits";
 import "../ask/ask.css";
 import "../question/question.css";
+import { useVoiceRecorder, VOICE_MAX_SECONDS } from "../../voice/useVoiceRecorder";
+import { formatSeconds, VoiceNotePlayer } from "../../voice/VoiceNotePlayer";
+import { DictateButton, MicIcon } from "../../voice/DictateButton";
+import "../../voice/voice.css";
 import "./answer.css";
 
 /** How long "Posting…" shows, as on the student side. */
@@ -67,6 +71,8 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
   const errorId = useId();
   const titleId = useId();
   const alreadyAnswered = Boolean(question.answer);
+  const addWords = (words: string) => setText((t) => (t.trim() ? `${t.trimEnd()} ${words}` : words).slice(0, ANSWER_MAX));
+  const voice = useVoiceRecorder(addWords);
 
   // Opening the question is what "Seen" means to the student.
   useEffect(() => {
@@ -74,7 +80,7 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
   }, [alreadyAnswered, markSeen, question.id, teacher.id]);
 
   // Writing starts with the first character, and stops if the field is emptied.
-  const writing = text.trim().length > 0;
+  const writing = text.trim().length > 0 || voice.recording || Boolean(voice.note);
   useEffect(() => {
     if (!alreadyAnswered && !posting) markSeen(question.id, teacher.id, writing);
   }, [writing, alreadyAnswered, posting, markSeen, question.id, teacher.id]);
@@ -82,7 +88,15 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const length = text.trim().length;
-  const problem = length === 0 ? "Write your answer first." : length < ANSWER_MIN ? `A little more, please: at least ${ANSWER_MIN} characters, so the student gets a reason too.` : null;
+  const problem = voice.recording
+    ? "Stop recording first."
+    : voice.note && length < ANSWER_MIN
+      ? "Check or write the transcript: students who can't listen right now read it instead."
+      : length === 0
+        ? voice.supported
+          ? "Write your answer, or record a voice note."
+          : "Write your answer first."
+        : length < ANSWER_MIN ? `A little more, please: at least ${ANSWER_MIN} characters, so the student gets a reason too.` : null;
 
   const leave = () => {
     if (posting) return;
@@ -108,10 +122,10 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
     }
     setPosting(true);
     timer.current = setTimeout(() => {
-      answer(question.id, teacher.id, text);
+      answer(question.id, teacher.id, text, voice.note ?? undefined);
       dispatch({ type: "back" });
       toast.show({
-        title: "Answer posted",
+        title: voice.note ? "Voice note posted" : "Answer posted",
         detail: `${question.anonymous ? "The student" : question.author.split(" ")[0]} gets a notification now.`,
         action: { label: "View", onAction: () => dispatch({ type: "openQuestion", questionId: question.id }) },
       });
@@ -167,7 +181,7 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
           noValidate
         >
           <label htmlFor={textId} className="ask__legend">
-            Your answer
+            {voice.note ? "Transcript of your voice note" : "Your answer"}
           </label>
           <div className="answer-screen__starters" role="group" aria-label="Start with">
             {starters.map((s) => (
@@ -185,6 +199,40 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
               </button>
             ))}
           </div>
+          {voice.supported && (
+            <div className="recorder">
+              {voice.note && !voice.recording ? (
+                <>
+                  <div className="recorder__clip">
+                    <VoiceNotePlayer note={voice.note} from={teacher.name} />
+                  </div>
+                  <button type="button" className="recorder__button" onClick={voice.discard}>
+                    Record again
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="recorder__button"
+                  data-recording={voice.recording || undefined}
+                  aria-pressed={voice.recording}
+                  onClick={voice.recording ? voice.stop : () => void voice.start()}
+                >
+                  <MicIcon />
+                  {voice.recording ? `Stop · ${formatSeconds(voice.seconds)}` : "Reply with a voice note"}
+                </button>
+              )}
+              <span className="recorder__note" role="status">
+                {voice.problem ??
+                  (voice.recording
+                    ? `Recording (up to ${VOICE_MAX_SECONDS / 60} minutes).${voice.transcribes ? " The transcript is being written below." : ""}`
+                    : voice.note
+                      ? "Students get the transcript with it. Check it below."
+                      : "")}
+              </span>
+            </div>
+          )}
+          <div className="answer-screen__field ask__field">
           <textarea
             ref={textRef}
             id={textId}
@@ -197,6 +245,10 @@ function AnswerForm({ question, teacher }: { question: Question; teacher: Teache
             aria-invalid={(tried && Boolean(problem)) || undefined}
             aria-describedby={tried && problem ? `${errorId} ${hintId}` : hintId}
           />
+          <span className="ask__emoji">
+            <DictateButton label="Speak your answer" onText={addWords} />
+          </span>
+          </div>
           {tried && problem && (
             <p id={errorId} className="ask__error" role="alert">
               {problem}

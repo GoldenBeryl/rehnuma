@@ -63,6 +63,23 @@
   outline-color: var(--violet);
 }
 
+.toast__close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -8px -8px -8px 0;
+  border-radius: var(--radius-md);
+  color: var(--violet-soft);
+}
+.toast__close:hover {
+  background: var(--white-a12);
+}
+.toast__close:focus-visible {
+  outline-color: var(--violet);
+}
+
 .toast__mascot {
   flex: none;
   display: inline-flex;

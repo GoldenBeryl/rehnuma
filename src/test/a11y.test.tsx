@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import axe from "axe-core";
-import { renderApp } from "./renderApp";
+import { renderApp, openWholeFeed } from "./renderApp";
 
 /**
  * Automated accessibility checks (axe-core) on every screen and the newer
@@ -24,7 +24,7 @@ describe("accessibility (axe)", () => {
 
   it("a question, the map, and the Ask sheet have no violations", async () => {
     const { user } = renderApp();
-    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(user);
     await user.click(screen.getAllByRole("button", { name: /fork\(\) program print/i })[0]);
     expect(await violations()).toEqual([]);
 
@@ -35,11 +35,12 @@ describe("accessibility (axe)", () => {
 
   it("notifications, your question's tracker and the teacher answer screen have no violations", async () => {
     const { user } = renderApp();
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /^notifications/i }));
     expect(await violations()).toEqual([]);
 
     await user.click(screen.getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /swap lab machines/i }));
     expect(await violations()).toEqual([]);
 

@@ -15,7 +15,8 @@ describe("Up next on Home", () => {
 
     const { region, rows } = upNext();
     expect(rows).toHaveLength(3);
-    for (const row of rows) expect(row).toHaveTextContent("Today");
+    for (const row of rows) expect(within(row).getByRole("button")).toHaveAccessibleName(/Today/);
+    for (const row of rows) expect(row).not.toHaveTextContent("Today"); // the header says the day once
 
     expect(rows[0]).toHaveTextContent("Operating Systems");
     expect(rows[0]).toHaveTextContent("8:30 AM");
@@ -51,7 +52,8 @@ describe("Up next on Home", () => {
     const { region, rows } = upNext();
     expect(within(region).getByText(/done for today/i)).toBeInTheDocument();
     expect(within(region).getByText(/library's open till 9/i)).toBeInTheDocument();
-    for (const row of rows) expect(row).toHaveTextContent("Tomorrow");
+    for (const row of rows) expect(within(row).getByRole("button")).toHaveAccessibleName(/Tomorrow/);
+    for (const row of rows) expect(row).not.toHaveTextContent("Tomorrow"); // the header says the day once
     expect(rows[0]).toHaveTextContent("Software Engineering");
   });
 
@@ -60,7 +62,8 @@ describe("Up next on Home", () => {
 
     const { region, rows } = upNext();
     expect(rows).toHaveLength(3);
-    for (const row of rows) expect(row).toHaveTextContent("Monday");
+    for (const row of rows) expect(within(row).getByRole("button")).toHaveAccessibleName(/Monday/);
+    for (const row of rows) expect(row).not.toHaveTextContent("Monday"); // the header says the day once
     expect(rows[0]).toHaveTextContent("Operating Systems");
     expect(within(region).queryByText(/done for today/i)).not.toBeInTheDocument();
   });
@@ -69,7 +72,8 @@ describe("Up next on Home", () => {
     renderApp({ now: new Date(2026, 2, 8, 19, 0) }); // Sunday 19:00
 
     const { rows } = upNext();
-    for (const row of rows) expect(row).toHaveTextContent("Tomorrow");
+    for (const row of rows) expect(within(row).getByRole("button")).toHaveAccessibleName(/Tomorrow/);
+    for (const row of rows) expect(row).not.toHaveTextContent("Tomorrow"); // the header says the day once
   });
 
   it("on Friday after classes rolls over the weekend to Monday", () => {
@@ -77,7 +81,8 @@ describe("Up next on Home", () => {
 
     const { region, rows } = upNext();
     expect(within(region).getByText(/done for today/i)).toBeInTheDocument();
-    for (const row of rows) expect(row).toHaveTextContent("Monday");
+    for (const row of rows) expect(within(row).getByRole("button")).toHaveAccessibleName(/Monday/);
+    for (const row of rows) expect(row).not.toHaveTextContent("Monday"); // the header says the day once
   });
 
   it("Done for today ends warmly: a waving mascot says when it'll see you next", () => {

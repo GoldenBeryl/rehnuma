@@ -26,3 +26,12 @@ export function renderApp({ now = MONDAY_MORNING, nav, latencyMs = 0, intro = fa
   const result = render(<App now={() => now} nav={{ ...initialNavState, ...nav }} latencyMs={latencyMs} intro={intro} />);
   return { user, ...result };
 }
+
+/** Open Discover and press "Show more" until the whole feed is on screen. */
+export async function openWholeFeed(user: { click(el: Element): Promise<void> }) {
+  const { screen } = await import("@testing-library/react");
+  await user.click(screen.getByRole("button", { name: "Discover" }));
+  for (let more = screen.queryByRole("button", { name: /^show \d+ more/i }); more; more = screen.queryByRole("button", { name: /^show \d+ more/i })) {
+    await user.click(more);
+  }
+}

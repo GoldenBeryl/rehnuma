@@ -200,8 +200,8 @@ export const quotesByMood: Record<MoodId, readonly Quote[]> = {
 };
 
 export const moodSuggestions: Record<MoodId, MoodSuggestion> = {
-  calm: { text: "Sprout and your Class circle have this week's answers.", level: "class" },
-  motivated: { text: "Spark and the Panel have exam and syllabus tips.", level: "panel" },
-  curious: { text: "Buddy and your Room circle are swapping ideas.", level: "room" },
-  overwhelmed: { text: "Sage and the Advisory team can help with workload.", level: "advisory" },
+  calm: { text: "Your Class circle has this week's answers.", level: "class" },
+  motivated: { text: "The Panel has exam and syllabus tips.", level: "panel" },
+  curious: { text: "Your Room circle is swapping ideas.", level: "room" },
+  overwhelmed: { text: "The Advisory team can help with workload.", level: "advisory" },
 };

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Mascot } from "../../components/Mascot";
 import { Dialog } from "../../components/Dialog";
-import { levelById, mascotDisplayName, seedWonderedSame, teacherById, type Question, type Teacher } from "../../data";
+import { levelById, seedWonderedSame, teacherById, type Question, type Teacher, type VoiceNote } from "../../data";
+import { VoiceNotePlayer } from "../../voice/VoiceNotePlayer";
 import { useNow } from "../../clock/clock";
 import { useNav } from "../../nav/NavProvider";
 import { topOverlay } from "../../nav/navigation";
@@ -68,7 +69,7 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
     <>
       <header className="card card--violet bg-pattern question-hero">
         <div className="question-hero__mascot">
-          <Mascot name={level.mascot} size={84} label={`${mascotDisplayName[level.mascot]}, ${level.name} level`} />
+          <Mascot name={level.mascot} size={84} label={`${level.name} level`} />
         </div>
         <div className="question-hero__tags">
           <span className="label">{level.name}</span>
@@ -91,6 +92,7 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
           questionId={question.id}
           teacher={teacherById(question.answer.teacherId)}
           text={question.answer.text}
+          voice={question.answer.voice}
           ago={formatAgo(question.answer.answeredAt, now)}
         />
       ) : (
@@ -127,7 +129,7 @@ function QuestionBody({ question, heroRef }: { question: Question; heroRef: RefO
   );
 }
 
-function Answer({ questionId, teacher, text, ago }: { questionId: string; teacher: Teacher; text: string; ago: string }) {
+function Answer({ questionId, teacher, text, voice, ago }: { questionId: string; teacher: Teacher; text: string; voice?: VoiceNote; ago: string }) {
   return (
     <section className="card answer" aria-labelledby="answer-title">
       <h2 id="answer-title" className="eyebrow">
@@ -143,6 +145,8 @@ function Answer({ questionId, teacher, text, ago }: { questionId: string; teache
         </div>
       </div>
       <VerifiedBadge />
+      {voice && <VoiceNotePlayer note={voice} from={teacher.name} />}
+      {voice && <p className="voice-note__transcript-label">Transcript</p>}
       <p className="answer__text">{text}</p>
       <p className="answer__signoff">{teacher.signOff}</p>
       <OfficeHours teacher={teacher} />

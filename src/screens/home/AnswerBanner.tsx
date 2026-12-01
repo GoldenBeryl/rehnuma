@@ -51,7 +51,7 @@ export function AnswerBanner() {
         </h2>
         <p className="answer-banner__question">“{question.title}”</p>
         <p className="answer-banner__by">
-          {teacher.name} replied {formatAgo(question.answer.answeredAt, now).toLowerCase()}
+          {teacher.name} replied {agoInSentence(formatAgo(question.answer.answeredAt, now))}
         </p>
         <button type="button" className="answer-banner__open" onClick={open}>
           Read the answer
@@ -83,3 +83,6 @@ export function AnswerBanner() {
     </div>
   );
 }
+
+/** "Just now" reads lower-case mid-sentence; dates keep their capital ("2 Mar"), as on every card. */
+const agoInSentence = (ago: string) => (ago === "Just now" ? "just now" : ago);

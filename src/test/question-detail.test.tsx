@@ -12,7 +12,7 @@ describe("question detail", () => {
     await user.click(screen.getByRole("button", { name: /fork\(\) program print/i }));
 
     expect(screen.getByRole("heading", { level: 1, name: /fork\(\) program print 'hello' eight times/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /sprout.*class/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /^class level$/i })).toBeInTheDocument();
     const answer = screen.getByRole("region", { name: /answer/i });
     expect(within(answer).getByText("Ms. Hira Tariq")).toBeInTheDocument();
     expect(within(answer).getByText(/verified teacher/i)).toBeInTheDocument();

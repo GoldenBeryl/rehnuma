@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
-import { renderApp } from "./renderApp";
+import { renderApp, openWholeFeed } from "./renderApp";
 
 const tracker = () => screen.getByRole("region", { name: "Your question" });
 const steps = () => within(tracker()).getAllByRole("listitem");
 
 async function openOwnQuestion(app: ReturnType<typeof renderApp>) {
-  await app.user.click(screen.getByRole("button", { name: "Discover" }));
+  await openWholeFeed(app.user);
   await app.user.click(screen.getByRole("button", { name: /swap lab machines/i }));
 }
 
@@ -27,7 +27,7 @@ describe("progress on your own question", () => {
 
   it("isn't shown on other people's questions", async () => {
     const { user } = renderApp();
-    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /quiet room to study/i }));
     expect(screen.queryByRole("region", { name: "Your question" })).not.toBeInTheDocument();
   });
@@ -80,7 +80,7 @@ describe("teacher side: Answer this question", () => {
     expect(tracker()).toHaveTextContent("4 of 4");
     expect(within(screen.getByRole("region", { name: "Answer" })).getByText(/back row/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /^notifications/i }));
     const fresh = screen.getByRole("region", { name: "New" });
     expect(within(fresh).getByRole("button", { name: /mahnoor answered your question/i })).toBeInTheDocument();
@@ -88,13 +88,27 @@ describe("teacher side: Answer this question", () => {
 });
 
 describe("notifications", () => {
-  it("the bell on Home shows how many are new", () => {
-    renderApp();
+  it("the bell lives on Discover; it and the Discover tab show a dot while something is new", async () => {
+    const { user } = renderApp();
+    expect(screen.queryByRole("button", { name: /^notifications/i })).not.toBeInTheDocument();
+    const discoverTab = within(screen.getByRole("navigation", { name: /main/i })).getByRole("button", { name: "Discover" });
+    expect(discoverTab).toHaveAccessibleDescription("3 new notifications");
+    await user.click(discoverTab);
     expect(screen.getByRole("button", { name: "Notifications, 3 new" })).toBeInTheDocument();
+  });
+
+  it("turning off 'When a teacher answers you' keeps answers out of the list and the dot", async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole("button", { name: "Profile" }));
+    await user.click(screen.getByRole("switch", { name: /when a teacher answers you/i }));
+    await openWholeFeed(user);
+    await user.click(screen.getByRole("button", { name: /^notifications/i }));
+    expect(screen.queryByRole("button", { name: /answered your question/i })).not.toBeInTheDocument();
   });
 
   it("lists New then Earlier; tapping one goes there and marks it read", async () => {
     const { user } = renderApp();
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /^notifications/i }));
     expect(screen.getByRole("heading", { level: 1, name: "Notifications" })).toBeInTheDocument();
     const fresh = within(screen.getByRole("region", { name: "New" })).getAllByRole("button");
@@ -112,6 +126,7 @@ describe("notifications", () => {
 
   it("Mark all as read clears the count and says you're caught up", async () => {
     const { user } = renderApp();
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /^notifications/i }));
     await user.click(screen.getByRole("button", { name: "Mark all as read" }));
     expect(screen.getByText("You're all caught up")).toBeInTheDocument();

@@ -15,21 +15,21 @@ function expectDiscoverFilteredTo(level: string) {
 }
 
 describe("Home: Your circles", () => {
-  it("shows the four mascots in level order, each named with its level", () => {
+  it("shows the four mascots in level order, each named by its level", () => {
     renderApp();
 
     const buttons = within(circles()).getAllByRole("button");
     expect(buttons).toHaveLength(4);
-    expect(buttons[0]).toHaveAccessibleName(/sage.*advisory/i);
-    expect(buttons[1]).toHaveAccessibleName(/spark.*panel/i);
-    expect(buttons[2]).toHaveAccessibleName(/sprout.*class/i);
-    expect(buttons[3]).toHaveAccessibleName(/buddy.*room/i);
+    expect(buttons[0]).toHaveAccessibleName(/^advisory circle$/i);
+    expect(buttons[1]).toHaveAccessibleName(/^panel circle$/i);
+    expect(buttons[2]).toHaveAccessibleName(/^class circle$/i);
+    expect(buttons[3]).toHaveAccessibleName(/^room circle$/i);
   });
 
   it("tapping a mascot opens Discover's feed with that level selected, and the chip clears it", async () => {
     const { user } = renderApp();
 
-    await user.click(within(circles()).getByRole("button", { name: /spark.*panel/i }));
+    await user.click(within(circles()).getByRole("button", { name: /^panel circle$/i }));
 
     expectDiscoverFilteredTo("Panel");
     expect(screen.getByRole("heading", { name: /all questions/i })).toHaveFocus();
@@ -44,7 +44,7 @@ describe("Home: Your circles", () => {
     await user.click(within(filters()).getByRole("button", { name: "Unanswered" }));
     await user.click(screen.getByRole("button", { name: "Home" }));
 
-    await user.click(within(circles()).getByRole("button", { name: /sage.*advisory/i }));
+    await user.click(within(circles()).getByRole("button", { name: /^advisory circle$/i }));
 
     expectDiscoverFilteredTo("Advisory");
     expect(within(filters()).getByRole("button", { name: "Unanswered" })).toHaveAttribute("aria-pressed", "false");
@@ -60,9 +60,9 @@ describe("Discover: Browse by level", () => {
 
     const cards = within(browse()).getAllByRole("button");
     expect(cards).toHaveLength(4);
-    expect(cards[3]).toHaveAccessibleName(/buddy.*room/i);
+    expect(cards[3]).toHaveAccessibleName(/^room circle$/i);
 
-    await user.click(within(browse()).getByRole("button", { name: /sprout.*class/i }));
+    await user.click(within(browse()).getByRole("button", { name: /^class circle$/i }));
 
     expectDiscoverFilteredTo("Class");
     expect(screen.getByRole("heading", { name: /all questions/i })).toHaveFocus();

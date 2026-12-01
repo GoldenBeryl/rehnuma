@@ -1,6 +1,6 @@
 import { Sticker } from "../../components/HandDrawn";
 import { useId } from "react";
-import { levels, mascotDisplayName } from "../../data";
+import { levels } from "../../data";
 import { LevelMascot, levelMascotLabel, useOpenLevel } from "../circles/LevelMascotButton";
 import "../circles/circles.css";
 
@@ -33,9 +33,6 @@ export function YourCircles() {
             >
               <LevelMascot level={level} size={64} />
               <span className="circle__name" aria-hidden="true">
-                {mascotDisplayName[level.mascot]}
-              </span>
-              <span className="circle__level" aria-hidden="true">
                 {level.name}
               </span>
             </button>

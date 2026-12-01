@@ -2,7 +2,7 @@ import { useNav } from "../../nav/NavProvider";
 import { useNotifications } from "../../notifications/NotificationsProvider";
 import "./notifications.css";
 
-/** Home's bell: opens Notifications; a lime count shows what's new. */
+/** Discover's bell: opens Notifications; a dot shows there is something new (the count is in its name). */
 export function Bell() {
   const { dispatch } = useNav();
   const { unreadCount } = useNotifications();
@@ -24,9 +24,7 @@ export function Bell() {
         <path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
       </svg>
       {unreadCount > 0 && (
-        <span className="bell__count" aria-hidden="true">
-          {unreadCount > 9 ? "9+" : unreadCount}
-        </span>
+        <span className="bell__dot" aria-hidden="true" />
       )}
     </button>
   );

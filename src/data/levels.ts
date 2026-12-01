@@ -18,7 +18,7 @@ export const levels: readonly Level[] = [
   { id: "advisory", name: "Advisory", mascot: "sage", blurb: "Advisors on workload, wellbeing and planning" },
   { id: "panel", name: "Panel", mascot: "spark", blurb: "Course panels on syllabus and exams" },
   { id: "class", name: "Class", mascot: "sprout", blurb: "Your section's teachers and TAs" },
-  { id: "room", name: "Room", mascot: "buddy", blurb: "Classmates in your room and section" },
+  { id: "room", name: "Room", mascot: "buddy", blurb: "Lab staff and classmates, about your rooms and labs" },
 ];
 
 export const levelById = (id: LevelId): Level => {

@@ -20,6 +20,8 @@ export interface NewQuestion {
   /** Optional extra detail under the title. */
   body?: string;
   anonymous: boolean;
+  /** The course or topic it's about, e.g. "Operating Systems". */
+  topic?: string;
   /** Asked while offline: keep it on the phone until the connection is back. */
   pending?: boolean;
 }

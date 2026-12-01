@@ -7,7 +7,6 @@ import { MoodScene } from "./MoodScene";
 import { Mascot, type MascotExpression } from "../../../components/Mascot";
 import { dayKey, loadMood, moodOfDay, overwhelmedStreak, saveMood, timeOfDay } from "./moodOfDay";
 import { SafetyNet } from "./SafetyNet";
-import { Bell } from "../../notifications/Bell";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
 import "./mood-card.css";
 
@@ -80,11 +79,15 @@ export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
             <p className="mood-card__ask" id="mood-ask">
               How's today feeling?
             </p>
+            {!mood && (
+              <p className="mood-card__hint" id="mood-hint">
+                Pick one for a line to carry today and a good place to start.
+              </p>
+            )}
           </div>
-          <Bell />
         </div>
 
-        <div className="mood-card__moods" role="radiogroup" aria-labelledby="mood-ask">
+        <div className="mood-card__moods" role="radiogroup" aria-labelledby="mood-ask" aria-describedby={mood ? undefined : "mood-hint"}>
           {moods.map((m, i) => (
             <button
               key={m.id}
@@ -156,11 +159,7 @@ export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
             </button>
             <SafetyNet streak={overwhelmedStreak(now, mood)} />
           </div>
-        ) : (
-          <p className="mood-card__invite">
-            Pick the one that fits. You'll get a line to carry today and a good place to start.
-          </p>
-        )}
+        ) : null}
       </div>
 
       <p className="visually-hidden" role="status">

@@ -194,8 +194,9 @@ img {
   }
 }
 
+/* Starts mostly visible: if the animation stalls (a background tab, a busy device) the screen is still there. */
 @keyframes screen-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0.6; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes fade-in {
@@ -292,4 +293,55 @@ img {
 /* Larger text from Profile: every size is in rem, so scaling the root scales the app. */
 :root[data-text="large"] {
   font-size: 112.5%;
+}
+
+/* ---------- Accessibility modes (Profile → Reading and motion) ---------- */
+
+/* Easier reading: Atkinson Hyperlegible (made for low vision, liked by many dyslexic readers),
+   wider letters and lines, no italics. The display serif gives way too. */
+:root[data-reading="easy"] {
+  --font-body: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif;
+  --font-display: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif;
+  --font-hand: "Atkinson Hyperlegible", "Inter", system-ui, sans-serif;
+}
+:root[data-reading="easy"] body,
+:root[data-reading="easy"] .app {
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+:root[data-reading="easy"] em,
+:root[data-reading="easy"] i {
+  font-style: normal;
+  font-weight: 650;
+}
+
+/* Focus mode: decoration off. Patterns, grain, wandering or peeking mascots, stickers and doodles go;
+   motion is already held still by data-motion. What's left is content and one clear action per screen. */
+:root[data-focus="on"] .bg-pattern::before {
+  display: none;
+}
+:root[data-focus="on"] .phone__screen {
+  background: var(--bg);
+}
+:root[data-focus="on"] .nav-lean,
+:root[data-focus="on"] .doodle,
+:root[data-focus="on"] .peek,
+:root[data-focus="on"] .mood-scene,
+:root[data-focus="on"] .mascot-sparkles,
+:root[data-focus="on"] .spark,
+:root[data-focus="on"] .sparks__glow,
+:root[data-focus="on"] .sticker,
+:root[data-focus="on"] [data-decorative] {
+  display: none !important;
+}
+
+/* Selected is never colour alone: a tick and heavier weight ride with the lime. */
+.segmented__option[aria-checked="true"]::before,
+.ask__level[data-selected] .ask__level-name::before {
+  content: "✓ ";
+  font-weight: 700;
+}
+.segmented__option[aria-checked="true"] {
+  font-weight: 700;
 }

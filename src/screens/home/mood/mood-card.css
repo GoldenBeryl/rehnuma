@@ -13,7 +13,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 192px;
+  gap: var(--space-3);
+  min-height: 192px;
   padding: var(--space-4) var(--space-4) var(--space-4);
   background-color: var(--violet);
   color: var(--ink);
@@ -56,7 +57,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 62%;
+  max-width: 78%;
 }
 .mood-card__hello {
   font-family: var(--font-body);
@@ -248,10 +249,21 @@
 .mood-card__below + .mood-card__foot {
   padding-top: var(--space-5);
 }
-.mood-card__invite {
-  color: var(--ink-muted);
+.mood-card__hint {
+  margin-top: var(--space-1);
+  max-width: 30ch;
+  color: var(--ink);
+  opacity: 0.78;
   font-size: var(--text-sm);
-  max-width: 34ch;
+  line-height: 1.35;
+}
+.mood-card__foot:empty {
+  display: none;
+}
+.mood-card__below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .mood-card__today {

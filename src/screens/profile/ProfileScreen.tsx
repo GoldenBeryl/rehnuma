@@ -112,6 +112,21 @@ function Appearance() {
         label="Reduce motion"
         hint="Mascots hold still and screens fade instead of moving. Your device's own setting is always followed too."
       />
+      <SettingSwitch
+        name="focusMode"
+        label="Focus mode"
+        hint="A calmer app for busy days: no patterns, mascots or emoji bursts, and nothing moves. Helpful with ADHD, migraines or exam week."
+      />
+      <SettingSwitch
+        name="easyReading"
+        label="Easier reading"
+        hint="A plainer typeface with more space between letters and lines. Many students with dyslexia find it easier."
+      />
+      <SettingSwitch
+        name="moreTime"
+        label="Give me more time"
+        hint="Messages with an action, like Undo, stay until you close them."
+      />
     </Group>
   );
 }
@@ -119,14 +134,14 @@ function Appearance() {
 function Notifications() {
   return (
     <Group title="Notifications">
-      <SettingSwitch name="notifyAnswers" label="When a teacher answers you" hint="Also shows the dot on Home." />
+      <SettingSwitch name="notifyAnswers" label="When a teacher answers you" hint="Answers, Seen and Writing show in Notifications and as the dot on Discover." />
       <SettingSwitch name="notifyCheckIns" label="A gentle evening check-in" hint="One message at 8 pm asking how the day went. Never more." />
       <p className="profile-note">This is a prototype, so nothing is actually sent.</p>
     </Group>
   );
 }
 
-function SettingSwitch({ name, label, hint }: { name: keyof Pick<Settings, "reduceMotion" | "notifyAnswers" | "notifyCheckIns">; label: string; hint: string }) {
+function SettingSwitch({ name, label, hint }: { name: keyof Pick<Settings, "reduceMotion" | "focusMode" | "easyReading" | "moreTime" | "notifyAnswers" | "notifyCheckIns">; label: string; hint: string }) {
   const { settings, update } = useSettings();
   const labelId = useId();
   const hintId = useId();
@@ -158,6 +173,15 @@ function Help() {
         <p className="profile-row__label">Need to talk to someone?</p>
         <p className="profile-row__hint">{advisor.name}, Student Advisor, keeps time for exactly this.</p>
         <OfficeHours teacher={advisor} />
+      </div>
+      <div className="profile-talk">
+        <p className="profile-row__label">Shortcuts</p>
+        <ul className="profile-shortcuts">
+          <li>Swipe left or right on a screen to move between tabs</li>
+          <li>
+            On a keyboard: <kbd>N</kbd> asks a question, <kbd>/</kbd> searches Discover
+          </li>
+        </ul>
       </div>
     </Group>
   );

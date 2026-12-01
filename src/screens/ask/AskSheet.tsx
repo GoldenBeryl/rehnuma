@@ -3,9 +3,10 @@ import { flushSync } from "react-dom";
 import { Sheet } from "../../components/Sheet";
 import { Mascot } from "../../components/Mascot";
 import { Dialog } from "../../components/Dialog";
+import { DictateButton } from "../../voice/DictateButton";
 import { EmojiButton } from "../../components/EmojiPicker";
 import { useNav } from "../../nav/NavProvider";
-import { levelById, levels, student, type LevelId, type Question } from "../../data";
+import { levelById, levels, student, timetable, type LevelId, type Question } from "../../data";
 import { useFeed } from "../../feed/FeedProvider";
 import { ANONYMOUS_NAME, isAnswered, similarQuestions } from "../../feed/feed";
 import { useOncePerSession } from "../../session/SessionProvider";
@@ -82,7 +83,16 @@ export interface Draft {
   text: string;
   body: string;
   anonymous: boolean;
+  topic: string | null;
 }
+
+/** The student's own courses (from the timetable), offered as one-tap topics, plus the common non-course ones. */
+const TOPICS: readonly string[] = [
+  ...new Set(timetable.map((t) => t.course)),
+  "Attendance",
+  "Course planning",
+  "Wellbeing",
+];
 
 /** Characters typed before "Already asked?" starts looking, and before the details tip shows. */
 const SIMILAR_FROM = 12;
@@ -113,6 +123,7 @@ export function AskSheet({
   const [body, setBody] = useState(initialDraft?.body ?? "");
   const [showDetails, setShowDetails] = useState(Boolean(initialDraft?.body));
   const [anonymous, setAnonymous] = useState(initialDraft?.anonymous ?? false);
+  const [topic, setTopic] = useState<string | null>(initialDraft?.topic ?? null);
   const [coachOpen, finishCoach] = useOncePerSession("ask-coach");
   const [helping, setHelping] = useState(false);
   const similar = text.trim().length >= SIMILAR_FROM ? similarQuestions(text, questions) : [];
@@ -123,7 +134,7 @@ export function AskSheet({
     bodyRef.current?.focus();
   };
   const peek = (questionId: string) => {
-    onKeepDraft({ level, text, body, anonymous });
+    onKeepDraft({ level, text, body, anonymous, topic });
     dispatch({ type: "openQuestion", questionId });
   };
   const [posting, setPosting] = useState(false);
@@ -135,7 +146,7 @@ export function AskSheet({
     setPosting(true);
     finishCoach();
     postTimer.current = setTimeout(() => {
-      const question = post({ level: level!, text, body, anonymous, pending: !online });
+      const question = post({ level: level!, text, body, anonymous, topic: topic ?? undefined, pending: !online });
       onPosted(question);
       close();
     }, POSTING_MS);
@@ -254,6 +265,25 @@ export function AskSheet({
             )}
           </fieldset>
 
+          <fieldset className="ask__topics">
+            <legend className="ask__legend">
+              What's it about? <span className="ask__optional">Optional</span>
+            </legend>
+            <div className="ask__topic-row">
+              {TOPICS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="chip"
+                  aria-pressed={topic === t}
+                  onClick={() => setTopic(topic === t ? null : t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <label htmlFor={textId} className="ask__legend">
             Your question
           </label>
@@ -272,6 +302,10 @@ export function AskSheet({
               aria-describedby={textMissing ? textErrorId : undefined}
             />
             <span className="ask__emoji">
+              <DictateButton
+                label="Speak your question"
+                onText={(words) => setText((t) => (t.trim() ? `${t.trimEnd()} ${words}` : words).slice(0, TITLE_MAX))}
+              />
               <EmojiButton
                 label="Add emoji to your question"
                 onPick={(emoji) => insertAtCursor(textRef, text, setText, emoji, TITLE_MAX)}

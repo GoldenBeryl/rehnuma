@@ -9,6 +9,7 @@ import { ProfileScreen } from "../screens/profile/ProfileScreen";
 import { JourneyScreen } from "../screens/journey/JourneyScreen";
 import { AnswerScreen } from "../screens/answer/AnswerScreen";
 import { NotificationsScreen } from "../screens/notifications/NotificationsScreen";
+import { useKeyboardShortcuts, useTabSwipe } from "../shortcuts/useShortcuts";
 
 /** One component per tab. */
 export const tabScreens: Record<ScreenTabId, ComponentType> = {
@@ -36,8 +37,10 @@ export function Screens() {
   const overlay = topOverlay(state);
   const Screen = overlay ? overlayScreens[overlay.screen] : tabScreens[state.tab];
   const key = overlay ? `${state.stack.length}-${overlay.screen}` : state.tab;
+  useKeyboardShortcuts();
+  const swipe = useTabSwipe();
   return (
-    <main className="app__main" key={key}>
+    <main className="app__main" key={key} {...swipe}>
       <Screen />
     </main>
   );

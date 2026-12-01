@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { levels, mascotDisplayName } from "../../data";
+import { levels } from "../../data";
 import { LevelMascot, levelMascotLabel, useOpenLevel } from "../circles/LevelMascotButton";
 import "../circles/circles.css";
 
@@ -31,7 +31,6 @@ export function BrowseLevels() {
               </span>
               <span className="level-card__text" aria-hidden="true">
                 <span className="level-card__level">{level.name}</span>
-                <span className="level-card__mascot">with {mascotDisplayName[level.mascot]}</span>
               </span>
               <span id={`${titleId}-${level.id}`} className="level-card__blurb">
                 {level.blurb}

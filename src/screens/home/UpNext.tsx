@@ -46,18 +46,19 @@ export function UpNext() {
 
       <ol className="up-next__grid" data-count={before.length + after.length + (jumuah ? 1 : 0)}>
         {before.map((c) => (
-          <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
+          <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} sameDay={c.dayLabel === classes[0].dayLabel} />
         ))}
         {jumuah && <JumuahRow item={jumuah} />}
         {after.map((c) => (
-          <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} />
+          <ClassRow key={`${c.entry.id}-${c.startsAt.getTime()}`} item={c} sameDay={c.dayLabel === classes[0].dayLabel} />
         ))}
       </ol>
     </div>
   );
 }
 
-function ClassRow({ item }: { item: UpcomingClass }) {
+/** `sameDay`: the header already says the day, so the tile doesn't repeat it (a class in progress still says Now). */
+function ClassRow({ item, sameDay }: { item: UpcomingClass; sameDay: boolean }) {
   const { dispatch } = useNav();
   const { entry } = item;
   const [time, meridiem] = splitTime(item.startsAt);
@@ -70,11 +71,13 @@ function ClassRow({ item }: { item: UpcomingClass }) {
         aria-label={`${entry.course}, ${when} ${formatClassTime(item.startsAt)} until ${formatClassTime(item.endsAt)}. Room ${entry.room}, ${entry.block}-Block`}
         onClick={() => dispatch({ type: "openMap", select: selectionForRoom(entry.room) })}
       >
-        <span className="class-tile__day">
-          {item.isNow && <span className="up-next__live-dot" aria-hidden="true" />}
-          {when}
-          {item.isNow && <span className="visually-hidden">, {item.dayLabel}</span>}
-        </span>
+        {(item.isNow || !sameDay) && (
+          <span className="class-tile__day">
+            {item.isNow && <span className="up-next__live-dot" aria-hidden="true" />}
+            {when}
+            {item.isNow && <span className="visually-hidden">, {item.dayLabel}</span>}
+          </span>
+        )}
         <span className="class-tile__time">
           {time}
           <span className="class-tile__meridiem"> {meridiem}</span>

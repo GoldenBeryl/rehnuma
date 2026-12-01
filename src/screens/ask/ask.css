@@ -209,12 +209,17 @@
 }
 .ask__field .ask__text {
   padding-right: calc(var(--tap) + var(--space-2));
+}
+/* The question field carries two tools (mic and emoji): room for both. */
+.ask__field:has(.dictate) .ask__text {
+  padding-right: calc(var(--tap) * 2 + var(--space-2));
   display: block;
 }
 .ask__text--details {
   min-height: 84px;
 }
 .ask__emoji {
+  display: flex;
   position: absolute;
   right: var(--space-1);
   bottom: var(--space-1);
@@ -422,4 +427,28 @@ label.ask__legend {
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink);
+}
+
+/* What's it about? One row of the student's courses and common topics, scrolled sideways. */
+.ask__topics {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ask__optional {
+  margin-left: var(--space-1);
+  font-weight: 500;
+  opacity: 0.8;
+}
+.ask__topic-row {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 2px var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ask__topic-row .chip {
+  flex: none;
 }

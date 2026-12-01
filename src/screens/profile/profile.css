@@ -99,7 +99,7 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .segmented__option {
-  min-height: 38px;
+  min-height: var(--tap);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
@@ -135,4 +135,22 @@
 }
 .profile-danger:disabled {
   opacity: 0.45;
+}
+
+.profile-shortcuts {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1em;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.profile-shortcuts kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 0 var(--line);
+  font: 600 var(--text-xs) / 1.6 var(--font-body, inherit);
+  color: var(--ink);
+  text-align: center;
 }

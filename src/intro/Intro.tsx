@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Mascot } from "../components/Mascot";
 import { levels } from "../data";
@@ -30,16 +30,20 @@ export function Intro() {
   const titleId = useId();
   const nextRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // The phone's screen (.app) only exists once the app has mounted. Portalling before
+  // then fell back to <body>, so on first visit the intro covered the whole website.
+  const [host, setHost] = useState<Element | null>(null);
+  useLayoutEffect(() => setHost(document.querySelector(".app")), []);
 
   useEffect(() => {
-    if (open) {
+    if (open && host) {
       setIndex(0);
       nextRef.current?.focus({ preventScroll: true });
     }
-  }, [open]);
+  }, [open, host]);
   useEffect(() => nextRef.current?.focus({ preventScroll: true }), [index]);
 
-  if (!open) return null;
+  if (!open || !host) return null;
   const slide = SLIDES[index];
   const last = index === SLIDES.length - 1;
 
@@ -138,6 +142,6 @@ export function Intro() {
         </button>
       </div>
     </div>,
-    document.querySelector(".app") ?? document.body,
+    host,
   );
 }

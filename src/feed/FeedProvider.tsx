@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { reactions, seedReactions, seedQuestions, student, type Question, type ReactionId } from "../data";
+import { reactions, seedReactions, seedQuestions, student, type Question, type ReactionId, type VoiceNote } from "../data";
 import { useClock } from "../clock/clock";
 import { ANONYMOUS_NAME, byNewest, type NewQuestion } from "./feed";
 
@@ -30,7 +30,7 @@ export interface Feed {
   /** Teacher side: a teacher opened the question (and, with `writing`, has an answer in progress). */
   markSeen(questionId: string, teacherId: string, writing: boolean): void;
   /** Teacher side: post a verified answer. It replaces any activity, and the asker is notified. */
-  answer(questionId: string, teacherId: string, text: string): void;
+  answer(questionId: string, teacherId: string, text: string, voice?: VoiceNote): void;
   /** Whether the student has thanked the teacher for this answer. */
   thanked(questionId: string): boolean;
   sendThanks(questionId: string): void;
@@ -64,7 +64,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
   const nextId = useRef(1);
 
   const post = useCallback(
-    ({ level, text, body = "", anonymous, pending = false }: NewQuestion): Question => {
+    ({ level, text, body = "", anonymous, topic, pending = false }: NewQuestion): Question => {
       const question: Question = {
         id: `q-posted-${nextId.current++}`,
         level,
@@ -73,6 +73,7 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
         author: anonymous ? ANONYMOUS_NAME : student.fullName,
         anonymous,
         section: student.section,
+        ...(topic ? { topic } : {}),
         askedAt: toLocalIso(clock()),
         answer: null,
         replies: [],
@@ -116,13 +117,13 @@ export function FeedProvider({ children, seed = seedQuestions }: { children: Rea
     [clock],
   );
   const answer = useCallback(
-    (questionId: string, teacherId: string, text: string) =>
+    (questionId: string, teacherId: string, text: string, voice?: VoiceNote) =>
       setQuestions((qs) =>
         qs.map((q) => {
           if (q.id !== questionId) return q;
           // The answer ends the writing; who saw it, and when, stays.
           const activity = q.activity ? { seenBy: q.activity.seenBy, seenAt: q.activity.seenAt } : undefined;
-          return { ...q, activity, answer: { teacherId, text: text.trim(), answeredAt: toLocalIso(clock()) } };
+          return { ...q, activity, answer: { teacherId, text: text.trim(), answeredAt: toLocalIso(clock()), ...(voice ? { voice } : {}) } };
         }),
       ),
     [clock],

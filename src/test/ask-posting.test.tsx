@@ -105,4 +105,17 @@ describe("closing the Ask sheet with something written", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: /ask a question/i })).not.toBeInTheDocument();
   });
+
+  it("an optional course tag goes with the question", async () => {
+    const { user, sheet } = await openAsk();
+    await write(user, sheet, /class/i, "Is the OS lab on Friday moved?");
+    await user.click(within(sheet).getByRole("button", { name: "Operating Systems" }));
+    expect(within(sheet).getByRole("button", { name: "Operating Systems" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(sheet).getByRole("button", { name: "Post" }));
+    await screen.findByText("Posted to Class");
+    await user.click(screen.getByRole("button", { name: "Discover" }));
+    const first = within(screen.getByRole("list", { name: "Questions" })).getAllByRole("listitem")[0];
+    expect(first).toHaveTextContent("Is the OS lab on Friday moved?");
+    expect(first).toHaveTextContent("Operating Systems");
+  });
 });

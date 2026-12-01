@@ -5,12 +5,18 @@ export interface Settings {
   textSize: "standard" | "large";
   /** Reduce motion in the app even if the device doesn't ask for it. */
   reduceMotion: boolean;
+  /** Calm screens: no decoration, no motion, no mascots wandering about. Implies reduced motion. */
+  focusMode: boolean;
+  /** Easier reading: a plainer, wider-spaced typeface and longer line spacing (helps dyslexia). */
+  easyReading: boolean;
+  /** Messages with an action (e.g. Undo) stay until you close them. */
+  moreTime: boolean;
   /** Prototype preferences: no real notifications are sent. */
   notifyAnswers: boolean;
   notifyCheckIns: boolean;
 }
 
-const DEFAULTS: Settings = { textSize: "standard", reduceMotion: false, notifyAnswers: true, notifyCheckIns: false };
+const DEFAULTS: Settings = { textSize: "standard", reduceMotion: false, focusMode: false, easyReading: false, moreTime: false, notifyAnswers: true, notifyCheckIns: false };
 const KEY = "rehnuma.settings";
 
 interface SettingsState {
@@ -40,9 +46,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     if (settings.textSize === "large") root.dataset.text = "large";
     else delete root.dataset.text;
-    if (settings.reduceMotion) root.dataset.motion = "reduce";
+    // Focus mode always holds motion still too.
+    if (settings.reduceMotion || settings.focusMode) root.dataset.motion = "reduce";
     else delete root.dataset.motion;
-  }, [settings.textSize, settings.reduceMotion]);
+    if (settings.focusMode) root.dataset.focus = "on";
+    else delete root.dataset.focus;
+    if (settings.easyReading) root.dataset.reading = "easy";
+    else delete root.dataset.reading;
+  }, [settings.textSize, settings.reduceMotion, settings.focusMode, settings.easyReading]);
 
   const update = useCallback((changes: Partial<Settings>) => {
     setSettings((s) => {

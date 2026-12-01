@@ -18,7 +18,7 @@ describe("mood card", () => {
 
     await user.click(mood("Overwhelmed"));
     expect(quoteText()).not.toEqual(calmQuote);
-    const suggestion = screen.getByRole("button", { name: /sage and the advisory team can help with workload/i });
+    const suggestion = screen.getByRole("button", { name: /the advisory team can help with workload/i });
     expect(suggestion.textContent).not.toEqual(calmSuggestion);
   });
 
@@ -56,7 +56,7 @@ describe("mood card", () => {
     renderApp({ now: new Date(2026, 2, 2, 23, 50) });
     expect(mood("Motivated")).toHaveAttribute("aria-checked", "true");
     expect(quoteText()).toEqual(quote);
-    screen.getByRole("button", { name: /spark and the panel/i }); // the suggestion is back too
+    screen.getByRole("button", { name: /the panel has exam/i }); // the suggestion is back too
     cleanupAll();
 
     renderApp({ now: new Date(2026, 2, 3, 7, 0) });
@@ -64,12 +64,12 @@ describe("mood card", () => {
       expect(mood(name)).toHaveAttribute("aria-checked", "false");
     }
     expect(screen.queryByRole("blockquote")).not.toBeInTheDocument();
-    expect(screen.getByText(/pick the one that fits/i)).toBeInTheDocument();
+    expect(screen.getByText(/pick one for a line to carry today/i)).toBeInTheDocument();
   });
 
   it("changes mood with one tap, marks only the new one and announces it", async () => {
     const { user } = renderApp();
-    expect(screen.getByText(/pick the one that fits/i)).toBeInTheDocument();
+    expect(screen.getByText(/pick one for a line to carry today/i)).toBeInTheDocument();
 
     await user.click(mood("Calm"));
     await user.click(mood("Curious"));
@@ -83,7 +83,7 @@ describe("mood card", () => {
     const { user } = renderApp();
     await user.click(mood("Overwhelmed"));
 
-    await user.click(screen.getByRole("button", { name: /sage and the advisory team/i }));
+    await user.click(screen.getByRole("button", { name: /the advisory team/i }));
 
     expect(screen.getByRole("heading", { name: "Discover", level: 1 })).toBeInTheDocument();
   });

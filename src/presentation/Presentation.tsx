@@ -2,6 +2,8 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { App } from "../App";
 import { slides } from "./slides";
 import { SlideTableView, SlideVisual } from "./Visuals";
+import { Specimens } from "./specimens/Specimens";
+import type { Scene } from "./Director";
 import "./presentation.css";
 
 const STORE = "rehnuma.slide";
@@ -19,10 +21,23 @@ export function Presentation() {
   });
   const titleRef = useRef<HTMLHeadingElement>(null);
   const slide = slides[index];
+  // What the phone is showing: the slide's own scene, or the last demo button pressed.
+  // The nonce makes pressing the same button again replay it.
+  const [run, setRun] = useState<{ slideId: string; scene: Scene; nonce: number; label: string | null }>({
+    slideId: slide.id,
+    scene: slide.scene,
+    nonce: 0,
+    label: null,
+  });
+  const current = run.slideId === slide.id ? run : { slideId: slide.id, scene: slide.scene, nonce: 0, label: null };
+  // Slides with elements show them by default; the phone is one tap away.
+  const [phoneOnElements, setPhoneOnElements] = useState(false);
+  const showElements = Boolean(slide.elements?.length) && !phoneOnElements;
 
   const go = useCallback((next: number) => {
     const clamped = Math.max(0, Math.min(slides.length - 1, next));
     setIndex(clamped);
+    setPhoneOnElements(false);
     sessionStorage.setItem(STORE, String(clamped));
   }, []);
 
@@ -55,6 +70,7 @@ export function Presentation() {
           <h1 id="slide-title" ref={titleRef} tabIndex={-1} className="deck__title">
             {slide.title}
           </h1>
+          {slide.lead && <p className="deck__lead">{slide.lead}</p>}
           {slide.bullets.length > 0 && (
           <ul className="deck__bullets">
             {slide.bullets.map((b) => (
@@ -62,8 +78,42 @@ export function Presentation() {
             ))}
           </ul>
           )}
+          {slide.points && (
+            <dl className="deck__points">
+              {slide.points.map((p) => (
+                <div key={p.term} className="deck__point">
+                  <dt>{p.term}</dt>
+                  <dd>{p.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {slide.visual && <SlideVisual kind={slide.visual} />}
           {slide.table && <SlideTableView table={slide.table} />}
+          {slide.actions && (
+            <div className="deck__actions" role="group" aria-label="Show in the app">
+              <span className="deck__actions-label">Show me</span>
+              {slide.actions.map((a) => (
+                <button
+                  key={a.label}
+                  type="button"
+                  className="deck__action"
+                  aria-pressed={current.label === a.label}
+                  onClick={() => {
+                    setPhoneOnElements(true);
+                    setRun((r) => ({ slideId: slide.id, scene: a.scene, nonce: r.nonce + 1, label: a.label }));
+                  }}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {slide.sources && (
+            <p className="deck__sources">
+              <span>Sources</span> {slide.sources.join(" · ")}
+            </p>
+          )}
         </div>
 
         <footer className="deck__controls">
@@ -98,9 +148,24 @@ export function Presentation() {
         </footer>
       </section>
 
-      <div className="deck__live" aria-label="Live app">
-        <p className="deck__live-label">Live app · tap around</p>
-        <App intro={false} scene={slide.scene} />
+      <div className="deck__live" data-showing={showElements ? "elements" : "phone"}>
+        {slide.elements?.length ? (
+          <div className="deck__switch" role="group" aria-label="Right side shows">
+            <button type="button" aria-pressed={showElements} onClick={() => setPhoneOnElements(false)}>
+              Elements
+            </button>
+            <button type="button" aria-pressed={!showElements} onClick={() => setPhoneOnElements(true)}>
+              Live app
+            </button>
+          </div>
+        ) : (
+          <p className="deck__live-label">Live app · tap around</p>
+        )}
+        {showElements && <Specimens key={slide.id} ids={slide.elements!} />}
+        {/* The app stays mounted under the elements, so its state carries through the talk. */}
+        <div className="deck__phone" hidden={showElements} aria-label="Live app">
+          <App intro={false} scene={{ ...current.scene, nonce: current.nonce }} />
+        </div>
       </div>
     </div>
   );

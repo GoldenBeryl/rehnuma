@@ -12,21 +12,32 @@ import { AnswerBanner } from "./AnswerBanner";
  * in its own file, so tickets don't collide.
  */
 export interface HomeSection {
-  id: "mood" | "answer" | "circles" | "for-you" | "campus-peek";
+  id: "mood" | "circles" | "for-you" | "campus-peek";
   Component: ComponentType;
 }
 
 /** Spec order, top to bottom. Home renders sections in this order whatever order entries are listed in. */
-export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "answer", "circles", "for-you", "campus-peek"];
+export const homeSectionOrder: readonly HomeSection["id"][] = ["mood", "circles", "for-you", "campus-peek"];
 
-/** Up next is the day's priority, so it rides inside the mood card, right under the picker. */
+/**
+ * What's new and what's next ride inside the mood card, right under the picker:
+ * a new answer to your question first, then Up next.
+ */
 function MoodAndUpNext() {
-  return <MoodCard belowStage={<UpNext />} />;
+  return (
+    <MoodCard
+      belowStage={
+        <>
+          <AnswerBanner />
+          <UpNext />
+        </>
+      }
+    />
+  );
 }
 
 export const homeSections: HomeSection[] = [
   { id: "mood", Component: MoodAndUpNext },
-  { id: "answer", Component: AnswerBanner },
   { id: "circles", Component: YourCircles },
   { id: "for-you", Component: ForYouSection },
   { id: "campus-peek", Component: CampusPeekSection },

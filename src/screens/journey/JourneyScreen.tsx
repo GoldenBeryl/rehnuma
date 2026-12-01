@@ -70,7 +70,7 @@ export function JourneyScreen() {
           <Stat value={mine.length} label={mine.length === 1 ? "question asked" : "questions asked"} />
           <Stat value={answered} label={answered === 1 ? "answer received" : "answers received"} />
           <Stat value={thanks} label={thanks === 1 ? "thank-you sent" : "thank-yous sent"} />
-          <Stat value={wondered} label="classmates wondered the same" />
+          <Stat value={wondered} label="classmates in 4B had the same questions as you" />
         </dl>
       </section>
 

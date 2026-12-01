@@ -396,3 +396,26 @@
 .teacher-row__button:active {
   transform: scale(0.97);
 }
+
+/* Discover's header carries the bell on the right. */
+.screen-header.screen-header--with-action {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.screen-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.feed__more {
+  align-self: center;
+  margin-top: var(--space-3);
+}
+.feed__more-count {
+  color: var(--ink-muted);
+  font-weight: 500;
+}

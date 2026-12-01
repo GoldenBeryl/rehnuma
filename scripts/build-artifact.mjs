@@ -9,7 +9,7 @@ const dist = "dist";
 const assetsDir = join(dist, "assets");
 const html = readFileSync(join(dist, "index.html"), "utf8");
 
-const mime = { ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
+const mime = { ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".m4a": "audio/mp4" };
 const dataUris = new Map();
 for (const file of readdirSync(assetsDir)) {
   const type = mime[extname(file)];

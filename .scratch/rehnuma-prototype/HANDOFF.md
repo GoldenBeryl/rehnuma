@@ -69,3 +69,22 @@ User compared Paper sheet / Tinted groups / Cards with a temporary switcher and 
 - All colours in `src/theme/tokens.css`. Reduced motion respected everywhere.
 - Tests assert through roles/accessible names; fixed clock via `renderApp`.
 - Subagents can't use the harness worktree (it points at the home-dir repo); clone the repo into the scratchpad, branch, push back.
+
+## Round 8 (2026-11-30): heuristic workbook fixes (not committed yet)
+- Bell moved from Home's mood card to Discover's header (top-right), shows a dot (count in its name); the Discover tab shows the same dot. "When a teacher answers you" off filters answer/seen/writing notifications.
+- Room blurb: "Lab staff and classmates, about your rooms and labs". Circles named by level only (mascot names out of the UI and labels). Dates keep their capital in the answer banner. Journey stat: "classmates in 4B had the same questions as you".
+- Home: mood hint under the question (stage grows: min-height); answer banner rides inside the mood card before Up next; Up next tiles only name a day that differs from the header.
+- Discover feed pages 6 at a time ("Show 6 more of N left"); tests use `openWholeFeed` from renderApp. Ask: optional "What's it about?" topic chips (timetable courses + Attendance, Course planning, Wellbeing) → `topic` on the question.
+- Shortcuts (`src/shortcuts/useShortcuts.ts`): swipe between tabs on touch, N = Ask, / = Discover search; listed in Profile → Help.
+- Intro portals into `.app` after mount (was falling back to <body>). Screen-in animation starts at 0.6 opacity.
+- Workbook PDF: `docs/Heuristic_Evaluation_Rehnuma.pdf`. 261 tests.
+- Next: slides redesign (HCI focus after the demo, emotionally intelligent design, heuristics as on-screen callouts).
+
+## Round 9 (2026-12-01): inclusive design (not committed yet)
+- Profile → Reading and motion: Focus mode (`data-focus`, hides pattern/grain/mascot decoration, implies reduced motion), Easier reading (`data-reading`, Atkinson Hyperlegible + spacing), Give me more time (action toasts stay until closed). CSS at the end of `global.css`.
+- Toasts with an action: 10 s, pause on hover/focus, × close (`ToastProvider`).
+- Voice: `src/voice/` — `DictateButton` (Web Speech API, mic in Ask's question field and the teacher answer field; hidden when unsupported), `useVoiceRecorder` (MediaRecorder + live transcript), `VoiceNotePlayer` (play, scrub, 0.75/1/1.5×). `Answer.voice` in data; Dr. Sana's workload answer has a seeded note (`src/voice/notes/sana-workload.m4a`, made with macOS `say`). Transcript always shown; teacher can't post a voice note without one.
+- Discover → Getting around campus (`AccessSection`, `src/data/access.ts`): per-block step-free entry, lift state in words, washrooms, quiet rooms, "last checked N days ago" (relative), filters, Show on map, Report a problem dialog (block prefilled) + Undo toast, Student Affairs card.
+- Selected states carry ✓ + weight, not lime alone; segmented controls 44 px.
+- Slides: new demo slide "Getting around campus, for everyone", teacher slide mentions voice notes, a11y slide rewritten, WCAG 2.2 row in research. 35 slides, 269 tests.
+- Artifact build inlines `.m4a` now; artifact not republished yet.

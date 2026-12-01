@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { student } from "../data";
 import { useClock, useNow } from "../clock/clock";
 import { useFeed } from "../feed/FeedProvider";
+import { SettingsContext } from "../settings/SettingsProvider";
 import { deriveNotifications, NEW_ON_START, type AppNotification } from "./notifications";
 
 export interface ListedNotification extends AppNotification {
@@ -27,7 +28,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     () => new Set(deriveNotifications(questions, student.fullName, clock()).slice(NEW_ON_START).map((n) => n.id)),
   );
 
-  const list = useMemo(() => deriveNotifications(questions, student.fullName, now), [questions, now]);
+  // "When a teacher answers you" off: answers, Seen and Writing stay out of the list and the dot.
+  const notifyAnswers = useContext(SettingsContext)?.settings.notifyAnswers ?? true;
+  const list = useMemo(
+    () =>
+      deriveNotifications(questions, student.fullName, now).filter(
+        (n) => notifyAnswers || !(n.kind === "answer" || n.kind === "seen" || n.kind === "writing"),
+      ),
+    [questions, now, notifyAnswers],
+  );
   const markRead = useCallback((id: string) => setRead((r) => (r.has(id) ? r : new Set(r).add(id))), []);
   const markAllRead = useCallback(() => setRead((r) => new Set([...r, ...list.map((n) => n.id)])), [list]);
 

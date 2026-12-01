@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
-import { renderApp } from "./renderApp";
+import { renderApp, openWholeFeed } from "./renderApp";
 import { similarQuestions } from "../feed/feed";
 import { seedQuestions } from "../data";
 
@@ -61,7 +61,7 @@ describe("the details tip", () => {
 describe("your own question", () => {
   async function openMine() {
     const app = renderApp();
-    await app.user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(app.user);
     await app.user.click(screen.getByRole("button", { name: /swap lab machines/i }));
     await app.user.click(screen.getByRole("button", { name: "More" }));
     return app;
@@ -101,7 +101,7 @@ describe("your own question", () => {
 
   it("someone else's question only offers Report", async () => {
     const { user } = renderApp();
-    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(user);
     await user.click(screen.getByRole("button", { name: /db project groups/i }));
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(within(screen.getByRole("menu")).getAllByRole("menuitem").map((m) => m.textContent)).toEqual([expect.stringMatching(/report/i)]);

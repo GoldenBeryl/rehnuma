@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
-import { renderApp } from "./renderApp";
+import { renderApp, openWholeFeed } from "./renderApp";
 
 async function openFromDiscover(title: RegExp) {
   const app = renderApp();
-  await app.user.click(screen.getByRole("button", { name: "Discover" }));
+  await openWholeFeed(app.user);
   await app.user.click(screen.getByRole("button", { name: title }));
   return app;
 }
@@ -20,7 +20,7 @@ describe("someone is there while you wait", () => {
 
   it("the feed card says a teacher is writing", async () => {
     const { user } = renderApp();
-    await user.click(screen.getByRole("button", { name: "Discover" }));
+    await openWholeFeed(user);
     expect(screen.getByRole("button", { name: /db project groups/i })).toHaveAccessibleDescription(/mr\. usman is writing/i);
   });
 

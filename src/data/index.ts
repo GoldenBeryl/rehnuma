@@ -11,3 +11,4 @@ export * from "./teachers";
 export * from "./questions";
 export * from "./emoji";
 export * from "./reactions";
+export * from "./access";

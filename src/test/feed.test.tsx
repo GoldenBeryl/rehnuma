@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
-import { renderApp } from "./renderApp";
+import { renderApp, openWholeFeed } from "./renderApp";
 
 async function openDiscoverFeed() {
   const app = renderApp();
-  await app.user.click(screen.getByRole("button", { name: "Discover" }));
+  await openWholeFeed(app.user);
   return { ...app, feed: screen.getByRole("list", { name: /questions/i }) };
 }
 
@@ -86,5 +86,14 @@ describe("Discover question feed", () => {
     await user.click(screen.getByRole("button", { name: /ask a question/i }));
 
     expect(screen.getByRole("dialog", { name: /ask a question/i })).toBeInTheDocument();
+  });
+
+  it("shows six questions at a time, with Show more for the rest", async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole("button", { name: "Discover" }));
+    const list = () => within(screen.getByRole("list", { name: "Questions" })).getAllByRole("listitem");
+    expect(list()).toHaveLength(6);
+    await user.click(screen.getByRole("button", { name: /^show 6 more/i }));
+    expect(list()).toHaveLength(12);
   });
 });

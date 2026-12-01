@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { SettingsContext } from "../settings/SettingsProvider";
 import { Mascot } from "../components/Mascot";
 import type { MascotName } from "../data";
 import "./toast.css";
@@ -25,7 +26,8 @@ export interface Toasts {
 const ToastContext = createContext<Toasts | null>(null);
 
 const PLAIN_MS = 3200;
-const WITH_ACTION_MS = 5600;
+/** Long enough to reach Undo with a switch, a screen reader or a shaky hand (WCAG 2.2.1). */
+export const WITH_ACTION_MS = 10000;
 
 /**
  * App-wide toasts: one at a time, announced politely. The live region is always
@@ -34,16 +36,22 @@ const WITH_ACTION_MS = 5600;
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<(ToastInput & { key: number }) | null>(null);
   const keys = useRef(0);
+  const settings = useContext(SettingsContext)?.settings;
+  const keepUp = Boolean(settings?.moreTime);
+  // The timer pauses while the toast is hovered or holds focus, so nobody races it.
+  const [held, setHeld] = useState(false);
 
   const show = useCallback((t: ToastInput) => setToast({ ...t, key: ++keys.current }), []);
   const dismiss = useCallback(() => setToast(null), []);
+  // A new toast starts its own clock.
+  useEffect(() => setHeld(false), [toast?.key]);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || held || (keepUp && toast.action)) return;
     const ms = toast.durationMs ?? (toast.action ? WITH_ACTION_MS : PLAIN_MS);
     const t = setTimeout(() => setToast(null), ms);
     return () => clearTimeout(t);
-  }, [toast]);
+  }, [toast, held, keepUp]);
 
   const value = useMemo<Toasts>(() => ({ show, dismiss }), [show, dismiss]);
 
@@ -52,7 +60,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toast-region" aria-live="polite">
         {toast && (
-          <div key={toast.key} className="toast" role="status" data-has-action={toast.action ? true : undefined}>
+          <div
+            key={toast.key}
+            className="toast"
+            role="status"
+            data-has-action={toast.action ? true : undefined}
+            onPointerEnter={() => setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={() => setHeld(false)}
+          >
             {toast.mascot ? (
               <span className="toast__mascot" aria-hidden="true">
                 <Mascot name={toast.mascot} size={30} label="" bob={false} squashOnTap={false} />
@@ -77,6 +94,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 }}
               >
                 {toast.action.label}
+              </button>
+            )}
+            {toast.action && (
+              <button type="button" className="toast__close" aria-label="Close message" onClick={() => setToast(null)}>
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
               </button>
             )}
           </div>

@@ -1,9 +1,19 @@
+import sanaWorkloadNote from "../voice/notes/sana-workload.m4a";
 import type { LevelId } from "./levels";
 
 /** A verified teacher's answer to a question. */
+/** A teacher's spoken answer. Its transcript is the answer's `text`, always shown. */
+export interface VoiceNote {
+  /** Audio URL (a bundled file, or a blob: URL recorded this session). */
+  src: string;
+  seconds: number;
+}
+
 export interface Answer {
   teacherId: string;
+  /** The written answer, or the (checked) transcript of the voice note. */
   text: string;
+  voice?: VoiceNote;
   /** ISO date-time. */
   answeredAt: string;
 }
@@ -92,6 +102,7 @@ export const seedQuestions: readonly Question[] = [
       teacherId: "sana-iqbal",
       text: "This is very common in week 6, you're not alone. List every task with its deadline, then pick only the next one and give it a 50-minute block. If two deadlines truly clash, email both teachers early; most will give a day if you ask before, not after. My office in A-Block is open Monday to Thursday, 11 to 1, no appointment needed.",
       answeredAt: "2026-03-01T09:10:00",
+      voice: { src: sanaWorkloadNote, seconds: 21 },
     },
     replies: [
       { id: "r1", author: "Anonymous student", text: "Thank you, the 50-minute block idea helped today.", at: "2026-03-01T20:45:00" },
