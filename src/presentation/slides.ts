@@ -1,6 +1,6 @@
 import { selectionForRoom } from "../campus/mapLink";
 import type { Scene } from "./Director";
-import type { SpecimenId } from "./specimens/Specimens";
+import type { SlideElement } from "./specimens/Specimens";
 
 /** A built-in visual shown under a slide's text. */
 export type SlideVisual = "colours" | "type" | "shape" | "motion" | "contrast";
@@ -43,7 +43,7 @@ export interface Slide {
   /** Where the live app goes while this slide is up (when the phone is shown). */
   scene: Scene;
   /** Show these elements on the right instead of the phone. */
-  elements?: SpecimenId[];
+  elements?: SlideElement[];
   /** Demo buttons under the slide. */
   actions?: SlideAction[];
   visual?: SlideVisual;
@@ -577,6 +577,14 @@ export const slides: readonly Slide[] = [
       ],
     },
     scene: { tab: "home", ask: true },
+    elements: [
+      { id: "palette", rule: "1 · Strive for consistency" },
+      { id: "reduce-motion", rule: "2 · Universal usability" },
+      { id: "buttons", rule: "3 · Informative feedback" },
+      { id: "tracker", rule: "4 · Dialogs that yield closure" },
+      { id: "post-error", rule: "5 · Prevent errors, simple handling" },
+      { id: "toast-undo", rule: "6 · Easy reversal of actions" },
+    ],
   },
   {
     id: "norman",
@@ -597,6 +605,14 @@ export const slides: readonly Slide[] = [
       ],
     },
     scene: { tab: "home" },
+    elements: [
+      { id: "tracker", rule: "Visibility · see the work happen" },
+      { id: "buttons", rule: "Feedback · every press answers" },
+      { id: "discard", rule: "Constraints · the safe choice is focused" },
+      { id: "palette", rule: "Consistency · one colour, one job" },
+      { id: "groups", rule: "Mapping · related things share a region" },
+      { id: "shapes", rule: "Affordance · round, raised, pressable" },
+    ],
   },
   {
     id: "mandel",
@@ -613,6 +629,13 @@ export const slides: readonly Slide[] = [
       ],
     },
     scene: { tab: "profile" },
+    elements: [
+      { id: "toast-undo", rule: "Users in control · undo anything" },
+      { id: "discard", rule: "Users in control · nothing lost by accident" },
+      { id: "bell", rule: "Reduce memory load · one place for news" },
+      { id: "roman-search", rule: "Reduce memory load · search how you talk" },
+      { id: "type", rule: "Consistent · every type style has one job" },
+    ],
   },
   {
     id: "nielsen",
@@ -636,6 +659,16 @@ export const slides: readonly Slide[] = [
       ],
     },
     scene: { tab: "home", offline: true },
+    elements: [
+      { id: "buttons", rule: "1 · Visibility of system status" },
+      { id: "greeting", rule: "2 · Match the real world" },
+      { id: "toast-undo", rule: "3 · User control and freedom" },
+      { id: "palette", rule: "4 · Consistency and standards" },
+      { id: "discard", rule: "5 · Error prevention" },
+      { id: "roman-search", rule: "7 · Flexibility and efficiency" },
+      { id: "bell", rule: "8 · Aesthetic and minimalist" },
+      { id: "post-error", rule: "9 · Recover from errors" },
+    ],
   },
   {
     id: "evaluation",

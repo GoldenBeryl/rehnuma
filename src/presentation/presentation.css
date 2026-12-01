@@ -1,7 +1,10 @@
 /* Presentation: slides on the left, the live app on the right. */
+/* Two fixed columns: the right one is the same width whether it holds the phone or the elements,
+   so the slide text and its controls never shift sideways between slides. */
 .deck {
+  --live-w: min(560px, 44vw);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) var(--live-w);
   grid-template-rows: minmax(0, 1fr);
   gap: var(--space-8, 48px);
   max-width: 1240px;
@@ -156,6 +159,9 @@
     grid-template-columns: 1fr;
     height: auto;
   }
+  .deck__live {
+    width: 100%;
+  }
 }
 @media (width <= 520px) {
   /* Too narrow for the phone beside the slides: show the slides alone. */
@@ -274,12 +280,14 @@
 }
 
 /* The bar between Part 1 (demo) and Part 2 (design and evaluation). */
+/* Where the demo ends and the design part begins: a small, light dot between the slide dots. */
 .deck__split {
-  margin: 0 var(--space-1);
-  font-size: var(--text-md);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin: 0 var(--space-2);
+  border-radius: 50%;
+  background: var(--violet);
 }
 
 /* ---------- The why: lead, philosophy points, sources ---------- */
@@ -375,8 +383,9 @@
 .deck__live {
   min-height: 0;
 }
-.deck__live[data-showing="elements"] {
-  width: min(560px, 44vw);
+.deck__live {
+  width: var(--live-w);
+  justify-content: center;
 }
 .deck__phone[hidden] {
   display: none;

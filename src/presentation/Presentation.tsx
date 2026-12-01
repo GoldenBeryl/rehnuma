@@ -128,9 +128,7 @@ export function Presentation() {
               <Fragment key={s.id}>
                 {/* A bar where the demo ends and the design part begins. */}
                 {i > 0 && slides[i - 1].part !== s.part && (
-                  <span className="deck__split" aria-hidden="true">
-                    |
-                  </span>
+                  <span className="deck__split" aria-hidden="true" />
                 )}
                 <button
                   type="button"

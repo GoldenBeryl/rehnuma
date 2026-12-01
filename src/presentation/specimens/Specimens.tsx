@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Mascot } from "../../components/Mascot";
 import { SpeechBubble } from "../../components/SpeechBubble";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
@@ -51,14 +51,23 @@ function useLoop(count: number, ms: number, hold = count - 1): number {
   return reduced ? hold : step;
 }
 
+/** A slide can name the rule a card shows (e.g. "Nielsen 1 · Visibility of system status") in place of its usual tag. */
+const TagOverride = createContext<string | null>(null);
+
+/** An element on a slide, optionally captioned with the rule it follows on that slide. */
+export type SlideElement = SpecimenId | { id: SpecimenId; rule: string };
+
 /** A labelled card on the stage: the element, its name, and the principle it serves. */
 function Card({ name, tag, children, wide }: { name: string; tag: string; children: ReactNode; wide?: boolean }) {
+  const rule = useContext(TagOverride);
   return (
     <figure className="spec" data-wide={wide || undefined}>
       <div className="spec__body">{children}</div>
       <figcaption className="spec__caption">
         <span className="spec__name">{name}</span>
-        <span className="spec__tag">{tag}</span>
+        <span className="spec__tag" data-rule={rule ? true : undefined}>
+          {rule ?? tag}
+        </span>
       </figcaption>
     </figure>
   );
@@ -602,14 +611,17 @@ const REGISTRY: Record<SpecimenId, () => ReactNode> = {
 };
 
 /** The right-hand stage for a "why" slide: its elements, arriving one after another. */
-export function Specimens({ ids }: { ids: readonly SpecimenId[] }) {
+export function Specimens({ ids }: { ids: readonly SlideElement[] }) {
   return (
     <div className="specimens" aria-label="Interface elements from the app">
-      {ids.map((id, i) => {
+      {ids.map((el, i) => {
+        const id = typeof el === "string" ? el : el.id;
         const Spec = REGISTRY[id];
         return (
           <div key={id} className="specimens__item" style={{ animationDelay: `${i * 120}ms` }}>
-            <Spec />
+            <TagOverride.Provider value={typeof el === "string" ? null : el.rule}>
+              <Spec />
+            </TagOverride.Provider>
           </div>
         );
       })}

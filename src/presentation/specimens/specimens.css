@@ -3,9 +3,9 @@
 .specimens {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
+  align-content: safe center;
   gap: var(--space-4);
-  width: min(560px, 44vw);
+  width: 100%;
   height: 100%;
   min-height: 0;
   overflow-y: auto;
@@ -70,6 +70,12 @@
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-muted);
+}
+/* On the rules slides the tag names the rule the element follows: it reads as the point of the card. */
+.spec__tag[data-rule] {
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 650;
 }
 
 /* Shared bits */
