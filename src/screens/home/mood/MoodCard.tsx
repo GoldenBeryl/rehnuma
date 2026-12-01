@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useClock, useNow } from "../../../clock/clock";
 import { levelById, moodSuggestions, moods, student, type MascotName, type MoodId } from "../../../data";
 import { SpeechBubble } from "../../../components/SpeechBubble";
@@ -29,6 +29,7 @@ export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
   const [announcement, setAnnouncement] = useState("");
   const [line, setLine] = useState<{ text: string; key: number } | null>(null);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
+  const says = useRef<HTMLSpanElement>(null);
 
   // A pick from yesterday doesn't count today, even if the app stayed open overnight.
   const mood = pick.day === dayKey(now) ? pick.mood : null;
@@ -49,6 +50,22 @@ export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
     const t = window.setTimeout(() => setLine(null), LINE_MS);
     return () => window.clearTimeout(t);
   }, [line]);
+
+  // Centre the line over the picked mascot (kept inside the row) and point its tail straight down at it.
+  // Offsets, not bounding rects: the bubble is mid-pop (scaled) when this runs.
+  useLayoutEffect(() => {
+    const el = says.current;
+    const index = moods.findIndex((m) => m.id === mood);
+    const button = radios.current[index];
+    const row = el?.offsetParent as HTMLElement | null;
+    if (!el || !button || !row) return;
+    const centre = button.offsetLeft + button.offsetWidth / 2;
+    const width = el.offsetWidth;
+    const left = Math.min(Math.max(centre - width / 2, 0), row.clientWidth - width);
+    const tail = Math.min(Math.max(centre - left, 14), width - 14);
+    el.style.left = `${left}px`;
+    el.style.setProperty("--tail-x", `${tail}px`);
+  }, [line, mood]);
 
   // Arrow keys move through the moods, as in any radio group.
   const onKeyDown = (e: KeyboardEvent, index: number) => {
@@ -116,7 +133,7 @@ export function MoodCard({ belowStage }: { belowStage?: ReactNode } = {}) {
             </button>
           ))}
           {line && mood && (
-            <span className="mood-pick__says" data-at={moods.findIndex((m) => m.id === mood)} key={line.key} aria-hidden="true">
+            <span className="mood-pick__says" ref={says} key={line.key} aria-hidden="true">
               <SpeechBubble tail="bottom">{line.text}</SpeechBubble>
             </span>
           )}

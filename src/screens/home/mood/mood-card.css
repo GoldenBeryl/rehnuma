@@ -537,19 +537,27 @@
 .mood-pick__says {
   position: absolute;
   z-index: 3;
-  bottom: calc(100% - 4px);
+  /* High enough that the tail's tip clears the picked mascot's head (it pops up and grows). */
+  bottom: calc(100% + 4px);
+  left: 0;
   width: max-content;
   max-width: 150px;
   line-height: 1.2;
   pointer-events: none;
 }
-.mood-pick__says[data-at="0"] { left: 0; }
-.mood-pick__says[data-at="1"] { left: 12%; }
-.mood-pick__says[data-at="2"] { right: 12%; }
-.mood-pick__says[data-at="3"] { right: 0; }
+/* MoodCard sets left and --tail-x so the tail sits right above the picked mascot. */
+.mood-pick__says .speech-bubble[data-tail="bottom"]::after {
+  left: calc(var(--tail-x, 18px) - 5px);
+}
+.mood-pick__says .speech-bubble[data-tail="bottom"] {
+  transform-origin: var(--tail-x, 18px) 100%;
+}
 .mood-pick__says .speech-bubble {
   display: block;
   padding: 5px 10px 6px;
+  /* Balanced, centred lines so the bubble reads as centred over its tail. */
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* The notifications bell sits in the stage's top-right corner, above the mood scene. */
