@@ -5,15 +5,21 @@ import { App } from "../App";
 import { MONDAY_MORNING, renderApp } from "./renderApp";
 
 describe("first-run intro", () => {
-  it("shows on a first visit, walks through three screens, and is not shown again", async () => {
+  it("shows on a first visit, walks through five screens, and is not shown again", async () => {
     const user = userEvent.setup();
     const first = render(<App now={() => MONDAY_MORNING} latencyMs={0} />);
     const intro = screen.getByRole("dialog", { name: "Salam! This is Rehnuma" });
+    expect(intro).toHaveTextContent("1 of 5");
     expect(within(intro).getByRole("button", { name: "Next" })).toHaveFocus();
 
     await user.click(within(intro).getByRole("button", { name: "Next" }));
     expect(screen.getByRole("dialog", { name: "Four circles, four kinds of help" })).toHaveTextContent(/advisory.*panel.*class.*room/i);
-    await user.click(screen.getByRole("button", { name: "Next" }));
+    for (const title of ["Ask your way", "Find anything", "Made for your day"]) {
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      const page = screen.getByRole("dialog", { name: title });
+      expect(within(page).getAllByRole("listitem")).toHaveLength(4);
+    }
+    expect(screen.getByRole("dialog", { name: "Made for your day" })).toHaveTextContent(/larger text.*reduce motion/i);
     await user.click(screen.getByRole("button", { name: "Let's go" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     first.unmount();
