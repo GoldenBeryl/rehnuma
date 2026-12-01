@@ -62,13 +62,14 @@ function Card({ name, tag, children, wide }: { name: string; tag: string; childr
   const rule = useContext(TagOverride);
   return (
     <figure className="spec" data-wide={wide || undefined}>
-      <div className="spec__body">{children}</div>
+      {/* What it is and the rule it follows come first, then the element itself. */}
       <figcaption className="spec__caption">
-        <span className="spec__name">{name}</span>
         <span className="spec__tag" data-rule={rule ? true : undefined}>
           {rule ?? tag}
         </span>
+        <span className="spec__name">{name}</span>
       </figcaption>
+      <div className="spec__body">{children}</div>
     </figure>
   );
 }
